@@ -2,6 +2,10 @@
 
 Resumen de las issues terminadas, agrupadas por entrega del roadmap (de la más reciente a la más antigua). Lo mantiene `doc-teams` tras cada fusión.
 
+## E6 — Información de carrera, minimapa y puntuación
+
+- **#101 E6 · Ver mi posición, vuelta, tiempo y velocidad en el HUD durante la carrera** (PR #108, 2026-12-01): durante la carrera ves tu posición sobre diez («Pos X/10») y tu velocidad en km/h, además de la vuelta y el tiempo. El cronómetro pasa de arriba a la derecha a arriba a la izquierda, bajo la posición y la vuelta. Requisitos: RF-043, RF-044, RF-045, RF-046, RF-012 (parcial), RNF-08 (parcial). Reglas de negocio: RN-01, RN-02.
+
 ## E5 — Destrucción y reaparición
 
 - **#91 E5 · Un golpe fuerte destruye el coche y lo deja fuera de juego 3 segundos** (PR #95, 2026-11-26): un golpe fuerte contra un coche, el muro o un obstáculo destruye el coche (aplastado y casi negro), igual para los diez participantes: no se conduce, no avanza y no es un abandono; los golpes leves no destruyen. El bloqueo de 3 segundos de juego ya se cuenta, pero la reaparición todavía no existe: el coche no vuelve a moverse y, si es el del jugador, hay que recargar la página. Requisitos: RF-035, RF-036, RF-038, RF-041 (parcial). Reglas de negocio: RN-04 (parcial). Casos de aceptación: CA-04 (parcial).

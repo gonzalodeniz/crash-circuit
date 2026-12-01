@@ -252,6 +252,20 @@ export const CONFIG = deepFreeze({
       positionLabel: 'Tu puesto',
       positionFormat: '{position} de {total}',
       arrivalsTitle: 'Llegaron antes que tú',
+      // Desglose de la puntuación del jugador (RF-051, RN-06). `{label}` y `{count}` (veces que ha ocurrido)
+      // se sustituyen en `countFormat`; `{points}`, en los formatos de bonificación y penalización. Un
+      // componente a cero se muestra sin signo, y el total, igual que en el HUD.
+      score: {
+        title: 'Tus puntos',
+        positionLabel: 'Por tu puesto',
+        overtakesLabel: 'Adelantamientos',
+        fastLapsLabel: 'Vueltas rápidas',
+        accidentsLabel: 'Accidentes',
+        totalLabel: 'Total',
+        countFormat: '{label} ({count})',
+        bonusFormat: '+{points}',
+        penaltyFormat: '-{points}',
+      },
     },
     // Señal de salida que sustituye al número al terminar la cuenta atrás.
     hud: {

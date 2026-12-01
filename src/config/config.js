@@ -255,6 +255,25 @@ export const CONFIG = deepFreeze({
       // Diferencia con el líder (RF-048). Propuesta: en segundos con un decimal, con coma.
       gap: { format: 'Líder +{gap} s', decimals: 1, decimalSeparator: ',' },
     },
+    // Minimapa (RF-049, RF-050, RNF-08): arriba a la derecha, con el circuito entero y los diez coches.
+    // Valores iniciales (propuestas), pendientes de calibrar jugando; el pulido final es de E8.
+    minimap: {
+      label: 'Minimapa del circuito', // texto accesible
+      // Dibujo: un cuadrado de `size` unidades que encaja el límite exterior del circuito, con `padding`
+      // unidades libres por lado (no menos que el radio y el borde del marcador del jugador).
+      size: 200,
+      padding: 10,
+      // Pantalla: lado del cuadrado, que sigue a la ventana, y separación de la esquina (valores CSS).
+      screenSize: 'clamp(10rem, 32vmin, 22rem)',
+      top: '1rem',
+      right: '1.5rem',
+      background: 'rgba(0, 0, 0, 0.65)',
+      // Calzada: a escala, pero nunca más fina que `minWidth` unidades en los circuitos grandes.
+      road: { color: '#a4a8b5', minWidth: 5 },
+      // Marcadores (radio y borde en unidades del dibujo): el del jugador es mayor, de otro color y va encima.
+      rival: { color: '#4cc9f0', radius: 4, outlineColor: '#06121f', outlineWidth: 1 },
+      player: { color: '#ffd400', radius: 7, outlineColor: '#ffffff', outlineWidth: 2.5 },
+    },
   },
 
   // Carrera (no son «propuesta» de producto).

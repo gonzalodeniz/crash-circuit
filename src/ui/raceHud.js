@@ -32,7 +32,7 @@ export class RaceHud {
     this.#elements.signal.setAttribute('aria-live', 'assertive');
 
     // Posición, diferencia con el líder, vuelta y tiempo van juntos arriba a la izquierda; arriba a la
-    // derecha queda libre para el minimapa (RF-049).
+    // derecha es del minimapa (`raceMinimap.js`, RF-049).
     const panel = document.createElement('div');
     panel.className = 'hud__panel';
     panel.append(this.#elements.position, this.#elements.gap, this.#elements.lap, this.#elements.time);

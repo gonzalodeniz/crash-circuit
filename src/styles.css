@@ -56,7 +56,8 @@ body {
   outline-offset: 3px;
 }
 
-/* HUD de la carrera: cuenta atrás, cronómetro y vuelta */
+/* HUD de la carrera: cuenta atrás, posición, puntos, diferencia con el líder, vuelta, cronómetro y
+   velocidad */
 .hud {
   position: fixed;
   inset: 0;
@@ -79,26 +80,62 @@ body {
   font-weight: bold;
 }
 
-.hud__timer {
-  position: absolute;
-  top: 1rem;
-  right: 1.5rem;
-  padding: 0.3rem 0.8rem;
-  font-size: 2rem;
-  font-variant-numeric: tabular-nums;
-  background: rgba(0, 0, 0, 0.45);
-  border-radius: 0.4rem;
-}
-
-.hud__lap {
+/* Los tamaños siguen a la ventana para leerse igual en pantallas grandes y pequeñas (RNF-08). */
+.hud__panel {
   position: absolute;
   top: 1rem;
   left: 1.5rem;
-  padding: 0.3rem 0.8rem;
-  font-size: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  font-size: clamp(1.4rem, 3.4vmin, 2.6rem);
   font-variant-numeric: tabular-nums;
-  background: rgba(0, 0, 0, 0.45);
+}
+
+.hud__position,
+.hud__points,
+.hud__gap,
+.hud__lap,
+.hud__timer,
+.hud__speed {
+  padding: 0.3rem 0.8rem;
+  white-space: nowrap;
+  background: rgba(0, 0, 0, 0.6); /* contraste suficiente también sobre fondos claros */
   border-radius: 0.4rem;
+}
+
+.hud__position {
+  font-size: 1.4em;
+  font-weight: bold;
+}
+
+.hud__speed {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1rem;
+  font-size: clamp(2rem, 5vmin, 3.8rem);
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Minimapa: flota sobre la escena en la esquina superior derecha; tamaño, posición y colores vienen de la
+   configuración */
+.minimap {
+  position: fixed;
+  aspect-ratio: 1;
+  pointer-events: none;
+  border-radius: 0.6rem;
+}
+
+.minimap[hidden] {
+  display: none;
+}
+
+.minimap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* Pantalla de resultados */
@@ -108,7 +145,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center; /* si no cabe, se alinea arriba y se puede desplazar entero */
   gap: 0.6rem;
   overflow-y: auto; /* con diez participantes la lista puede no caber en ventanas bajas */
   background: rgba(0, 0, 0, 0.6);
@@ -159,10 +196,33 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.results__details {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1rem 4rem;
+}
+
+.results__score,
 .results__arrivals {
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.results__score-row {
+  display: grid;
+  grid-template-columns: 14rem 4rem;
+  gap: 0.6rem;
+}
+
+.results__score-row span:last-child {
+  text-align: right;
+}
+
+.results__total {
+  margin-top: 0.3rem;
 }
 
 .results__list {

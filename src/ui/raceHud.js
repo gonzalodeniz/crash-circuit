@@ -1,11 +1,21 @@
-// HUD de la carrera (DOM): señal de la cuenta atrás, cronómetro y vuelta (RF-020, RF-045, RF-044).
-// Solo dibuja lo que recibe; no calcula tiempos ni decide nada de la competición.
+// HUD de la carrera (DOM): señal de la cuenta atrás, posición, puntos, diferencia con el líder, vuelta,
+// cronómetro y velocidad (RF-020, RF-043…RF-048).
+// Solo dibuja los textos que recibe; no calcula nada ni decide nada de la competición.
+
+// Un elemento por texto: clave de `update` y clase CSS.
+const FIELDS = Object.freeze({
+  signal: 'hud__signal',
+  position: 'hud__position',
+  points: 'hud__points',
+  gap: 'hud__gap',
+  lap: 'hud__lap',
+  time: 'hud__timer',
+  speed: 'hud__speed',
+});
 
 export class RaceHud {
   #root;
-  #signal;
-  #timer;
-  #lap;
+  #elements = {};
 
   /**
    * @param {HTMLElement} container elemento donde se inserta el HUD
@@ -16,29 +26,32 @@ export class RaceHud {
     this.#root.className = 'hud';
     this.#root.hidden = true;
 
-    this.#signal = document.createElement('div');
-    this.#signal.className = 'hud__signal';
-    this.#signal.setAttribute('aria-live', 'assertive');
+    for (const [key, className] of Object.entries(FIELDS)) {
+      this.#elements[key] = document.createElement('div');
+      this.#elements[key].className = className;
+    }
+    this.#elements.signal.setAttribute('aria-live', 'assertive');
 
-    this.#timer = document.createElement('div');
-    this.#timer.className = 'hud__timer';
+    // Posición, puntos, diferencia con el líder, vuelta y tiempo van juntos arriba a la izquierda; arriba a
+    // la derecha es del minimapa (`raceMinimap.js`, RF-049).
+    const panel = document.createElement('div');
+    panel.className = 'hud__panel';
+    const { position, points, gap, lap, time } = this.#elements;
+    panel.append(position, points, gap, lap, time);
 
-    this.#lap = document.createElement('div');
-    this.#lap.className = 'hud__lap';
-
-    this.#root.append(this.#signal, this.#timer, this.#lap);
+    this.#root.append(this.#elements.signal, panel, this.#elements.speed);
     container.append(this.#root);
   }
 
   /**
-   * @param {string} signalText texto de la cuenta atrás o de la salida ('' si no hay nada)
-   * @param {string} timeText tiempo de carrera ya formateado
-   * @param {string} lapText contador de vueltas ya formateado, p. ej. «Vuelta 1/3»
+   * @param {{signal: string, position: string, points: string, gap: string, lap: string, time: string,
+   *   speed: string}} texts textos ya formateados (`signal` es '' si no hay nada), p. ej. «Pos 3/10»,
+   *   «Puntos 55», «Líder +1,2 s» o «120 km/h»
    */
-  update(signalText, timeText, lapText) {
-    if (this.#signal.textContent !== signalText) this.#signal.textContent = signalText;
-    if (this.#timer.textContent !== timeText) this.#timer.textContent = timeText;
-    if (this.#lap.textContent !== lapText) this.#lap.textContent = lapText;
+  update(texts) {
+    for (const [key, element] of Object.entries(this.#elements)) {
+      if (element.textContent !== texts[key]) element.textContent = texts[key];
+    }
   }
 
   show() {

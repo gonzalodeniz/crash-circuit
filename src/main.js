@@ -2,7 +2,7 @@
 import { WebGLRenderer } from 'three';
 import { CONFIG } from './config/config.js';
 import { GameState, GameStateMachine } from './logic/gameState.js';
-import { raceTimeOf } from './logic/race.js';
+import { buildHudData, hudTexts } from './logic/hudData.js';
 import { buildRaceResults, resultsTexts } from './logic/raceResults.js';
 import { RaceSession, SelectionStep } from './logic/raceSession.js';
 import { trackSummaries } from './logic/trackCatalog.js';
@@ -10,12 +10,12 @@ import { lapOptions } from './logic/lapOptions.js';
 import { raceSetupSummary } from './logic/raceSetup.js';
 import { computeChaseCamera } from './logic/chaseCamera.js';
 import { inputFromKeys } from './logic/driving.js';
-import { lapCounterText } from './logic/progress.js';
-import { GO_SIGNAL, countdownSignal, formatRaceTime } from './logic/raceClock.js';
+import { buildMinimapLayout, minimapMarkers } from './logic/minimap.js';
 import { createCarSelectionScreen } from './ui/carSelectionScreen.js';
 import { KeyboardInput } from './ui/keyboardInput.js';
 import { MainMenu } from './ui/mainMenu.js';
 import { RaceHud } from './ui/raceHud.js';
+import { RaceMinimap } from './ui/raceMinimap.js';
 import { ResultsScreen } from './ui/resultsScreen.js';
 import { SummaryScreen } from './ui/summaryScreen.js';
 import { createTrackSelectionScreen } from './ui/trackSelectionScreen.js';
@@ -44,6 +44,8 @@ const session = new RaceSession(stateMachine, CONFIG);
 let lastTime = null;
 const keyboard = new KeyboardInput(CONFIG.controls);
 const hud = new RaceHud(document.body);
+const minimap = new RaceMinimap(document.body, CONFIG.ui.minimap);
+let minimapLayout = null; // trazado y transformación del minimapa de la carrera en curso
 
 // El menú solo avisa; la máquina de estados decide (RNF-05).
 const mainMenu = new MainMenu(document.body, CONFIG.ui.menu, () => stateMachine.openSelection());
@@ -112,17 +114,22 @@ stateMachine.onChange((from, to) => {
     sceneRenderer.disposePreview();
     resultsScreen.hide();
     sceneRenderer.buildRace(session.race);
+    minimapLayout = buildMinimapLayout(session.race, CONFIG.ui.minimap);
+    minimap.setLayout(minimapLayout);
+    minimap.show();
     lastTime = null;
     keyboard.setEnabled(true); // las flechas conducen y no actúan sobre el navegador (RF-010)
     hud.show();
   } else if (to === GameState.RESULTADOS) {
     keyboard.setEnabled(false); // los controles del jugador se detienen (RF-025)
     hud.hide();
+    minimap.hide();
     const { race } = session;
     resultsScreen.show(resultsTexts(buildRaceResults(race), CONFIG.ui.results));
   } else if (to === GameState.MENU || to === GameState.SELECCION) {
     keyboard.setEnabled(false);
     hud.hide();
+    minimap.hide();
     resultsScreen.hide();
     sceneRenderer.disposeRace();
     if (to === GameState.MENU) {
@@ -147,12 +154,8 @@ function frame(time) {
   if (race) {
     const input = inputFromKeys(keyboard.pressedKeys, CONFIG.controls);
     session.step(dt, { [race.player.id]: input });
-    const signal = countdownSignal(race.clock, CONFIG.race.countdown);
-    hud.update(
-      signal === GO_SIGNAL ? CONFIG.ui.hud.goLabel : (signal ?? ''),
-      formatRaceTime(raceTimeOf(race, race.player)),
-      lapCounterText(CONFIG.ui.hud.lapLabel, race.player.progress, race.totalLaps),
-    );
+    hud.update(hudTexts(buildHudData(race, CONFIG.race.countdown), CONFIG.ui.hud));
+    minimap.update(minimapMarkers(race, minimapLayout.transform));
     for (const participant of race.participants) sceneRenderer.updateCar(participant);
     sceneRenderer.setCamera(computeChaseCamera(race.player, CONFIG.render.chaseCamera));
   } else if (stateMachine.state === GameState.SELECCION) {

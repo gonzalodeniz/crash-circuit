@@ -22,13 +22,30 @@ export const CONFIG = deepFreeze({
     pause: ['Escape', 'KeyP'],
   },
 
-  // Puntuación (RN-06). Propuestas iniciales, pendientes de calibrar.
+  // Puntuación (RN-06, `logic/scoring.js`): vale igual para los diez. Propuestas iniciales, pendientes de
+  // calibrar. `accidentPenalty` son los puntos que resta cada destrucción (RF-053). El texto del HUD está en
+  // `ui.hud.pointsFormat`.
   scoring: {
     // Puntos por llegada: índice 0 = 1.º puesto ... índice 9 = 10.º.
     positionPoints: [100, 80, 65, 55, 45, 35, 25, 15, 10, 5],
     overtakeBonus: 5,
+    // Adelantamientos (RF-052, `logic/overtakes.js`): s de carrera que hay que mantener el puesto ganado y
+    // veces que se puede puntuar por adelantar al mismo rival en toda la carrera (regla antiabuso).
+    overtakeHoldTime: 2,
+    overtakeMaxPerRival: 1,
+    // Vueltas rápidas (RF-051, `logic/lapTimes.js`): puntos por cada vuelta válida que mejora la mejor
+    // personal (la primera no puntúa) y s que hay que rebajarla como mínimo (regla antifraude).
     fastLapBonus: 10,
+    fastLapMinImprovement: 0.01,
     accidentPenalty: 10,
+  },
+
+  // Diferencia del jugador con el líder (RF-048): el tiempo desde que el líder pasó por donde está ahora el
+  // jugador. Valores iniciales (propuestas: la visión deja abierta su tolerancia), pendientes de calibrar
+  // jugando. El redondeo y el formato están en `ui.hud.gap`. No tiene tope.
+  leaderGap: {
+    sampleSpacing: 5, // metros entre las marcas del recorrido en las que se anota la hora de paso
+    smoothingTime: 0.3, // s: constante del suavizado del valor mostrado (0 lo desactiva)
   },
 
   // Rendimiento: objetivo, no garantía (RNF-03).
@@ -235,11 +252,51 @@ export const CONFIG = deepFreeze({
       positionLabel: 'Tu puesto',
       positionFormat: '{position} de {total}',
       arrivalsTitle: 'Llegaron antes que tú',
+      // Desglose de la puntuación del jugador (RF-051, RN-06). `{label}` y `{count}` (veces que ha ocurrido)
+      // se sustituyen en `countFormat`; `{points}`, en los formatos de bonificación y penalización. Un
+      // componente a cero se muestra sin signo, y el total, igual que en el HUD.
+      score: {
+        title: 'Tus puntos',
+        positionLabel: 'Por tu puesto',
+        overtakesLabel: 'Adelantamientos',
+        fastLapsLabel: 'Vueltas rápidas',
+        accidentsLabel: 'Accidentes',
+        totalLabel: 'Total',
+        countFormat: '{label} ({count})',
+        bonusFormat: '+{points}',
+        penaltyFormat: '-{points}',
+      },
     },
     // Señal de salida que sustituye al número al terminar la cuenta atrás.
     hud: {
       goLabel: '¡YA!',
       lapLabel: 'Vuelta', // contador «Vuelta X/Y» (RF-044)
+      positionFormat: 'Pos {position}/{total}', // posición en la clasificación en vivo (RF-043)
+      pointsFormat: 'Puntos {points}', // puntuación del jugador (RF-047); puede ser negativa
+      // Velocidad del jugador (RF-046), redondeada a entero. Propuesta: km/h. `factor` convierte los m/s
+      // de la simulación a la unidad que se muestra.
+      speed: { unit: 'km/h', factor: 3.6, format: '{speed} {unit}' },
+      // Diferencia con el líder (RF-048). Propuesta: en segundos con un decimal, con coma.
+      gap: { format: 'Líder +{gap} s', decimals: 1, decimalSeparator: ',' },
+    },
+    // Minimapa (RF-049, RF-050, RNF-08): arriba a la derecha, con el circuito entero y los diez coches.
+    // Valores iniciales (propuestas), pendientes de calibrar jugando; el pulido final es de E8.
+    minimap: {
+      label: 'Minimapa del circuito', // texto accesible
+      // Dibujo: un cuadrado de `size` unidades que encaja el límite exterior del circuito, con `padding`
+      // unidades libres por lado (no menos que el radio y el borde del marcador del jugador).
+      size: 200,
+      padding: 10,
+      // Pantalla: lado del cuadrado, que sigue a la ventana, y separación de la esquina (valores CSS).
+      screenSize: 'clamp(10rem, 32vmin, 22rem)',
+      top: '1rem',
+      right: '1.5rem',
+      background: 'rgba(0, 0, 0, 0.65)',
+      // Calzada: a escala, pero nunca más fina que `minWidth` unidades en los circuitos grandes.
+      road: { color: '#a4a8b5', minWidth: 5 },
+      // Marcadores (radio y borde en unidades del dibujo): el del jugador es mayor, de otro color y va encima.
+      rival: { color: '#4cc9f0', radius: 4, outlineColor: '#06121f', outlineWidth: 1 },
+      player: { color: '#ffd400', radius: 7, outlineColor: '#ffffff', outlineWidth: 2.5 },
     },
   },
 

@@ -14,6 +14,10 @@ import { applySlide, resolveCarContacts } from './carContacts.js';
 import { ImpactSeverity, classifyImpact, createDamage, stepDamage } from './impact.js';
 import { createWreck, stepWreck } from './destruction.js';
 import { createProtection, findRespawnSpot, stepProtection } from './respawn.js';
+import { createLeaderGap, stepLeaderGap } from './leaderGap.js';
+import { awardFastLap, createScore, penalizeAccident, updateScores } from './scoring.js';
+import { createOvertakeTracker, stepOvertakes } from './overtakes.js';
+import { createLapTimes, stepLapTimes } from './lapTimes.js';
 
 /**
  * Estado de cada participante, distinto de los estados de la partida.
@@ -83,8 +87,10 @@ export function createRace(
       damage: createDamage(), // daño visual por golpes (RF-034); no cambia el rendimiento
       wreck: null, // bloqueo del coche destruido (`destruction.js`, RF-038); `null` si no lo está
       protection: null, // protección tras reaparecer (`respawn.js`, RF-042); `null` si no la tiene
+      score: createScore(), // puntuación (`scoring.js`, RN-06); a cero hasta la señal de salida
       ...createCarState(slot), // pose en la parrilla más el estado dinámico del coche (parado)
       progress: createProgress(track, slot), // vueltas válidas, checkpoints y distancia válida (RN-01)
+      lapTimes: createLapTimes(), // tiempos por vuelta y mejor vuelta personal (`lapTimes.js`, RF-051)
     };
   });
 
@@ -98,6 +104,8 @@ export function createRace(
     recoveries[participant.id] = createAiRecovery();
   }
 
+  const standings = standingsOf({ participants });
+
   return {
     track,
     scenery: buildScenery(track, definition),
@@ -106,9 +114,11 @@ export function createRace(
     participants,
     drivers,
     recoveries,
-    standings: standingsOf({ participants }), // clasificación en vivo (ids de primero a último); `stepRace` la actualiza
+    standings, // clasificación en vivo (ids de primero a último); `stepRace` la actualiza
+    overtakes: createOvertakeTracker(standings), // adelantamientos por consolidar (RF-052, `overtakes.js`)
     winner: null, // ganador (RF-024): el primero en completar las vueltas; se fija una vez y no cambia
     clock: createRaceClock(), // cuenta atrás y cronómetro de carrera
+    leaderGap: createLeaderGap(participants), // diferencia del jugador con el líder (RF-048, `leaderGap.js`)
     get player() {
       return participants.find((participant) => participant.isPlayer);
     },
@@ -152,15 +162,21 @@ function participantInput(race, participant, inputs, drivingTime, config) {
 }
 
 /**
- * Actualiza el progreso válido (RN-01) del participante tras moverse y lo marca como terminado al
- * completar las vueltas (RF-025): congela su `finishTime` (el cronómetro de ese paso).
+ * Actualiza el progreso válido (RN-01) del participante tras moverse, suma la bonificación si cierra una
+ * vuelta que mejora la mejor personal (RF-051) y lo marca como terminado al completar las vueltas (RF-025):
+ * congela su `finishTime` (el cronómetro de ese paso). La bonificación de la última vuelta se suma antes de
+ * que `updateScores` cierre la puntuación.
  * @returns {boolean} verdadero si termina en este paso
  */
-function updateProgress(race, participant, offRoad) {
+function updateProgress(race, participant, config) {
   // Un coche que no se ha movido no cambia su progreso: se evita buscar su punto más cercano del
   // trazado (el paso más caro) para los rivales parados en la parrilla.
   if (participant.x === participant.progress.x && participant.z === participant.progress.z) return false;
-  participant.progress = stepProgress(participant.progress, race.track, participant, offRoad);
+  const before = participant.progress;
+  participant.progress = stepProgress(before, race.track, participant, config.offRoad);
+  const { times, improved } = stepLapTimes(participant.lapTimes, before, participant.progress, race.clock.raceTime, config.scoring);
+  participant.lapTimes = times;
+  if (improved) participant.score = awardFastLap(participant.score, config.scoring);
   if (participant.progress.laps < race.totalLaps) return false;
   participant.finished = true;
   participant.finishTime = race.clock.raceTime;
@@ -204,8 +220,10 @@ function moveParticipant(race, participant, inputs, drivingTime, config) {
 /**
  * Aplica a un participante el estado en que termina el paso y convierte los golpes recibidos en daño
  * (RF-034) y, si alguno es fuerte, en destrucción (RF-035, RF-036): contra coche, límite u obstáculo, con
- * la misma regla para los diez (RF-032). El coche destruido se queda parado donde ha chocado. Un coche
- * protegido tras reaparecer no se destruye (RF-042); su protección avanza con el paso.
+ * la misma regla para los diez (RF-032). El coche destruido se queda parado donde ha chocado y la
+ * destrucción resta una vez la penalización de puntos (RF-053): mientras está destruido no vuelve a pasar
+ * por aquí, así que no se duplica. Un coche protegido tras reaparecer no se destruye (RF-042); su
+ * protección avanza con el paso.
  */
 function settleParticipant(participant, state, drivingTime, config) {
   const isProtected = participant.protection !== null;
@@ -217,6 +235,7 @@ function settleParticipant(participant, state, drivingTime, config) {
   Object.assign(participant, createCarState(participant), {
     status: ParticipantStatus.DESTRUIDO,
     wreck: createWreck(config.destruction),
+    score: penalizeAccident(participant.score, config.scoring),
   });
 }
 
@@ -274,7 +293,7 @@ function stepParticipants(race, inputs, drivingTime, config) {
   const states = resolveCarContacts(moves, race, drivingTime, config);
   racing.forEach((participant, index) => settleParticipant(participant, states[index], drivingTime, config));
   const finished = racing
-    .filter((participant) => !participant.finished && updateProgress(race, participant, config.offRoad))
+    .filter((participant) => !participant.finished && updateProgress(race, participant, config))
     .map((participant) => participant.id);
   // De uno en uno: cada sitio elegido tiene en cuenta a los que acaban de reaparecer.
   for (const participant of race.participants) {
@@ -297,13 +316,16 @@ function recordWinner(race, finished) {
 /**
  * Avanza la carrera `dt` segundos de simulación; modifica `race` en el sitio.
  * Encadena: reloj y salida, paso de los participantes (movimiento, contactos entre coches, progreso y
- * llegada), ganador y clasificación en vivo (`race.standings`, véase `standings.js`).
+ * llegada), ganador, clasificación en vivo (`race.standings`, véase `standings.js`), puntuación de cada
+ * participante desde la señal de salida (`participant.score`, véase `scoring.js`), bonificación por
+ * adelantamientos (`race.overtakes`, véase `overtakes.js`) y diferencia del jugador con el líder
+ * (`race.leaderGap`, véase `leaderGap.js`).
  * @param {ReturnType<typeof createRace>} race
  * @param {Record<string, {accelerate: boolean, brake: boolean, left: boolean, right: boolean}>} inputs entradas por id de participante;
  *   los pilotos IA (`race.drivers`) sin entrada propia producen las suyas (RF-028)
  * @param {number} dt segundos desde la actualización anterior (se limita a `carPerformance.maxStep`)
  * @param {object} config CONFIG (secciones `race`, `ai`, `carPerformance`, `offRoad`, `collision`,
- *   `carContact`, `impact`, `destruction` y `respawn`)
+ *   `carContact`, `impact`, `destruction`, `respawn`, `leaderGap` y `scoring`)
  * Al completar `race.totalLaps` vueltas válidas, el participante termina (RF-025): su tiempo de llegada
  * y su progreso quedan congelados, sus controles dejan de actuar y su coche rueda por inercia hasta
  * detenerse. El reloj de la carrera no se detiene.
@@ -316,6 +338,10 @@ export function stepRace(race, inputs, dt, config) {
   const finished = stepParticipants(race, inputs, drivingTime, config);
   recordWinner(race, finished);
   race.standings = standingsOf(race);
+  // Antes de la salida no hay puntos: el puesto de parrilla no puntúa.
+  if (race.clock.phase === ClockPhase.RUNNING) updateScores(race, config.scoring);
+  stepOvertakes(race, drivingTime, config.scoring);
+  stepLeaderGap(race, drivingTime, config.leaderGap);
   return { started, finished };
 }
 

@@ -2,6 +2,10 @@
 
 Resumen de las issues terminadas, agrupadas por entrega del roadmap (de la más reciente a la más antigua). Lo mantiene `doc-teams` tras cada fusión.
 
+## E7 — Experiencia arcade completa
+
+- **#117 E7 · Pausar y reanudar la carrera sin perder ni ganar tiempo** (PR #124, 2026-12-01): durante la carrera, Esc o P (valores iniciales) lo detienen todo y abren un menú con «Reanudar»; la carrera sigue donde estaba, sin contar el tiempo en pausa. Todavía no se puede reiniciar ni abandonar desde la pausa. Requisitos: RF-026 (parcial). Reglas de negocio: RN-04. Casos de aceptación: CA-06.
+
 ## E6 — Información de carrera, minimapa y puntuación
 
 - **#101 E6 · Ver mi posición, vuelta, tiempo y velocidad en el HUD durante la carrera** (PR #108, 2026-12-01): durante la carrera ves tu posición sobre diez («Pos X/10») y tu velocidad en km/h, además de la vuelta y el tiempo. El cronómetro pasa de arriba a la derecha a arriba a la izquierda, bajo la posición y la vuelta. Requisitos: RF-043, RF-044, RF-045, RF-046, RF-012 (parcial), RNF-08 (parcial). Reglas de negocio: RN-01, RN-02.

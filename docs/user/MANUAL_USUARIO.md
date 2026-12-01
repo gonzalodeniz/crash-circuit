@@ -91,7 +91,7 @@ Los valores de exigencia de cada circuito son iniciales y pueden cambiar tras pr
 
 ## Controles
 
-Se juega solo con las flechas del teclado. Mientras estás en la carrera, las flechas no mueven la página ni hacen nada más en el navegador.
+Se conduce solo con las flechas del teclado. Además, Esc o P pausan la carrera (ver «Pausa»). Mientras estás en la carrera, las flechas no mueven la página ni hacen nada más en el navegador.
 
 | Flecha | Qué hace |
 |---|---|
@@ -110,6 +110,23 @@ Cómo se conduce:
 - La cámara acompaña al coche y se mantiene detrás al girar.
 
 No puedes conducir hasta la señal de salida. Puedes chocar con el muro y los obstáculos (ver «Muro y obstáculos») y con los demás coches (ver «Choques entre coches»), y los golpes dejan daños (ver «Golpes y daños»). Un golpe fuerte destruye tu coche y las flechas dejan de responder hasta que reaparece, 3 segundos después (ver «Coche destruido»). Los valores de conducción (velocidad máxima, aceleración, giro) son iniciales y pueden cambiar tras probarlos.
+
+## Pausa
+
+Durante la carrera, pulsa **Esc** o **P** para pararlo todo. Aparece el menú «Pausa» con el botón «Reanudar», y la carrera se sigue viendo detrás, oscurecida.
+
+- Se detienen los diez coches, el cronómetro, las esperas de los coches destruidos, la protección tras reaparecer, los efectos y los plazos de los puntos extra.
+- Las flechas no mueven tu coche mientras dura la pausa.
+- Para seguir, haz clic en «Reanudar», pulsa Intro o Espacio (el botón está seleccionado al abrirse el menú) o vuelve a pulsar Esc o P.
+- Si haces clic en la zona oscura del menú, «Reanudar» deja de estar seleccionado e Intro y Espacio no lo activan. Pulsa Tab para volver a él, o usa el clic, Esc o P.
+- La carrera sigue justo donde estaba. El tiempo en pausa no cuenta para nada.
+- Las flechas que tenías pulsadas al pausar se olvidan. Vuelve a pulsarlas al reanudar.
+- Solo se puede pausar con la carrera en marcha, desde la señal de salida. No funciona durante la cuenta atrás ni en los resultados.
+- Mantener pulsada la tecla de pausa no alterna entre pausa y carrera.
+- Las combinaciones con Ctrl, Alt o la tecla Meta (por ejemplo, Ctrl+P) no pausan: siguen siendo atajos del navegador.
+- El juego no abre el menú de pausa por su cuenta al cambiar de pestaña o de ventana.
+
+Por ahora el menú solo permite reanudar: no se puede reiniciar ni abandonar la carrera desde él. Las teclas de pausa son un valor inicial y pueden cambiar.
 
 ## Salirse de la calzada
 
@@ -213,7 +230,7 @@ Un golpe fuerte contra otro coche, el muro o un obstáculo destruye el coche. Se
 
 - El coche se queda parado donde ha chocado durante 3 segundos.
 - Si es el tuyo, las flechas no responden en ese tiempo. Si es un rival, deja de conducir.
-- El cronómetro sigue contando.
+- El cronómetro sigue contando. Si pausas la carrera, la espera también se detiene (ver «Pausa»).
 - Mientras está destruido no suma avance. Los demás pueden adelantarlo en la clasificación.
 - No es un abandono: sigue contando entre los diez participantes.
 - Los demás coches pueden pasar a través de él: mientras está destruido no es un obstáculo.
@@ -383,7 +400,7 @@ Al pulsar «¡A correr!», tu coche espera en la parrilla con los de los rivales
 - Arriba a la izquierda, bajo la posición, los puntos, la diferencia con el líder y la vuelta, hay un cronómetro con formato minutos:segundos.centésimas (por ejemplo, 00:12.34). Marca 00:00.00 durante la cuenta atrás y empieza a contar en la señal de salida.
 - El cronómetro sigue el tiempo del juego. Si el navegador va a trompicones, puede ir algo por detrás del reloj real.
 
-La duración de la cuenta atrás es un valor inicial y puede cambiar tras probarla. Todavía no hay sonido en la cuenta atrás ni pausa.
+La duración de la cuenta atrás es un valor inicial y puede cambiar tras probarla. Todavía no hay sonido en la cuenta atrás. Durante ella no se puede pausar (ver «Pausa»).
 
 ## Vueltas
 
@@ -451,6 +468,6 @@ El juego no guarda nada: si recargas la página, vuelves al menú y no queda nin
 
 ## Qué falta
 
-Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto y el desglose de tus puntos, pero todavía no hay sonido de los golpes ni clasificación completa. Se irán añadiendo en las próximas entregas.
+Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto y el desglose de tus puntos, y la carrera se puede pausar, pero todavía no hay sonido, ni clasificación completa, ni opciones para reiniciar o abandonar desde la pausa. Se irán añadiendo en las próximas entregas.
 
 Para abrir el juego, mira el [README](../../README.md).

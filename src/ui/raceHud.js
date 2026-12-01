@@ -1,11 +1,12 @@
-// HUD de la carrera (DOM): señal de la cuenta atrás, posición, diferencia con el líder, vuelta, cronómetro
-// y velocidad (RF-020, RF-043, RF-044, RF-045, RF-046, RF-048).
+// HUD de la carrera (DOM): señal de la cuenta atrás, posición, puntos, diferencia con el líder, vuelta,
+// cronómetro y velocidad (RF-020, RF-043…RF-048).
 // Solo dibuja los textos que recibe; no calcula nada ni decide nada de la competición.
 
 // Un elemento por texto: clave de `update` y clase CSS.
 const FIELDS = Object.freeze({
   signal: 'hud__signal',
   position: 'hud__position',
+  points: 'hud__points',
   gap: 'hud__gap',
   lap: 'hud__lap',
   time: 'hud__timer',
@@ -31,19 +32,20 @@ export class RaceHud {
     }
     this.#elements.signal.setAttribute('aria-live', 'assertive');
 
-    // Posición, diferencia con el líder, vuelta y tiempo van juntos arriba a la izquierda; arriba a la
+    // Posición, puntos, diferencia con el líder, vuelta y tiempo van juntos arriba a la izquierda; arriba a la
     // derecha es del minimapa (`raceMinimap.js`, RF-049).
     const panel = document.createElement('div');
     panel.className = 'hud__panel';
-    panel.append(this.#elements.position, this.#elements.gap, this.#elements.lap, this.#elements.time);
+    panel.append(this.#elements.position, this.#elements.points, this.#elements.gap, this.#elements.lap, this.#elements.time);
 
     this.#root.append(this.#elements.signal, panel, this.#elements.speed);
     container.append(this.#root);
   }
 
   /**
-   * @param {{signal: string, position: string, gap: string, lap: string, time: string, speed: string}} texts
-   *   textos ya formateados (`signal` es '' si no hay nada), p. ej. «Pos 3/10», «Líder +1,2 s» o «120 km/h»
+   * @param {{signal: string, position: string, points: string, gap: string, lap: string, time: string,
+   *   speed: string}} texts textos ya formateados (`signal` es '' si no hay nada), p. ej. «Pos 3/10»,
+   *   «Puntos 55», «Líder +1,2 s» o «120 km/h»
    */
   update(texts) {
     for (const [key, element] of Object.entries(this.#elements)) {

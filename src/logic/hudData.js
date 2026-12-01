@@ -1,4 +1,4 @@
-// Datos del HUD de la carrera (RF-043…RF-046, RF-048, RF-012 parcial, RN-01, RN-02). Lógica pura, sin Three.js
+// Datos del HUD de la carrera (RF-043…RF-048, RF-012 parcial, RN-01, RN-02, RN-06). Lógica pura, sin Three.js
 // ni DOM (RNF-05): todo sale del estado de la carrera y la interfaz solo pinta los textos.
 // No guarda nada: se recalcula cada vez, así que no puede quedar desfasado de la pista. La diferencia con
 // el líder, que necesita el historial de la carrera, la mantiene `leaderGap.js` en cada paso.
@@ -23,8 +23,8 @@ export function groundSpeed(car) {
  * @param {ReturnType<import('./race.js').createRace>} race
  * @param {object} countdown sección `race.countdown` de CONFIG
  * @returns {{signal: number|string|null, position: number, total: number, progress: object,
- *   totalLaps: number, time: number, speed: number, gap: number}} `time` y `gap` (diferencia con el líder)
- *   en segundos y `speed` en m/s
+ *   totalLaps: number, time: number, speed: number, gap: number, points: number}} `time` y `gap`
+ *   (diferencia con el líder) en segundos, `speed` en m/s y `points`, la puntuación (RN-06)
  */
 export function buildHudData(race, countdown) {
   const { player } = race;
@@ -37,13 +37,14 @@ export function buildHudData(race, countdown) {
     time: raceTimeOf(race, player),
     speed: groundSpeed(player),
     gap: race.leaderGap.seconds,
+    points: player.score.points,
   };
 }
 
 /**
  * Textos del HUD a partir de los datos y de `ui.hud` de la configuración.
  * @param {ReturnType<typeof buildHudData>} data
- * @param {{goLabel: string, lapLabel: string, positionFormat: string,
+ * @param {{goLabel: string, lapLabel: string, positionFormat: string, pointsFormat: string,
  *   speed: {unit: string, factor: number, format: string},
  *   gap: {format: string, decimals: number, decimalSeparator: string}}} hudConfig
  */
@@ -53,6 +54,7 @@ export function hudTexts(data, hudConfig) {
   return {
     signal: data.signal === GO_SIGNAL ? hudConfig.goLabel : String(data.signal ?? ''),
     position: fillTemplate(hudConfig.positionFormat, { position: data.position, total: data.total }),
+    points: fillTemplate(hudConfig.pointsFormat, { points: data.points }),
     lap: lapCounterText(hudConfig.lapLabel, data.progress, data.totalLaps),
     time: formatRaceTime(data.time),
     speed: fillTemplate(format, { speed: Math.round(data.speed * factor), unit }),

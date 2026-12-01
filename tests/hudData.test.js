@@ -41,6 +41,7 @@ test('antes de la salida: posición de parrilla, vuelta 1, tiempo cero y velocid
   assert.deepEqual(texts(race), {
     signal: String(CONFIG.race.countdown.steps),
     position: positionText(before.position),
+    points: HUD.pointsFormat.replace('{points}', '0'),
     lap: `${HUD.lapLabel} 1/3`,
     time: '00:00.00',
     speed: `0 ${HUD.speed.unit}`,
@@ -238,6 +239,7 @@ test('el HUD de la interfaz pinta tal cual los textos que recibe (RNF-05)', () =
     const all = (node) => [node, ...node.children.flatMap(all)];
     const byClass = Object.fromEntries(all(container).map((node) => [node.className, node.textContent]));
     assert.equal(byClass.hud__position, shown.position);
+    assert.equal(byClass.hud__points, shown.points);
     assert.equal(byClass.hud__gap, shown.gap);
     assert.equal(byClass.hud__lap, shown.lap);
     assert.equal(byClass.hud__timer, shown.time);

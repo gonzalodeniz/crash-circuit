@@ -240,6 +240,10 @@ export const CONFIG = deepFreeze({
     hud: {
       goLabel: '¡YA!',
       lapLabel: 'Vuelta', // contador «Vuelta X/Y» (RF-044)
+      positionFormat: 'Pos {position}/{total}', // posición en la clasificación en vivo (RF-043)
+      // Velocidad del jugador (RF-046), redondeada a entero. Propuesta: km/h. `factor` convierte los m/s
+      // de la simulación a la unidad que se muestra.
+      speed: { unit: 'km/h', factor: 3.6, format: '{speed} {unit}' },
     },
   },
 

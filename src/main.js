@@ -2,7 +2,7 @@
 import { WebGLRenderer } from 'three';
 import { CONFIG } from './config/config.js';
 import { GameState, GameStateMachine } from './logic/gameState.js';
-import { raceTimeOf } from './logic/race.js';
+import { buildHudData, hudTexts } from './logic/hudData.js';
 import { buildRaceResults, resultsTexts } from './logic/raceResults.js';
 import { RaceSession, SelectionStep } from './logic/raceSession.js';
 import { trackSummaries } from './logic/trackCatalog.js';
@@ -10,8 +10,6 @@ import { lapOptions } from './logic/lapOptions.js';
 import { raceSetupSummary } from './logic/raceSetup.js';
 import { computeChaseCamera } from './logic/chaseCamera.js';
 import { inputFromKeys } from './logic/driving.js';
-import { lapCounterText } from './logic/progress.js';
-import { GO_SIGNAL, countdownSignal, formatRaceTime } from './logic/raceClock.js';
 import { createCarSelectionScreen } from './ui/carSelectionScreen.js';
 import { KeyboardInput } from './ui/keyboardInput.js';
 import { MainMenu } from './ui/mainMenu.js';
@@ -147,12 +145,7 @@ function frame(time) {
   if (race) {
     const input = inputFromKeys(keyboard.pressedKeys, CONFIG.controls);
     session.step(dt, { [race.player.id]: input });
-    const signal = countdownSignal(race.clock, CONFIG.race.countdown);
-    hud.update(
-      signal === GO_SIGNAL ? CONFIG.ui.hud.goLabel : (signal ?? ''),
-      formatRaceTime(raceTimeOf(race, race.player)),
-      lapCounterText(CONFIG.ui.hud.lapLabel, race.player.progress, race.totalLaps),
-    );
+    hud.update(hudTexts(buildHudData(race, CONFIG.race.countdown), CONFIG.ui.hud));
     for (const participant of race.participants) sceneRenderer.updateCar(participant);
     sceneRenderer.setCamera(computeChaseCamera(race.player, CONFIG.render.chaseCamera));
   } else if (stateMachine.state === GameState.SELECCION) {

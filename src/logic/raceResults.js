@@ -5,6 +5,7 @@
 // real. Quienes siguen en pista no aparecen: su clasificación y sus estimaciones son de E7 (RF-054, RN-05).
 import { positionOf } from './standings.js';
 import { formatRaceTime } from './raceClock.js';
+import { fillTemplate } from './textFormat.js';
 
 /**
  * Datos de los resultados cuando el jugador ha terminado. Los tiempos son los reales de llegada
@@ -34,10 +35,6 @@ export function buildRaceResults(race) {
   };
 }
 
-function fill(template, values) {
-  return template.replace(/\{(\w+)\}/g, (_, key) => String(values[key]));
-}
-
 /**
  * Textos de la pantalla de resultados a partir de los datos y de `ui.results` de la configuración.
  * @param {ReturnType<typeof buildRaceResults>} results
@@ -49,7 +46,7 @@ export function resultsTexts(results, resultsConfig) {
     playerWon: results.playerWon,
     winnerName: winner.name,
     winnerTime: formatRaceTime(winner.finishTime),
-    positionText: fill(resultsConfig.positionFormat, { position: player.position, total: player.total }),
+    positionText: fillTemplate(resultsConfig.positionFormat, { position: player.position, total: player.total }),
     timeText: formatRaceTime(player.finishTime),
     arrivals: results.arrivals.map((arrival) => ({
       positionText: String(arrival.position),

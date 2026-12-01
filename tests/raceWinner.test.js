@@ -101,7 +101,7 @@ test('el jugador pasa a RESULTADOS solo al completar sus vueltas, una vez, y el 
   assert.equal(states.filter((state) => state === GameState.RESULTADOS).length, 1);
 });
 
-test('los resultados muestran ganador, puesto sobre diez y solo los llegados antes que el jugador, con tiempo real (RF-024, RF-027, RN-02)', () => {
+test('los resultados muestran ganador, puesto sobre diez y los llegados antes que el jugador, con tiempo real (RF-024, RF-027, RN-02)', () => {
   const ctx = createSession();
   const { machine, session } = ctx;
   play(ctx, playerIdle, () => session.race.winner !== null);
@@ -114,20 +114,22 @@ test('los resultados muestran ganador, puesto sobre diez y solo los llegados ant
   assert.equal(results.player.total, 10);
   assert.equal(results.player.position, positionOf(race, 'player'), 'coherente con la clasificación (RN-02)');
   assert.equal(results.player.finishTime, race.player.finishTime);
-  assert.equal(results.arrivals.length, results.player.position - 1);
-  assert.equal(results.arrivals[0].id, race.winner.id);
-  for (const [index, arrival] of results.arrivals.entries()) {
+  // Quienes llegaron antes encabezan la clasificación, con su tiempo real sin recalcular.
+  const arrivals = results.classification.slice(0, results.player.position - 1);
+  assert.equal(arrivals[0].id, race.winner.id);
+  for (const [index, arrival] of arrivals.entries()) {
     const participant = race.participants.find((candidate) => candidate.id === arrival.id);
     assert.equal(arrival.position, index + 1);
-    assert.equal(arrival.finishTime, participant.finishTime, 'tiempo real, sin recalcular');
+    assert.equal(arrival.estimated, false);
+    assert.equal(arrival.time, participant.finishTime, 'tiempo real, sin recalcular');
     assert.equal(participant.finished, true);
-    assert.ok(arrival.finishTime <= race.player.finishTime, 'llegó antes que el jugador');
-    if (index > 0) assert.ok(arrival.finishTime >= results.arrivals[index - 1].finishTime);
+    assert.ok(arrival.time <= race.player.finishTime, 'llegó antes que el jugador');
+    if (index > 0) assert.ok(arrival.time >= arrivals[index - 1].time);
   }
-  assert.ok(!results.arrivals.some((arrival) => arrival.id === 'player'));
-  // Nadie aparece sin haber llegado: los rivales aún en pista no están en la lista (E7 los estima).
+  // Nadie que siga en pista tiene un tiempo presentado como real.
   for (const participant of race.participants) {
-    if (!participant.finished) assert.ok(!results.arrivals.some((arrival) => arrival.id === participant.id));
+    const row = results.classification.find((candidate) => candidate.id === participant.id);
+    assert.equal(row.estimated, !participant.finished);
   }
 
   const texts = resultsTexts(results, CONFIG.ui.results);
@@ -136,7 +138,7 @@ test('los resultados muestran ganador, puesto sobre diez y solo los llegados ant
   assert.equal(texts.winnerTime, formatRaceTime(race.winner.finishTime));
   assert.equal(texts.positionText, `${results.player.position} de 10`);
   assert.equal(texts.timeText, formatRaceTime(race.player.finishTime));
-  assert.equal(texts.arrivals.length, results.arrivals.length);
+  assert.equal(texts.classification.length, 10);
 });
 
 test('si gana el jugador, queda registrado como ganador y los resultados lo indican (RF-024)', () => {
@@ -150,7 +152,8 @@ test('si gana el jugador, queda registrado como ganador y los resultados lo indi
   const results = buildRaceResults(race);
   assert.equal(results.playerWon, true);
   assert.equal(results.player.position, 1);
-  assert.deepEqual(results.arrivals, []);
+  assert.equal(results.classification[0].id, 'player');
+  assert.ok(results.classification.slice(1).every((row) => row.estimated));
   const texts = resultsTexts(results, CONFIG.ui.results);
   assert.equal(texts.playerWon, true);
   assert.equal(texts.winnerName, race.player.name);
@@ -268,17 +271,17 @@ test('CA-01: con un coche, un circuito y una vuelta: cuenta atrás, salida de lo
 });
 
 test('los textos nuevos de la pantalla salen de CONFIG.ui.results y la pantalla no los fija (RF-056)', async () => {
-  for (const key of ['playerWinsMessage', 'winnerLabel', 'positionLabel', 'positionFormat', 'arrivalsTitle']) {
+  for (const key of ['playerWinsMessage', 'winnerLabel', 'positionLabel', 'positionFormat']) {
     assert.equal(typeof CONFIG.ui.results[key], 'string', key);
     assert.ok(CONFIG.ui.results[key].length > 0, key);
   }
   const screen = await readFile(new URL('../src/ui/resultsScreen.js', import.meta.url), 'utf8');
-  for (const text of [CONFIG.ui.results.winnerLabel, CONFIG.ui.results.arrivalsTitle, CONFIG.ui.results.playerWinsMessage]) {
+  for (const text of [CONFIG.ui.results.winnerLabel, CONFIG.ui.results.classification.title, CONFIG.ui.results.playerWinsMessage]) {
     assert.ok(!screen.includes(text), `«${text}» no está fijo en la pantalla`);
   }
 });
 
-test('una carrera sin rivales la gana el jugador y sus resultados no tienen llegadas anteriores', () => {
+test('una carrera sin rivales la gana el jugador y su clasificación solo lo tiene a él', () => {
   const race = createRace(CONFIG);
   let steps = 0;
   while (!race.player.finished && steps++ < MAX_STEPS) stepRace(race, { player: autopilot(race) }, DT, CONFIG);

@@ -249,7 +249,8 @@ body {
   margin-top: 0.6rem;
 }
 
-.results__button {
+.results__button,
+.pause__button {
   padding: 0.7rem 2.5rem;
   font-size: 1.4rem;
   font-weight: bold;
@@ -261,10 +262,38 @@ body {
 }
 
 .results__button:hover,
-.results__button:focus-visible {
+.results__button:focus-visible,
+.pause__button:hover,
+.pause__button:focus-visible {
   background: #f77f00;
   outline: 3px solid #fff;
   outline-offset: 3px;
+}
+
+/* Menú de pausa: sobre la escena detenida, el HUD y el minimapa */
+.pause {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  background: rgba(0, 0, 0, 0.55);
+  font-family: system-ui, sans-serif;
+  color: #fff;
+}
+
+.pause[hidden] {
+  display: none;
+}
+
+.pause__title {
+  margin: 0;
+  font-size: 3rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
 }
 
 /* Selección de coche y de circuito y resumen: la escena 3D va de fondo; aquí van el título y las opciones */

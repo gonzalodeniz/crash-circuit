@@ -18,7 +18,7 @@ export const CONFIG = deepFreeze({
     steerRight: 'ArrowRight',
     accelerate: 'ArrowUp',
     brakeReverse: 'ArrowDown',
-    // Propuesta: pausa con Esc o P.
+    // Propuesta: pausa y reanudación con Esc o P (códigos `KeyboardEvent.code`).
     pause: ['Escape', 'KeyP'],
   },
 
@@ -266,6 +266,11 @@ export const CONFIG = deepFreeze({
         bonusFormat: '+{points}',
         penaltyFormat: '-{points}',
       },
+    },
+    // Menú de pausa (RF-026).
+    pause: {
+      title: 'Pausa',
+      resumeLabel: 'Reanudar',
     },
     // Señal de salida que sustituye al número al terminar la cuenta atrás.
     hud: {

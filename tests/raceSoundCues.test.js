@@ -37,13 +37,15 @@ function startSession() {
   return { machine, session, cues, frame, frames };
 }
 
-const eventsOf = (list) => list.flatMap((cue) => cue.events);
+// Solo la señal de salida: en la carrera real los rivales ya chocan entre sí (véase `crashSoundCues.test.js`).
+const isSignal = (event) => event.type === SoundCue.COUNTDOWN || event.type === SoundCue.GO;
+const signalsOf = (list) => list.flatMap((cue) => cue.events).filter(isSignal);
 
 test('cada número de la cuenta atrás y la salida se avisan una sola vez, a la vez que se ven (RF-059)', () => {
   const { session, frame } = startSession();
   const heard = [];
   for (let i = 0; i < COUNTDOWN_STEPS + 300; i++) {
-    for (const event of frame().events) {
+    for (const event of frame().events.filter(isSignal)) {
       const shown = buildHudData(session.race, CONFIG.race.countdown).signal;
       assert.equal(event.type === SoundCue.GO ? GO_SIGNAL : event.value, shown, 'coincide con lo que se ve');
       heard.push(event);
@@ -100,12 +102,12 @@ test('con el coche destruido su motor no suena', () => {
 test('en pausa no se emite ningún sonido y al reanudar no se repiten avisos (RF-026)', () => {
   const { session, frames, frame } = startSession();
   const before = frames(COUNTDOWN_STEPS + 3, ACCELERATE); // pausa mientras aún se muestra la salida
-  assert.deepEqual(eventsOf(before), START);
+  assert.deepEqual(signalsOf(before), START);
   assert.equal(session.pause(), true);
   for (const cue of frames(200, ACCELERATE)) assert.deepEqual(cue, { events: [], engine: null });
   assert.equal(session.resume(), true);
   const resumed = frame(ACCELERATE);
-  assert.deepEqual(resumed.events, []);
+  assert.deepEqual(resumed.events.filter(isSignal), []);
   assert.ok(resumed.engine.speedRatio > 0);
 });
 
@@ -114,7 +116,7 @@ test('reiniciar desde la pausa vuelve a avisar la cuenta atrás entera (RF-026)'
   frames(COUNTDOWN_STEPS + 60, ACCELERATE);
   session.pause();
   session.restart();
-  assert.deepEqual(eventsOf(frames(COUNTDOWN_STEPS + 60)), START);
+  assert.deepEqual(signalsOf(frames(COUNTDOWN_STEPS + 60)), START);
 });
 
 test('al abandonar, en los resultados y sin carrera no suena nada', () => {

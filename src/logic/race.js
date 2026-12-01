@@ -119,6 +119,7 @@ export function createRace(
     recoveries,
     standings, // clasificación en vivo (ids de primero a último); `stepRace` la actualiza
     overtakes: createOvertakeTracker(standings), // adelantamientos por consolidar (RF-052, `overtakes.js`)
+    hits: [], // golpes del último paso (`{id, speed, severity, destroyed}`), p. ej. para el sonido (RF-059)
     winner: null, // ganador (RF-024): el primero en completar las vueltas; se fija una vez y no cambia
     // Clasificación de todos en el instante en que termina el jugador, con sus puntos y con estimaciones para
     // quien sigue en pista (RF-054, RF-055, `estimation.js`); hasta entonces `null`. Se fija una vez y no cambia.
@@ -230,19 +231,26 @@ function moveParticipant(race, participant, inputs, drivingTime, config) {
  * destrucción resta una vez la penalización de puntos (RF-053): mientras está destruido no vuelve a pasar
  * por aquí, así que no se duplica. Un coche protegido tras reaparecer no se destruye (RF-042); su
  * protección avanza con el paso.
+ * @returns {{id: string, speed: number, severity: string, destroyed: boolean}|null} el golpe recibido en este
+ *   paso (`severity` es un valor de `ImpactSeverity`), o `null`
  */
 function settleParticipant(participant, state, drivingTime, config) {
   const isProtected = participant.protection !== null;
-  const damage = stepDamage(participant.damage, state.impactSpeed, drivingTime, config.impact, isProtected);
-  const destroyed = classifyImpact(state.impactSpeed, config.impact, isProtected) === ImpactSeverity.STRONG;
+  const speed = state.impactSpeed;
+  const damage = stepDamage(participant.damage, speed, drivingTime, config.impact, isProtected);
+  const severity = classifyImpact(speed, config.impact, isProtected);
+  const destroyed = severity === ImpactSeverity.STRONG;
+  const hit = severity === null ? null : Object.freeze({ id: participant.id, speed, severity, destroyed });
   const protection = stepProtection(participant.protection, drivingTime);
   Object.assign(participant, state, { damage, protection, impactSpeed: 0 });
-  if (!destroyed) return;
-  Object.assign(participant, createCarState(participant), {
-    status: ParticipantStatus.DESTRUIDO,
-    wreck: createWreck(config.destruction),
-    score: penalizeAccident(participant.score, config.scoring),
-  });
+  if (destroyed) {
+    Object.assign(participant, createCarState(participant), {
+      status: ParticipantStatus.DESTRUIDO,
+      wreck: createWreck(config.destruction),
+      score: penalizeAccident(participant.score, config.scoring),
+    });
+  }
+  return hit;
 }
 
 /**
@@ -297,7 +305,9 @@ function stepParticipants(race, inputs, drivingTime, config) {
   const racing = race.participants.filter((participant) => participant.status === ParticipantStatus.EN_CARRERA);
   const moves = racing.map((participant) => moveParticipant(race, participant, inputs, drivingTime, config));
   const states = resolveCarContacts(moves, race, drivingTime, config);
-  racing.forEach((participant, index) => settleParticipant(participant, states[index], drivingTime, config));
+  race.hits = racing
+    .map((participant, index) => settleParticipant(participant, states[index], drivingTime, config))
+    .filter((hit) => hit !== null);
   const finished = racing
     .filter((participant) => !participant.finished && updateProgress(race, participant, config))
     .map((participant) => participant.id);
@@ -321,6 +331,7 @@ function recordWinner(race, finished) {
 
 /**
  * Avanza la carrera `dt` segundos de simulación; modifica `race` en el sitio.
+ * `race.hits` queda con los golpes de este paso (como mucho uno por participante, el más fuerte).
  * Encadena: reloj y salida, paso de los participantes (movimiento, contactos entre coches, progreso y
  * llegada), ganador, clasificación en vivo (`race.standings`, véase `standings.js`), puntuación de cada
  * participante desde la señal de salida (`participant.score`, véase `scoring.js`), bonificación por
@@ -341,6 +352,7 @@ function recordWinner(race, finished) {
  */
 export function stepRace(race, inputs, dt, config) {
   const step = Math.min(Math.max(dt, 0), config.carPerformance.maxStep);
+  race.hits = []; // los golpes solo son del paso en que ocurren
   const { started, drivingTime } = advanceClock(race, step, config);
   const finished = stepParticipants(race, inputs, drivingTime, config);
   recordWinner(race, finished);

@@ -80,6 +80,44 @@ export const CONFIG = deepFreeze({
       cutoff: { idle: 400, max: 2000 }, // corte del filtro: más brillante cuanto más rápido
       smoothing: 0.08, // constante de tiempo con la que el tono sigue a la velocidad
     },
+    // Los derrapes, golpes y explosiones salen de un ruido generado al activar el sonido, de estos segundos,
+    // que se repite en bucle.
+    noiseDuration: 1,
+    // Derrape del coche del jugador. Empieza al girar con la dirección de al menos `minSteer` (de 0 a 1) a
+    // `minSpeed` m/s o más, o al deslizarse de costado a `minSlide` m/s (golpe de otro coche), y termina al
+    // bajar de la fracción `releaseRatio` de esos umbrales, para que no se corte y vuelva en cada paso.
+    skid: {
+      minSteer: 0.9,
+      minSpeed: 28,
+      minSlide: 5,
+      releaseRatio: 0.8,
+      frequency: 1700, // filtro de paso de banda: da el chirrido de los neumáticos
+      q: 6, // lo estrecha que es esa banda
+      volume: 0.22,
+      attack: 0.03, // constante de tiempo con la que entra
+      release: 0.12, // s que tarda en apagarse
+    },
+    // Golpes contra coches, límites y obstáculos. Leve o fuerte según `impact`. El volumen va de `min` (el
+    // golpe más flojo) a `max` (en el umbral de colisión; el fuerte siempre suena en `max`) y `cutoff` es el
+    // corte del filtro: cuanto más bajo, más grave.
+    hit: {
+      cooldown: 0.25, // s de carrera antes de que el mismo coche vuelva a sonar (roces seguidos)
+      mergeDistance: 6, // m: golpes del mismo paso a esta distancia o menos son un solo choque y suenan una vez
+      light: { cutoff: 1400, duration: 0.12, attack: 0.005, volume: { min: 0.12, max: 0.3 } },
+      strong: { cutoff: 500, duration: 0.4, attack: 0.005, volume: { min: 0.6, max: 0.6 } },
+    },
+    // Explosión de un coche destruido: ruido que se va apagando y un golpe grave que cae de tono.
+    explosion: {
+      duration: 1.4,
+      attack: 0.01,
+      volume: 0.8,
+      cutoff: { start: 2400, end: 80 },
+      thump: { wave: 'sine', frequency: { start: 90, end: 30 }, volume: 0.7 },
+    },
+    // Golpes y explosiones de los rivales: a todo volumen hasta `full` metros del coche del jugador y, desde
+    // ahí, cada vez menos, hasta no oírse a `silent` metros.
+    distance: { full: 10, silent: 180 },
+    maxCrashSounds: 8, // golpes y explosiones sonando a la vez; si no caben, quedan los que más se oyen
   },
 
   // Rendimiento del coche, compartido por todos los modelos y pilotos (RF-003, RN-07):

@@ -116,9 +116,10 @@ function showSelectionStep() {
   else summaryScreen.show(raceSetupSummary(CONFIG, session.pendingSetup));
 }
 
-// Igual que el menú: la pantalla de resultados solo avisa y la máquina de estados decide (RF-057, RF-008).
+// Igual que el menú: la pantalla de resultados solo avisa y la máquina de estados decide (RF-057, RF-058, RF-008).
 const resultsScreen = new ResultsScreen(document.body, CONFIG.ui.results, {
   onRepeat: () => stateMachine.repeatRace(),
+  onNewRace: () => stateMachine.chooseAnotherRace(),
   onMenu: () => stateMachine.backToMenu(),
 });
 
@@ -154,6 +155,7 @@ stateMachine.onChange((from, to) => {
     const { race } = session;
     resultsScreen.show(resultsTexts(buildRaceResults(race), CONFIG.ui.results));
   } else if (to === GameState.MENU || to === GameState.SELECCION) {
+    // También al elegir otra carrera desde resultados (RF-058): se libera la escena de la anterior (RNF-04).
     keyboard.setEnabled(false);
     hud.hide();
     minimap.hide();

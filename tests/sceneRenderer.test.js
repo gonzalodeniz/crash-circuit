@@ -6,63 +6,10 @@ import { createDamage, stepDamage } from '../src/logic/impact.js';
 import { ParticipantStatus } from '../src/logic/race.js';
 import { createSeededRandom } from '../src/logic/random.js';
 import { createRaceFromSetup } from '../src/logic/raceSetup.js';
-import { SceneRenderer } from '../src/render/sceneRenderer.js';
+import { allDisposed, createHarness, noneDisposed, raceGroups, resourcesOf, trackDisposals } from './helpers/sceneHarness.js';
 
 // RNF-04: `SceneRenderer` recibe el renderizador y la ventana por parámetro, así que aquí se usan unos
 // falsos y se comprueba, ejecutando el código, que cada recurso de Three.js se libera con `dispose()`.
-
-function createHarness() {
-  let scene = null;
-  const log = { renderDisposed: 0, listeners: new Set() };
-  const renderer = {
-    setPixelRatio() {},
-    setSize() {},
-    render(renderedScene) { scene = renderedScene; },
-    dispose() { log.renderDisposed++; },
-  };
-  const viewport = {
-    width: () => 800,
-    height: () => 600,
-    pixelRatio: () => 1,
-    onResize: (listener) => {
-      log.listeners.add(listener);
-      return () => log.listeners.delete(listener);
-    },
-  };
-  const sceneRenderer = new SceneRenderer(renderer, viewport, CONFIG.render, CONFIG.cars.models);
-  sceneRenderer.render(); // da acceso a la escena que se ha creado
-  return { sceneRenderer, scene, log };
-}
-
-// Todo recurso con `dispose()` que cuelga de un grupo: geometrías, materiales y las texturas de estos.
-function resourcesOf(group) {
-  const resources = new Set();
-  group.traverse((object) => {
-    if (object.geometry) resources.add(object.geometry);
-    for (const material of [object.material].flat().filter(Boolean)) {
-      resources.add(material);
-      for (const value of Object.values(material)) if (value instanceof Texture) resources.add(value);
-    }
-  });
-  return resources;
-}
-
-// Cuenta las llamadas a `dispose()` de cada recurso.
-function trackDisposals(resources, calls = new Map()) {
-  for (const resource of resources) {
-    calls.set(resource, 0);
-    const original = resource.dispose.bind(resource);
-    resource.dispose = () => {
-      calls.set(resource, calls.get(resource) + 1);
-      original();
-    };
-  }
-  return calls;
-}
-
-const allDisposed = (calls) => [...calls.values()].every((count) => count > 0);
-const noneDisposed = (calls) => [...calls.values()].every((count) => count === 0);
-const raceGroups = (scene) => scene.children.filter((child) => child.isGroup);
 
 function newRace(trackId) {
   return createRaceFromSetup(

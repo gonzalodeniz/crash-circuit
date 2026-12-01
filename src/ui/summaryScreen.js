@@ -1,6 +1,7 @@
 // Resumen de la selección (RF-007), tercer paso. Solo interfaz: muestra los datos que recibe ya
 // preparados (coche, circuito, dificultad y vueltas) y avisa con `onConfirm` y `onBack`; no decide
 // nada del juego. La escena 3D se ve de fondo.
+import { ignoreRepeatedEnter } from './ignoreRepeatedEnter.js';
 
 export class SummaryScreen {
   #root;
@@ -22,10 +23,7 @@ export class SummaryScreen {
     this.#root.id = 'race-summary';
     this.#root.className = 'selection';
     this.#root.hidden = true;
-    // Mantener Intro pulsada también repetiría los botones de la pantalla: se ignora la repetición.
-    this.#listen(this.#root, 'keydown', (event) => {
-      if (event.key === 'Enter' && event.repeat) event.preventDefault();
-    });
+    this.#listen(this.#root, 'keydown', ignoreRepeatedEnter);
 
     const title = document.createElement('h2');
     title.className = 'selection__title';

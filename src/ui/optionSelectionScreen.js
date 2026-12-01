@@ -2,6 +2,7 @@
 // opciones que recibe y avisa con `onSelect`, `onConfirm` y `onBack`; no decide nada del juego.
 // Admite un segundo grupo de opciones independiente (p. ej. las vueltas junto al circuito).
 // La escena 3D se ve de fondo.
+import { ignoreRepeatedEnter } from './ignoreRepeatedEnter.js';
 
 // Grupo de opciones excluyentes: una sola está elegida y solo esa entra en el orden de tabulación.
 class OptionGroup {
@@ -92,11 +93,8 @@ export class OptionSelectionScreen {
     this.#root.id = texts.id;
     this.#root.className = 'selection';
     this.#root.hidden = true;
-    // Mantener Intro pulsada también repetiría los botones de la pantalla: se ignora la repetición.
     const listen = (target, type, handler) => this.#listen(target, type, handler);
-    listen(this.#root, 'keydown', (event) => {
-      if (event.key === 'Enter' && event.repeat) event.preventDefault();
-    });
+    listen(this.#root, 'keydown', ignoreRepeatedEnter);
 
     const title = document.createElement('h2');
     title.className = 'selection__title';

@@ -1,6 +1,6 @@
 // Pantalla de resultados (RF-054, RF-055, RF-056, RF-024, RF-027, RF-051). Solo interfaz: muestra los textos
 // que recibe (ganador, puesto y tiempo del jugador, desglose de sus puntos y clasificación de todos) y avisa
-// con `onRepeat` y `onMenu`; no decide nada de la competición.
+// con `onRepeat`, `onNewRace` y `onMenu`; no decide nada de la competición.
 
 export class ResultsScreen {
   #root;
@@ -11,17 +11,16 @@ export class ResultsScreen {
   #scoreRows;
   #scoreTotal;
   #classificationRows;
-  #repeatButton;
-  #menuButton;
-  #onRepeat;
-  #onMenu;
+  #repeatButton; // recibe el foco al mostrar la pantalla
+  #actions = []; // cada botón con su escucha, para quitarlos al destruir la pantalla
 
   /**
    * @param {HTMLElement} container elemento donde se inserta la pantalla
    * @param {object} resultsConfig sección `ui.results` de CONFIG
-   * @param {{onRepeat: () => void, onMenu: () => void}} callbacks acciones que el jugador puede elegir
+   * @param {{onRepeat: () => void, onNewRace: () => void, onMenu: () => void}} callbacks acciones que el
+   *   jugador puede elegir: repetir la carrera (RF-057), elegir otra (RF-058) o volver al menú (RF-008)
    */
-  constructor(container, resultsConfig, { onRepeat, onMenu }) {
+  constructor(container, resultsConfig, { onRepeat, onNewRace, onMenu }) {
     this.#root = document.createElement('div');
     this.#root.id = 'results-screen';
     this.#root.className = 'results';
@@ -66,16 +65,15 @@ export class ResultsScreen {
     details.className = 'results__details';
     details.append(this.#createClassification(resultsConfig.classification), scoreSection);
 
-    // Los <button> se activan con el ratón y con Intro/Espacio sin código extra.
+    // Los <button> se activan con el ratón y con Intro/Espacio sin código extra; con Tab se pasa de uno a otro.
     const actions = document.createElement('div');
     actions.className = 'results__actions';
-    this.#repeatButton = this.#createButton(resultsConfig.repeatLabel);
-    this.#menuButton = this.#createButton(resultsConfig.menuLabel);
-    this.#onRepeat = () => onRepeat();
-    this.#onMenu = () => onMenu();
-    this.#repeatButton.addEventListener('click', this.#onRepeat);
-    this.#menuButton.addEventListener('click', this.#onMenu);
-    actions.append(this.#repeatButton, this.#menuButton);
+    this.#repeatButton = this.#createButton(resultsConfig.repeatLabel, onRepeat);
+    actions.append(
+      this.#repeatButton,
+      this.#createButton(resultsConfig.newRaceLabel, onNewRace),
+      this.#createButton(resultsConfig.menuLabel, onMenu),
+    );
 
     this.#root.append(title, this.#banner, this.#winner.line, this.#position.line, timeLabel, this.#time, details, actions);
     container.append(this.#root);
@@ -123,11 +121,14 @@ export class ResultsScreen {
     return table;
   }
 
-  #createButton(label) {
+  #createButton(label, action) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'results__button';
     button.textContent = label;
+    const onClick = () => action();
+    button.addEventListener('click', onClick);
+    this.#actions.push({ button, onClick });
     return button;
   }
 
@@ -166,8 +167,8 @@ export class ResultsScreen {
 
   /** Quita la pantalla y sus escuchas. */
   dispose() {
-    this.#repeatButton.removeEventListener('click', this.#onRepeat);
-    this.#menuButton.removeEventListener('click', this.#onMenu);
+    for (const { button, onClick } of this.#actions) button.removeEventListener('click', onClick);
+    this.#actions = [];
     this.#root.remove();
   }
 }

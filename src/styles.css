@@ -117,6 +117,25 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Minimapa: flota sobre la escena en la esquina superior derecha; tamaño, posición y colores vienen de la
+   configuración */
+.minimap {
+  position: fixed;
+  aspect-ratio: 1;
+  pointer-events: none;
+  border-radius: 0.6rem;
+}
+
+.minimap[hidden] {
+  display: none;
+}
+
+.minimap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* Pantalla de resultados */
 .results {
   position: fixed;

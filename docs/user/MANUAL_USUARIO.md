@@ -149,7 +149,7 @@ Para volver a la pista, gira y sigue. Si te quedas atascado de frente, suelta la
 
 - Las mismas reglas valen para ti y para los rivales, con cualquier coche.
 - Rebotar no te hace avanzar en la carrera ni sumar vueltas.
-- Los golpes dejan daños en el coche (ver «Golpes y daños»), y uno fuerte lo destruye (ver «Coche destruido»). No restan puntos y no tienen sonido.
+- Los golpes dejan daños en el coche (ver «Golpes y daños»), y uno fuerte lo destruye (ver «Coche destruido»). Solo restan puntos si el golpe destruye tu coche (ver «Puntos»). No tienen sonido.
 
 La forma de los obstáculos, su posición y la fuerza del rebote son iniciales y pueden cambiar tras probar el juego.
 
@@ -180,7 +180,7 @@ Las reglas son las mismas para los diez, con cualquier modelo.
 
 **Coches que ya han terminado:** se paran en la calzada, pasada la meta, y siguen siendo sólidos. Si chocas fuerte contra uno, quedáis destruidos los dos (salvo el que esté protegido). El que ya había terminado reaparece junto a la meta, pegado a un borde de la calzada (ver «Reaparición de un coche que ya había terminado»). Si aún estás corriendo (por ejemplo, porque te han doblado), puede que tengas que rodearlos. Si hay varios en fila, no podrás apartarlos: da marcha atrás y pasa por un lado.
 
-Los choques dejan daños (ver «Golpes y daños»), y los fuertes destruyen los coches (ver «Coche destruido»). No dan ni quitan puntos y no tienen sonido. La fuerza de los choques es inicial y puede cambiar tras probar el juego.
+Los choques dejan daños (ver «Golpes y daños»), y los fuertes destruyen los coches (ver «Coche destruido»). Solo restan puntos si destruyen tu coche (ver «Puntos»). No tienen sonido. La fuerza de los choques es inicial y puede cambiar tras probar el juego.
 
 ## Golpes y daños
 
@@ -219,7 +219,7 @@ Un golpe fuerte contra otro coche, el muro o un obstáculo destruye el coche. Se
 - Los demás coches pueden pasar a través de él: mientras está destruido no es un obstáculo.
 - Las reglas de destrucción, espera, reaparición y protección son las mismas para ti y para los nueve rivales, con cualquier coche.
 - Puede haber varios coches destruidos a la vez. Por ejemplo, los dos de un choque fuerte. Cada uno cumple su espera y reaparece en su propio sitio. En la carrera siguen siempre los mismos diez participantes.
-- No resta puntos ni tiene sonido.
+- Cada destrucción resta puntos una vez (ver «Puntos»). No tiene sonido.
 - «Repetir» y las carreras nuevas empiezan con todos los coches intactos y sin protección.
 
 ### Cómo se ve la destrucción
@@ -271,12 +271,13 @@ Los tiempos de espera y de protección, la forma de elegir el sitio (incluida la
 
 ## Información en pantalla
 
-Durante la carrera, incluida la cuenta atrás, ves cinco datos y el mapa del circuito (ver «Minimapa»):
+Durante la carrera, incluida la cuenta atrás, ves seis datos y el mapa del circuito (ver «Minimapa»):
 
 | Dato | Dónde | Ejemplo |
 |---|---|---|
 | Tu posición entre los diez | Arriba a la izquierda | Pos 3/10 |
-| Tu diferencia de tiempo con el líder | Debajo de la posición | Líder +1,2 s |
+| Tus puntos (ver «Puntos») | Debajo de la posición | Puntos 55 |
+| Tu diferencia de tiempo con el líder | Debajo de los puntos | Líder +1,2 s |
 | La vuelta en la que vas y el total (ver «Vueltas») | Debajo de la diferencia con el líder | Vuelta 1/3 |
 | El tiempo de carrera (ver «Salida y cronómetro») | Debajo de la vuelta | 00:12.34 |
 | La velocidad de tu coche | Abajo a la derecha | 120 km/h |
@@ -287,6 +288,25 @@ Durante la carrera, incluida la cuenta atrás, ves cinco datos y el mapa del cir
 - Quien ya ha terminado va por delante. Los demás se ordenan por las vueltas y la distancia que han avanzado.
 - Sales en «Pos 10/10».
 - Ir marcha atrás, saltarte puntos de control, rebotar o reaparecer no te hace ganar puestos.
+
+### Puntos
+
+El marcador «Puntos» suma los puntos de tu puesto y resta una penalización por cada vez que tu coche queda destruido.
+
+| Puesto | 1.º | 2.º | 3.º | 4.º | 5.º | 6.º | 7.º | 8.º | 9.º | 10.º |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Puntos | 100 | 80 | 65 | 55 | 45 | 35 | 25 | 15 | 10 | 5 |
+
+- En la parrilla y durante la cuenta atrás marca «Puntos 0».
+- Con la señal de salida empiezan a contar los de tu puesto. Como sales último, partes con 5.
+- Durante la carrera son provisionales: suben cuando ganas puestos y bajan cuando los pierdes. No se acumulan puesto tras puesto.
+- Cada destrucción resta 10 puntos, una sola vez, aunque el choque dure o recibas varios golpes a la vez. Después reapareces y sigues corriendo (ver «Coche destruido»).
+- El total puede ser negativo. Por ejemplo, si vas último y te destruyes, verás «Puntos -5».
+- Al cruzar tu meta final, tu puntuación queda cerrada con los puntos de tu puesto de llegada, menos las penalizaciones. Los golpes posteriores no restan.
+- Los rivales puntúan con las mismas reglas, pero solo ves tus puntos.
+- «Repetir» y las carreras nuevas empiezan de cero.
+
+Todavía no hay puntos extra por adelantar ni por vueltas rápidas. La pantalla de resultados tampoco muestra los puntos. Los valores de la tabla y de la penalización son iniciales y pueden cambiar tras probar el juego.
 
 **Diferencia con el líder:**
 
@@ -334,7 +354,7 @@ El tamaño, los colores y la orientación pueden cambiar tras probar el juego.
 Al pulsar «¡A correr!», tu coche espera en la parrilla con los de los rivales y aparece en pantalla una cuenta atrás: 3, 2, 1. Cada número dura un segundo. Después se muestra «¡YA!» durante un segundo y ya puedes conducir.
 
 - Durante la cuenta atrás ningún coche se mueve, aunque pulses las flechas. Si mantienes una flecha pulsada, el coche responde en cuanto se da la salida.
-- Arriba a la izquierda, bajo la posición, la diferencia con el líder y la vuelta, hay un cronómetro con formato minutos:segundos.centésimas (por ejemplo, 00:12.34). Marca 00:00.00 durante la cuenta atrás y empieza a contar en la señal de salida.
+- Arriba a la izquierda, bajo la posición, los puntos, la diferencia con el líder y la vuelta, hay un cronómetro con formato minutos:segundos.centésimas (por ejemplo, 00:12.34). Marca 00:00.00 durante la cuenta atrás y empieza a contar en la señal de salida.
 - El cronómetro sigue el tiempo del juego. Si el navegador va a trompicones, puede ir algo por detrás del reloj real.
 
 La duración de la cuenta atrás es un valor inicial y puede cambiar tras probarla. Todavía no hay sonido en la cuenta atrás ni pausa.
@@ -362,7 +382,7 @@ Al completar tu última vuelta válida, tu carrera termina:
 
 - Tus flechas dejan de controlar el coche. El coche sigue rodando un poco por inercia y se detiene.
 - Tu tiempo final queda fijo. Es el que marcaba el cronómetro en ese momento.
-- La posición, la diferencia con el líder, el contador de vueltas, el cronómetro, la velocidad y el minimapa desaparecen y aparece la pantalla de resultados, con el texto «Carrera terminada».
+- La posición, los puntos, la diferencia con el líder, el contador de vueltas, el cronómetro, la velocidad y el minimapa desaparecen y aparece la pantalla de resultados, con el texto «Carrera terminada».
 
 La pantalla de resultados muestra:
 
@@ -379,10 +399,10 @@ En la pantalla de resultados hay dos botones. Se activan con el ratón o con el 
 - **Repetir:** empieza una carrera nueva con la misma configuración: el mismo coche, el mismo circuito y el mismo número de vueltas. El coche vuelve a la parrilla, hay una nueva cuenta atrás y el cronómetro y las vueltas empiezan de cero.
 - **Menú:** vuelve al menú principal sin recargar la página. No se conserva nada de la carrera anterior. La selección se borra: si vuelves a empezar sin recargar, el coche, el circuito y las vueltas parten de nuevo de sus valores por defecto (primer coche, «Ribera» y 1 vuelta).
 
-El juego no guarda nada: si recargas la página, vuelves al menú y no queda ningún resultado anterior ni tu elección de coche, circuito y vueltas. Por ahora los resultados solo incluyen a quienes llegaron antes que tú; no hay clasificación completa, tiempos estimados de los demás ni puntuación. Eso llegará en entregas posteriores.
+El juego no guarda nada: si recargas la página, vuelves al menú y no queda ningún resultado anterior ni tu elección de coche, circuito y vueltas. Por ahora los resultados solo incluyen a quienes llegaron antes que tú; no hay clasificación completa, tiempos estimados de los demás ni puntos (solo los ves durante la carrera, ver «Puntos»). Eso llegará en entregas posteriores.
 
 ## Qué falta
 
-Los rivales ya conducen solos y la pantalla de resultados indica el ganador y tu puesto, pero todavía no hay sonido de los golpes, puntuación ni clasificación completa. Se irán añadiendo en las próximas entregas.
+Los rivales ya conducen solos y la pantalla de resultados indica el ganador y tu puesto, pero todavía no hay sonido de los golpes, puntos extra por adelantamientos o vueltas rápidas, puntos en los resultados ni clasificación completa. Ya ves durante la carrera los puntos de tu puesto y las penalizaciones. Se irán añadiendo en las próximas entregas.
 
 Para abrir el juego, mira el [README](../../README.md).

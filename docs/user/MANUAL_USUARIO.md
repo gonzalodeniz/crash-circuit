@@ -126,6 +126,7 @@ Durante la carrera, pulsa **Esc** o **P** para pararlo todo. Aparece el menú «
 - Mantener pulsada la tecla de pausa no alterna entre pausa y carrera.
 - Las combinaciones con Ctrl, Alt o la tecla Meta (por ejemplo, Ctrl+P) no pausan: siguen siendo atajos del navegador.
 - El juego no abre el menú de pausa por su cuenta al cambiar de pestaña o de ventana.
+- En pausa no se oye nada. Al reanudar vuelve el sonido (ver «Sonido»).
 
 ### Reiniciar o abandonar
 
@@ -146,7 +147,7 @@ Salirte de la carretera te hace ir más despacio. Vale igual para ti y para los 
 - Si sales deprisa, el coche frena solo hasta quedarse en menos de la mitad de la velocidad máxima, aunque sigas acelerando.
 - Fuera también aceleras menos. La marcha atrás es igualmente más lenta.
 - Puedes girar y frenar como siempre para volver. En el asfalto recuperas la aceleración y la velocidad normales.
-- No hay penalización de puntos, ni aviso en pantalla o sonido.
+- No hay penalización de puntos, ni aviso en pantalla, ni un sonido propio.
 
 Además, mientras estás fuera no avanzas en la carrera:
 
@@ -176,7 +177,7 @@ Para volver a la pista, gira y sigue. Si te quedas atascado de frente, suelta la
 
 - Las mismas reglas valen para ti y para los rivales, con cualquier coche.
 - Rebotar no te hace avanzar en la carrera ni sumar vueltas.
-- Los golpes dejan daños en el coche (ver «Golpes y daños»), y uno fuerte lo destruye (ver «Coche destruido»). Solo restan puntos si el golpe destruye tu coche (ver «Puntos»). No tienen sonido.
+- Los golpes dejan daños en el coche (ver «Golpes y daños»), y uno fuerte lo destruye (ver «Coche destruido»). Solo restan puntos si el golpe destruye tu coche (ver «Puntos»). Todavía no tienen un sonido propio.
 
 La forma de los obstáculos, su posición y la fuerza del rebote son iniciales y pueden cambiar tras probar el juego.
 
@@ -207,7 +208,7 @@ Las reglas son las mismas para los diez, con cualquier modelo.
 
 **Coches que ya han terminado:** se paran en la calzada, pasada la meta, y siguen siendo sólidos. Si chocas fuerte contra uno, quedáis destruidos los dos (salvo el que esté protegido). El que ya había terminado reaparece junto a la meta, pegado a un borde de la calzada (ver «Reaparición de un coche que ya había terminado»). Si aún estás corriendo (por ejemplo, porque te han doblado), puede que tengas que rodearlos. Si hay varios en fila, no podrás apartarlos: da marcha atrás y pasa por un lado.
 
-Los choques dejan daños (ver «Golpes y daños»), y los fuertes destruyen los coches (ver «Coche destruido»). Solo restan puntos si destruyen tu coche (ver «Puntos»). No tienen sonido. La fuerza de los choques es inicial y puede cambiar tras probar el juego.
+Los choques dejan daños (ver «Golpes y daños»), y los fuertes destruyen los coches (ver «Coche destruido»). Solo restan puntos si destruyen tu coche (ver «Puntos»). Todavía no tienen un sonido propio. La fuerza de los choques es inicial y puede cambiar tras probar el juego.
 
 ## Golpes y daños
 
@@ -246,7 +247,7 @@ Un golpe fuerte contra otro coche, el muro o un obstáculo destruye el coche. Se
 - Los demás coches pueden pasar a través de él: mientras está destruido no es un obstáculo.
 - Las reglas de destrucción, espera, reaparición y protección son las mismas para ti y para los nueve rivales, con cualquier coche.
 - Puede haber varios coches destruidos a la vez. Por ejemplo, los dos de un choque fuerte. Cada uno cumple su espera y reaparece en su propio sitio. En la carrera siguen siempre los mismos diez participantes.
-- Cada destrucción resta puntos una vez (ver «Puntos»). No tiene sonido.
+- Cada destrucción resta puntos una vez (ver «Puntos»). Todavía no hay sonido de explosión; mientras tu coche está destruido, su motor calla (ver «Sonido»).
 - «Repetir», «Reiniciar» y las carreras nuevas empiezan con todos los coches intactos y sin protección.
 
 ### Cómo se ve la destrucción
@@ -410,7 +411,25 @@ Al pulsar «¡A correr!», tu coche espera en la parrilla con los de los rivales
 - Arriba a la izquierda, bajo la posición, los puntos, la diferencia con el líder y la vuelta, hay un cronómetro con formato minutos:segundos.centésimas (por ejemplo, 00:12.34). Marca 00:00.00 durante la cuenta atrás y empieza a contar en la señal de salida.
 - El cronómetro sigue el tiempo del juego. Si el navegador va a trompicones, puede ir algo por detrás del reloj real.
 
-La duración de la cuenta atrás es un valor inicial y puede cambiar tras probarla. Todavía no hay sonido en la cuenta atrás. Durante ella no se puede pausar (ver «Pausa»).
+La duración de la cuenta atrás es un valor inicial y puede cambiar tras probarla. Cada número y la salida suenan (ver «Sonido»). Durante la cuenta atrás no se puede pausar (ver «Pausa»).
+
+## Sonido
+
+El juego tiene efectos de sonido y no tiene música. En el menú, en la selección y en el resumen no se oye nada.
+
+- **Cuenta atrás:** un pitido con cada número: 3, 2 y 1.
+- **Salida:** un pitido más agudo y largo, a la vez que aparece «¡YA!».
+- **Motor:** desde la señal de salida oyes el motor de tu coche, también cuando está parado. Su tono y su volumen suben al ir más rápido y bajan al frenar. Los motores de los rivales no se oyen.
+- **Coche destruido:** tu motor calla hasta que reapareces.
+- **Pausa:** todo calla y, al reanudar, vuelve el motor.
+- **Pestaña oculta:** si cambias a otra pestaña o minimizas la ventana, el sonido calla y vuelve al regresar.
+- **Resultados, «Reiniciar» y «Abandonar»:** el sonido de la carrera se detiene. En una carrera nueva vuelven a sonar la cuenta atrás, la salida y el motor.
+
+El navegador solo deja sonar después de que hagas un clic o pulses una tecla, como al usar «Empezar». Si el navegador bloquea el sonido o no puede reproducirlo, el juego funciona igual, en silencio.
+
+El juego no tiene control de volumen ni botón para silenciarlo: usa el volumen de tu ordenador. Todavía no suenan los derrapes, los choques ni las explosiones.
+
+Los sonidos y sus volúmenes son iniciales y pueden cambiar tras probar el juego.
 
 ## Vueltas
 
@@ -499,6 +518,6 @@ El juego no guarda nada: si recargas la página, vuelves al menú y no queda nin
 
 ## Qué falta
 
-Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto, la clasificación de los diez con sus puntos y el desglose de los tuyos, y la carrera se puede pausar, reiniciar o abandonar, pero todavía no hay sonido. Se irán añadiendo en las próximas entregas.
+Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto, la clasificación de los diez con sus puntos y el desglose de los tuyos, y la carrera se puede pausar, reiniciar o abandonar, y suenan la cuenta atrás, la salida y el motor de tu coche, pero todavía no los derrapes, los choques ni las explosiones. Se irán añadiendo en las próximas entregas.
 
 Para abrir el juego, mira el [README](../../README.md).

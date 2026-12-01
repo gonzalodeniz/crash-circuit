@@ -32,11 +32,12 @@ export class RaceHud {
     }
     this.#elements.signal.setAttribute('aria-live', 'assertive');
 
-    // Posición, puntos, diferencia con el líder, vuelta y tiempo van juntos arriba a la izquierda; arriba a la
-    // derecha es del minimapa (`raceMinimap.js`, RF-049).
+    // Posición, puntos, diferencia con el líder, vuelta y tiempo van juntos arriba a la izquierda; arriba a
+    // la derecha es del minimapa (`raceMinimap.js`, RF-049).
     const panel = document.createElement('div');
     panel.className = 'hud__panel';
-    panel.append(this.#elements.position, this.#elements.points, this.#elements.gap, this.#elements.lap, this.#elements.time);
+    const { position, points, gap, lap, time } = this.#elements;
+    panel.append(position, points, gap, lap, time);
 
     this.#root.append(this.#elements.signal, panel, this.#elements.speed);
     container.append(this.#root);

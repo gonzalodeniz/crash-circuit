@@ -210,8 +210,8 @@ function moveParticipant(race, participant, inputs, drivingTime, config) {
  * (RF-034) y, si alguno es fuerte, en destrucción (RF-035, RF-036): contra coche, límite u obstáculo, con
  * la misma regla para los diez (RF-032). El coche destruido se queda parado donde ha chocado y la
  * destrucción resta una vez la penalización de puntos (RF-053): mientras está destruido no vuelve a pasar
- * por aquí, así que no se duplica. Un coche
- * protegido tras reaparecer no se destruye (RF-042); su protección avanza con el paso.
+ * por aquí, así que no se duplica. Un coche protegido tras reaparecer no se destruye (RF-042); su
+ * protección avanza con el paso.
  */
 function settleParticipant(participant, state, drivingTime, config) {
   const isProtected = participant.protection !== null;

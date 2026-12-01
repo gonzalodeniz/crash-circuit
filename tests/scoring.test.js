@@ -55,6 +55,7 @@ test('la puntuación registra cada componente por separado y cumple la fórmula 
       positionPoints: SCORING.positionPoints[2],
       overtakes: 0,
       overtakeBonus: 0,
+      fastLaps: 0,
       fastLapBonus: 0,
       accidents: 1,
       accidentPenalty: PENALTY,

@@ -8,7 +8,8 @@
 // - Accidentes: cada destrucción resta una vez la penalización. No hay mínimo: puede quedar en negativo.
 // - Adelantamientos: cada adelantamiento válido suma una vez la bonificación; cuáles valen lo decide
 //   `overtakes.js`.
-// - Bonificación por vueltas rápidas: todavía vale cero.
+// - Vueltas rápidas: cada vuelta que mejora la mejor personal suma una vez la bonificación; cuáles valen lo
+//   decide `lapTimes.js`.
 // La puntuación se cierra al cruzar la meta final y desde entonces no cambia. Quién se destruye y cuándo
 // se llega lo decide `race.js`.
 import { positionOf } from './standings.js';
@@ -24,6 +25,7 @@ function buildScore(fields) {
  * Puntuación de un participante al crear la carrera: todo a cero.
  * - `position`: puesto del que salen `positionPoints`, o `null` antes de la salida.
  * - `overtakes`: adelantamientos que han puntuado.
+ * - `fastLaps`: vueltas rápidas que han puntuado.
  * - `accidents`: destrucciones que han penalizado.
  * - `accidentPenalty`: puntos restados por ellas (en positivo).
  * - `closed`: el participante ha llegado y su puntuación ya no cambia.
@@ -35,6 +37,7 @@ export function createScore() {
     positionPoints: 0,
     overtakes: 0,
     overtakeBonus: 0,
+    fastLaps: 0,
     fastLapBonus: 0,
     accidents: 0,
     accidentPenalty: 0,
@@ -77,6 +80,22 @@ export function awardOvertake(score, params) {
     ...score,
     overtakes: score.overtakes + 1,
     overtakeBonus: score.overtakeBonus + params.overtakeBonus,
+  });
+}
+
+/**
+ * Suma la bonificación de una vuelta que mejora la mejor personal (RF-051). Se llama una vez por vuelta. Con
+ * la puntuación cerrada no suma nada.
+ * @param {ReturnType<typeof createScore>} score no se modifica
+ * @param {{fastLapBonus: number}} params sección `scoring` de CONFIG
+ * @returns {ReturnType<typeof createScore>} el mismo objeto si no cambia nada
+ */
+export function awardFastLap(score, params) {
+  if (score.closed) return score;
+  return buildScore({
+    ...score,
+    fastLaps: score.fastLaps + 1,
+    fastLapBonus: score.fastLapBonus + params.fastLapBonus,
   });
 }
 

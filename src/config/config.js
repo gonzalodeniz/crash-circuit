@@ -33,7 +33,10 @@ export const CONFIG = deepFreeze({
     // veces que se puede puntuar por adelantar al mismo rival en toda la carrera (regla antiabuso).
     overtakeHoldTime: 2,
     overtakeMaxPerRival: 1,
+    // Vueltas rápidas (RF-051, `logic/lapTimes.js`): puntos por cada vuelta válida que mejora la mejor
+    // personal (la primera no puntúa) y s que hay que rebajarla como mínimo (regla antifraude).
     fastLapBonus: 10,
+    fastLapMinImprovement: 0.01,
     accidentPenalty: 10,
   },
 

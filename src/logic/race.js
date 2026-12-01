@@ -15,8 +15,9 @@ import { ImpactSeverity, classifyImpact, createDamage, stepDamage } from './impa
 import { createWreck, stepWreck } from './destruction.js';
 import { createProtection, findRespawnSpot, stepProtection } from './respawn.js';
 import { createLeaderGap, stepLeaderGap } from './leaderGap.js';
-import { createScore, penalizeAccident, updateScores } from './scoring.js';
+import { awardFastLap, createScore, penalizeAccident, updateScores } from './scoring.js';
 import { createOvertakeTracker, stepOvertakes } from './overtakes.js';
+import { createLapTimes, stepLapTimes } from './lapTimes.js';
 
 /**
  * Estado de cada participante, distinto de los estados de la partida.
@@ -89,6 +90,7 @@ export function createRace(
       score: createScore(), // puntuación (`scoring.js`, RN-06); a cero hasta la señal de salida
       ...createCarState(slot), // pose en la parrilla más el estado dinámico del coche (parado)
       progress: createProgress(track, slot), // vueltas válidas, checkpoints y distancia válida (RN-01)
+      lapTimes: createLapTimes(), // tiempos por vuelta y mejor vuelta personal (`lapTimes.js`, RF-051)
     };
   });
 
@@ -160,15 +162,21 @@ function participantInput(race, participant, inputs, drivingTime, config) {
 }
 
 /**
- * Actualiza el progreso válido (RN-01) del participante tras moverse y lo marca como terminado al
- * completar las vueltas (RF-025): congela su `finishTime` (el cronómetro de ese paso).
+ * Actualiza el progreso válido (RN-01) del participante tras moverse, suma la bonificación si cierra una
+ * vuelta que mejora la mejor personal (RF-051) y lo marca como terminado al completar las vueltas (RF-025):
+ * congela su `finishTime` (el cronómetro de ese paso). La bonificación de la última vuelta se suma antes de
+ * que `updateScores` cierre la puntuación.
  * @returns {boolean} verdadero si termina en este paso
  */
-function updateProgress(race, participant, offRoad) {
+function updateProgress(race, participant, config) {
   // Un coche que no se ha movido no cambia su progreso: se evita buscar su punto más cercano del
   // trazado (el paso más caro) para los rivales parados en la parrilla.
   if (participant.x === participant.progress.x && participant.z === participant.progress.z) return false;
-  participant.progress = stepProgress(participant.progress, race.track, participant, offRoad);
+  const before = participant.progress;
+  participant.progress = stepProgress(before, race.track, participant, config.offRoad);
+  const { times, improved } = stepLapTimes(participant.lapTimes, before, participant.progress, race.clock.raceTime, config.scoring);
+  participant.lapTimes = times;
+  if (improved) participant.score = awardFastLap(participant.score, config.scoring);
   if (participant.progress.laps < race.totalLaps) return false;
   participant.finished = true;
   participant.finishTime = race.clock.raceTime;
@@ -285,7 +293,7 @@ function stepParticipants(race, inputs, drivingTime, config) {
   const states = resolveCarContacts(moves, race, drivingTime, config);
   racing.forEach((participant, index) => settleParticipant(participant, states[index], drivingTime, config));
   const finished = racing
-    .filter((participant) => !participant.finished && updateProgress(race, participant, config.offRoad))
+    .filter((participant) => !participant.finished && updateProgress(race, participant, config))
     .map((participant) => participant.id);
   // De uno en uno: cada sitio elegido tiene en cuenta a los que acaban de reaparecer.
   for (const participant of race.participants) {

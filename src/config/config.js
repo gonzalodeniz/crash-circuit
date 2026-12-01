@@ -62,6 +62,26 @@ export const CONFIG = deepFreeze({
     targetFps: 60,
   },
 
+  // Sonido (RF-059): efectos sintetizados con la Web Audio API (sin ficheros de sonido ni música). Valores
+  // iniciales (propuestas), pendientes de calibrar en E8. Volúmenes de 0 a 1, frecuencias en Hz, tiempos en s.
+  audio: {
+    masterVolume: 0.7, // volumen general
+    // Pitido de cada número de la cuenta atrás y sonido de la salida (más agudo y largo). `wave` es la forma
+    // de onda del oscilador y `fade`, lo que tarda en entrar y en salir (menos de la mitad de `duration`).
+    countdown: { wave: 'square', frequency: 440, duration: 0.18, volume: 0.2, fade: 0.01 },
+    go: { wave: 'square', frequency: 880, duration: 0.6, volume: 0.25, fade: 0.02 },
+    // Motor del coche del jugador: cada rango va de parado (`idle`) a la velocidad máxima (`max`).
+    engine: {
+      wave: 'sawtooth',
+      subWave: 'square', // segundo oscilador, más grave
+      subRatio: 0.5, // su frecuencia respecto a la del principal
+      frequency: { idle: 55, max: 220 },
+      volume: { idle: 0.08, max: 0.18 },
+      cutoff: { idle: 400, max: 2000 }, // corte del filtro: más brillante cuanto más rápido
+      smoothing: 0.08, // constante de tiempo con la que el tono sigue a la velocidad
+    },
+  },
+
   // Rendimiento del coche, compartido por todos los modelos y pilotos (RF-003, RN-07):
   // la dificultad nunca sale de aquí. Valores iniciales de la conducción arcade (RF-011),
   // pendientes de calibrar jugando. Unidades: metros, segundos y radianes.

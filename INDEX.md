@@ -30,6 +30,8 @@
 - `src/logic/aiDriver.js`: pilotos IA (`createRacingLine`, `createAiDriver`, `aiInput`, `aiLevel`): trayectoria predefinida de cada circuito con variaciones aleatorias acotadas, perfil de velocidades por nivel de dificultad, maniobra para salir de un atasco contra un objeto (`aiDrive`, `createAiRecovery`) y las cuatro entradas del jugador como única salida (sin Three.js ni DOM).
 - `src/logic/race.js`: crea la carrera (en el circuito y con las vueltas elegidos) con su lista de participantes colocados en la parrilla y el piloto IA de cada rival (`drivers`), define `ParticipantStatus` (estado de cada participante, distinto de `GameState`), `stepRace` (secuencia de pasos privados: reloj y salida, cada participante, ganador, clasificación y diferencia con el líder; avanza reloj y coches, con las entradas de la IA para los rivales, marca la llegada al completar las vueltas y registra el ganador en `race.winner`) y `raceTimeOf` (sin Three.js ni DOM).
 - `src/logic/scoring.js`: puntuación de cada participante (`createScore`, `scorePosition`, `penalizeAccident`, `updateScores`): puntos por puesto en vivo y de llegada, bonificaciones por adelantamiento y vuelta rápida, penalización por destrucción y componentes por separado (sin Three.js ni DOM).
+- `src/logic/raceSoundCues.js`: lo que la carrera pide que suene (`RaceSoundCues`, `SoundCue`): un aviso por cada número de la cuenta atrás y otro de salida, y el valor del motor según la velocidad del jugador (sin Three.js, DOM ni audio).
+- `src/audio/gameAudio.js`: sonido con la Web Audio API (`GameAudio`, `engineTone`): efectos sintetizados, activación con la primera interacción, silencio en pausa y liberación de los sonidos.
 - `src/logic/lapTimes.js`: tiempos por vuelta (`createLapTimes`, `stepLapTimes`): vuelta en curso, mejor vuelta válida y si mejora la anterior, con las reglas antifraude (sin Three.js ni DOM).
 - `src/logic/overtakes.js`: adelantamientos puntuables (`createOvertakeTracker`, `stepOvertakes`): puesto ganado frente a un rival y mantenido un intervalo, con la regla antiabuso por rival (sin Three.js ni DOM).
 - `src/logic/hudData.js`: datos y textos del HUD de la carrera (`buildHudData`, `hudTexts`, `groundSpeed`): posición en la clasificación en vivo, puntos, diferencia con el líder, vuelta, tiempo de carrera y velocidad real del jugador en la unidad de `CONFIG.ui.hud` (sin Three.js ni DOM).
@@ -67,6 +69,9 @@
 
 ## `tests/` (pruebas automáticas, sin navegador)
 
+- `tests/raceSoundCues.test.js`: pruebas de los avisos de sonido de la lógica: cuenta atrás y salida sin duplicados, valor del motor según la velocidad y silencio en pausa y fuera de la carrera.
+- `tests/gameAudio.test.js`: pruebas del sonido con un Web Audio falso: activación, volúmenes y motor desde la configuración, pausa, liberación de nodos y audio bloqueado o ausente.
+- `tests/helpers/fakeAudioContext.js`: Web Audio mínimo para probar el sonido sin navegador (`createFakeAudioContext`). No es una prueba.
 - `tests/finalClassification.test.js`: pruebas de la clasificación final: estimación a partir del ritmo y sus límites, rival parado o destruido, orden y desempate, CA-08 con semilla, foto fija, carrera nueva a cero y la tabla de resultados.
 - `tests/classificationPoints.test.js`: pruebas de los puntos de la clasificación final: fórmula de llegados y estimados, puesto proyectado, marca de «provisional», coincidencia con el desglose y el HUD, tabla fija, carrera a cero y columnas de la pantalla.
 - `tests/helpers/finishedSession.js`: carrera completa con semilla hasta que termina el jugador, para las pruebas de resultados (`finishedSession`). No es una prueba.
@@ -119,7 +124,7 @@
 - `tests/guardRamas.test.js`: prueba del hook `.claude/hooks/guard.py` con un `gh` falso para el flujo de ramas: `developer-teams` no hace commit ni push en `develop` ni en `main` y solo abre y fusiona PR contra `develop`; `doc-teams` trabaja solo en `develop`; `product-manager` solo crea y fusiona (con `--merge`) la PR de la entrega `develop` → `main` si su issue de aceptación existe y no tiene `requiere-decision`.
 - `tests/guardEnv.test.js`: prueba del hook `.claude/hooks/guard.py`: bloquea cualquier orden de Bash (para todos los roles) con un fichero `.env` o `.env.*` como argumento o redirección (`head .env`, `grep -r . .env`, `< .env`…) y permite `.env.example`.
 - `tests/gameState.test.js`: pruebas de los estados del juego y de la máquina de estados.
-- `tests/logicIsolation.test.js`: prueba única de la separación lógica/renderizado (RNF-05): recorre todos los ficheros de `src/logic/` y falla si dependen de Three.js, del DOM, de `render/`, de `ui/` o de relojes del navegador.
+- `tests/logicIsolation.test.js`: prueba única de la separación lógica/renderizado (RNF-05): recorre todos los ficheros de `src/logic/` y falla si dependen de Three.js, del DOM, de `render/`, de `ui/`, de `audio/`, de Web Audio o de relojes del navegador.
 
 ## `docs/user/`
 

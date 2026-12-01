@@ -18,6 +18,24 @@ function fakeParam(value = 0) {
   };
 }
 
+// Lo común a osciladores y fuentes de ruido.
+function fakeSource() {
+  return {
+    started: false,
+    stopped: false,
+    stopAt: null,
+    onended: null,
+    start() {
+      this.started = true;
+    },
+    // Con una hora futura queda programado; sin ella se para ya.
+    stop(when) {
+      if (when === undefined) this.stopped = true;
+      else this.stopAt = when;
+    },
+  };
+}
+
 function fakeNode(kind, extra) {
   return {
     kind,
@@ -47,41 +65,36 @@ export function createFakeAudioContext({ blocked = false } = {}) {
   return {
     state: 'suspended',
     currentTime: 0,
+    sampleRate: 100,
     destination: fakeNode('destination', {}),
     nodes,
     /** Osciladores creados, en orden. */
     get oscillators() {
       return nodes.filter((node) => node.kind === 'oscillator');
     },
-    /** Osciladores que están sonando: arrancados, sin parar y conectados. */
+    /** Fuentes de ruido creadas, en orden. */
+    get noises() {
+      return nodes.filter((node) => node.kind === 'noise');
+    },
+    /** Osciladores y ruidos que están sonando: arrancados, sin parar y conectados. */
     get playing() {
-      return this.oscillators.filter((node) => node.started && !node.stopped && node.connected);
+      return nodes.filter((node) => node.started && !node.stopped && node.connected);
     },
     createOscillator() {
-      return add(
-        fakeNode('oscillator', {
-          type: 'sine',
-          frequency: fakeParam(440),
-          started: false,
-          stopped: false,
-          stopAt: null,
-          onended: null,
-          start() {
-            this.started = true;
-          },
-          // Con una hora futura queda programado; sin ella se para ya.
-          stop(when) {
-            if (when === undefined) this.stopped = true;
-            else this.stopAt = when;
-          },
-        }),
-      );
+      return add(fakeNode('oscillator', { type: 'sine', frequency: fakeParam(440), ...fakeSource() }));
+    },
+    createBufferSource() {
+      return add(fakeNode('noise', { buffer: null, loop: false, ...fakeSource() }));
+    },
+    createBuffer(channels, length) {
+      const data = new Float32Array(length);
+      return { length, getChannelData: () => data };
     },
     createGain() {
       return add(fakeNode('gain', { gain: fakeParam(1) }));
     },
     createBiquadFilter() {
-      return add(fakeNode('filter', { type: 'allpass', frequency: fakeParam(350) }));
+      return add(fakeNode('filter', { type: 'allpass', frequency: fakeParam(350), Q: fakeParam(1) }));
     },
     resume() {
       if (blocked) return new Promise(() => {});

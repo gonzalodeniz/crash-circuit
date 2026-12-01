@@ -3,9 +3,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { GameAudio, engineTone } from '../src/audio/gameAudio.js';
+import { GameAudio, distanceGain, engineTone } from '../src/audio/gameAudio.js';
 import { CONFIG } from '../src/config/config.js';
 import { GameState, GameStateMachine } from '../src/logic/gameState.js';
+import { ImpactSeverity } from '../src/logic/impact.js';
 import { RaceSession } from '../src/logic/raceSession.js';
 import { RaceSoundCues, SoundCue } from '../src/logic/raceSoundCues.js';
 import { createSeededRandom } from '../src/logic/random.js';
@@ -219,6 +220,143 @@ test('dispose detiene los sonidos y cierra el audio', () => {
   assert.deepEqual(connected(context), []);
   assert.equal(context.nodes[0].connected, false);
   assert.equal(context.state, 'closed');
+});
+
+const only = (...events) => ({ events, engine: null });
+const SKID_START = { type: SoundCue.SKID_START };
+const SKID_END = { type: SoundCue.SKID_END };
+const hit = (severity, intensity, distance = 0) => ({ type: SoundCue.HIT, severity, intensity, distance });
+const explosion = (distance = 0) => ({ type: SoundCue.EXPLOSION, distance });
+/** Volumen máximo con el que suena una fuente: la ganancia que hay detrás de ella o de su filtro. */
+const gainOf = (source) => (source.outputs[0].kind === 'gain' ? source.outputs[0] : source.outputs[0].outputs[0]).gain;
+
+function unlocked() {
+  const setup = createAudio();
+  setup.audio.unlock();
+  return setup;
+}
+
+test('el derrape suena una vez mientras dura y se apaga y libera al terminar (RF-059)', () => {
+  const { audio, context } = unlocked();
+  audio.update(only(SKID_START));
+  audio.update(only());
+  audio.update(only(SKID_START));
+  assert.equal(context.noises.length, 1);
+  const [noise] = context.noises;
+  assert.equal(noise.loop, true);
+  assert.equal(noise.stopAt, null, 'sin final programado mientras se derrapa');
+  assert.equal(gainOf(noise).target, AUDIO.skid.volume);
+  assert.equal(noise.outputs[0].frequency.value, AUDIO.skid.frequency);
+
+  audio.update(only(SKID_END));
+  assert.equal(gainOf(noise).target, 0);
+  assert.equal(noise.stopAt, AUDIO.skid.release);
+  noise.onended();
+  assert.deepEqual(connected(context), []);
+  audio.update(only(SKID_END)); // sin derrape en curso no hace nada
+  audio.update(only(SKID_START));
+  assert.equal(context.noises.length, 2);
+});
+
+test('un golpe leve y uno fuerte se distinguen en volumen, duración y tono, según la configuración', () => {
+  const { audio, context } = unlocked();
+  audio.update(only(hit(ImpactSeverity.LIGHT, 0), hit(ImpactSeverity.LIGHT, 1), hit(ImpactSeverity.STRONG, 1)));
+  const [soft, medium, strong] = context.noises;
+  const { light, strong: heavy } = AUDIO.hit;
+  assert.equal(gainOf(soft).peak, light.volume.min);
+  assert.equal(gainOf(medium).peak, light.volume.max);
+  assert.equal(gainOf(strong).peak, heavy.volume.max);
+  assert.ok(gainOf(strong).peak > gainOf(medium).peak);
+  assert.equal(soft.stopAt, light.duration);
+  assert.equal(strong.stopAt, heavy.duration);
+  assert.ok(strong.outputs[0].frequency.value < soft.outputs[0].frequency.value, 'más grave');
+  for (const noise of context.noises) noise.onended();
+  assert.deepEqual(connected(context), [], 'cada golpe se libera al terminar');
+  assert.equal(soft.buffer, strong.buffer, 'el ruido se genera una sola vez');
+});
+
+test('la explosión es un solo sonido, con ruido y un golpe grave, que se libera entero', () => {
+  const { audio, context } = unlocked();
+  audio.update(only(explosion()));
+  assert.equal(context.noises.length, 1);
+  assert.equal(context.oscillators.length, 1);
+  const [noise] = context.noises;
+  const [boom] = context.oscillators;
+  assert.equal(gainOf(noise).peak, AUDIO.explosion.volume);
+  assert.equal(gainOf(boom).peak, AUDIO.explosion.thump.volume);
+  assert.equal(boom.frequency.target, AUDIO.explosion.thump.frequency.end);
+  assert.equal(noise.stopAt, AUDIO.explosion.duration);
+  assert.equal(boom.stopAt, AUDIO.explosion.duration);
+  noise.onended();
+  assert.deepEqual(connected(context), []);
+});
+
+test('cuanto más lejos, menos volumen; fuera de alcance no suena', () => {
+  const { full, silent } = AUDIO.distance;
+  assert.equal(distanceGain(0, AUDIO.distance), 1);
+  assert.equal(distanceGain(full, AUDIO.distance), 1);
+  assert.equal(distanceGain((full + silent) / 2, AUDIO.distance), 0.5);
+  assert.equal(distanceGain(silent, AUDIO.distance), 0);
+  assert.equal(distanceGain(silent * 3, AUDIO.distance), 0);
+
+  const { audio, context } = unlocked();
+  audio.update(only(explosion(30), explosion(120), explosion(silent + 1), hit(ImpactSeverity.STRONG, 1, silent + 1)));
+  assert.equal(context.noises.length, 2);
+  const [near, far] = context.noises;
+  assert.ok(gainOf(near).peak > gainOf(far).peak);
+  assert.equal(gainOf(far).peak, AUDIO.explosion.volume * distanceGain(120, AUDIO.distance));
+});
+
+test('no suenan más golpes y explosiones a la vez que el máximo configurado; ganan los que más se oyen', () => {
+  const { audio, context } = unlocked();
+  const sounding = () => context.noises.filter((noise) => noise.connected);
+  for (let i = 0; i < AUDIO.maxCrashSounds; i++) audio.update(only(explosion(100)));
+  audio.update(only(explosion(150))); // se oye menos que todos: no entra
+  assert.equal(context.noises.length, AUDIO.maxCrashSounds);
+  audio.update(only(explosion(0))); // el del jugador sustituye al más flojo
+  assert.equal(context.noises.length, AUDIO.maxCrashSounds + 1);
+  assert.equal(sounding().length, AUDIO.maxCrashSounds);
+  assert.ok(sounding().includes(context.noises.at(-1)));
+  // Al terminar uno queda sitio para otro.
+  context.noises.at(-1).onended();
+  audio.update(only(explosion(150)));
+  assert.equal(sounding().length, AUDIO.maxCrashSounds);
+  // El motor, los pitidos y el derrape no ocupan sitio.
+  audio.update({ events: [SKID_START, { type: SoundCue.GO }], engine: { speedRatio: 1 } });
+  assert.equal(sounding().length, AUDIO.maxCrashSounds + 1);
+  assert.equal(context.playing.filter((node) => node.kind === 'oscillator' && node.type === AUDIO.engine.wave).length, 1);
+});
+
+test('en pausa los golpes y explosiones se descartan y no vuelven al reanudar (RF-026)', () => {
+  const { audio, context } = unlocked();
+  audio.update({ events: [SKID_START, hit(ImpactSeverity.LIGHT, 1), explosion()], engine: { speedRatio: 1 } });
+  const [skid, thud, boom] = context.noises;
+  audio.handleStateChange(GameState.PAUSA);
+  assert.equal(context.state, 'suspended');
+  for (const noise of [thud, boom]) assert.ok(noise.stopped && !noise.connected);
+  audio.update(only(explosion()));
+  assert.equal(context.noises.length, 3, 'en pausa no se programa nada');
+  audio.handleStateChange(GameState.EN_CARRERA);
+  assert.ok(thud.stopped && boom.stopped);
+  assert.ok(skid.connected && !skid.stopped, 'el derrape y el motor siguen donde estaban');
+});
+
+test('reiniciar, abandonar, cambiar de circuito y los resultados detienen y liberan derrapes y choques (RNF-04)', () => {
+  for (const state of [GameState.RESULTADOS, GameState.PARRILLA, GameState.MENU, GameState.SELECCION]) {
+    const { audio, context } = unlocked();
+    audio.update(only(SKID_START, hit(ImpactSeverity.STRONG, 1), explosion()));
+    audio.update(only(SKID_END, SKID_START)); // uno apagándose y otro en curso
+    audio.handleStateChange(state);
+    assert.deepEqual(context.playing, [], state);
+    assert.deepEqual(connected(context), [], state);
+    // En la carrera siguiente vuelve a haber sitio y derrape.
+    audio.update(only(SKID_START));
+    assert.equal(context.playing.length, 1, state);
+  }
+  const { audio, context } = unlocked();
+  audio.update(only(SKID_START, explosion()));
+  audio.dispose();
+  assert.deepEqual(connected(context), []);
 });
 
 test('main.js activa el sonido con una interacción y lo conecta con el estado y la lógica', async () => {

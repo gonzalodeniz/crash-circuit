@@ -261,6 +261,11 @@ body {
   cursor: pointer;
 }
 
+/* Las tres opciones de la pausa, apiladas y del mismo ancho */
+.pause__button {
+  min-width: 16rem;
+}
+
 .results__button:hover,
 .results__button:focus-visible,
 .pause__button:hover,

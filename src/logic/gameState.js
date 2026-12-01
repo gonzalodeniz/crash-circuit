@@ -103,6 +103,22 @@ export class GameStateMachine {
     return this.transitionTo(GameState.EN_CARRERA);
   }
 
+  /** Reinicia la carrera pausada desde la parrilla (PAUSA -> PARRILLA, RF-026). */
+  restartRace() {
+    if (this.#state !== GameState.PAUSA) {
+      throw new Error(`Solo se puede reiniciar la carrera desde ${GameState.PAUSA}`);
+    }
+    return this.transitionTo(GameState.PARRILLA);
+  }
+
+  /** Abandona la carrera pausada y vuelve al menú principal (PAUSA -> MENU, RF-026, RF-008). */
+  abandonRace() {
+    if (this.#state !== GameState.PAUSA) {
+      throw new Error(`Solo se puede abandonar la carrera desde ${GameState.PAUSA}`);
+    }
+    return this.transitionTo(GameState.MENU);
+  }
+
   /** El jugador completa sus vueltas y se abren los resultados (EN_CARRERA -> RESULTADOS, RF-025). */
   finishRace() {
     return this.transitionTo(GameState.RESULTADOS);

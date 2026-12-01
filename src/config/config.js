@@ -271,6 +271,8 @@ export const CONFIG = deepFreeze({
     pause: {
       title: 'Pausa',
       resumeLabel: 'Reanudar',
+      restartLabel: 'Reiniciar',
+      abandonLabel: 'Abandonar',
     },
     // Señal de salida que sustituye al número al terminar la cuenta atrás.
     hud: {

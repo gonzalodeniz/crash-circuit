@@ -444,9 +444,21 @@ La pantalla de resultados muestra:
 - **Tu puesto:** tu posición sobre diez, por ejemplo «4 de 10».
 - **Tu tiempo.**
 - **Tus puntos:** el total y de dónde sale (ver «Tus puntos en los resultados»).
-- **Llegaron antes que tú:** una lista con el puesto, el nombre y el tiempo real de cada piloto que cruzó la meta antes que tú. Si has ganado, no hay lista.
+- **Clasificación:** una tabla con los diez pilotos (ver «Clasificación de los diez»).
 
 Si la ventana es baja y no cabe todo, puedes desplazar la pantalla.
+
+### Clasificación de los diez
+
+La tabla muestra el puesto, el nombre y el tiempo de cada piloto. Tu fila está resaltada en amarillo.
+
+- **Tiempo real:** es el de quienes ya habían cruzado la meta cuando terminaste, tú incluido. Van primero, por orden de llegada. Estos tiempos nunca se modifican.
+- **Tiempo estimado:** es el de los rivales que seguían en pista. Se ve en cursiva, en azul claro y con la palabra «estimado» al lado. Van detrás de los tiempos reales, del más rápido al más lento.
+- La estimación se calcula con lo que le faltaba a cada rival y el ritmo que llevaba en los últimos momentos. Un rival parado o destruido recibe un tiempo estimado más alto de lo que le daría su ritmo normal.
+- Un tiempo estimado no es un resultado real: si el rival hubiera terminado, su tiempo y su puesto podrían haber sido otros. Siempre es mayor que el tuyo.
+- Si terminas el último, los diez tiempos son reales.
+
+La forma de calcular las estimaciones es inicial y puede cambiar tras probar el juego.
 
 ### Tus puntos en los resultados
 
@@ -467,17 +479,17 @@ El apartado «Tus puntos» tiene siempre cuatro filas y el total:
 
 Las reglas de cada tipo de puntos están en «Puntos».
 
-Los resultados se fijan en el momento en que se abren. Los rivales que cruzan la meta después de ti, mientras tu coche se detiene, no aparecen. Sus tiempos reales nunca se modifican.
+Los resultados se fijan en el momento en que se abren. La tabla no cambia después: un rival que cruza la meta mientras ves los resultados sigue apareciendo con su tiempo estimado.
 
 En la pantalla de resultados hay dos botones. Se activan con el ratón o con el teclado (Tab cambia de botón; Intro o Espacio lo pulsa). «Repetir» está seleccionado al abrirse.
 
 - **Repetir:** empieza una carrera nueva con la misma configuración: el mismo coche, el mismo circuito y el mismo número de vueltas. El coche vuelve a la parrilla, hay una nueva cuenta atrás y el cronómetro y las vueltas empiezan de cero.
 - **Menú:** vuelve al menú principal sin recargar la página. No se conserva nada de la carrera anterior. La selección se borra: si vuelves a empezar sin recargar, el coche, el circuito y las vueltas parten de nuevo de sus valores por defecto (primer coche, «Ribera» y 1 vuelta).
 
-El juego no guarda nada: si recargas la página, vuelves al menú y no queda ningún resultado anterior ni tu elección de coche, circuito y vueltas. Por ahora los resultados solo incluyen a quienes llegaron antes que tú; no hay clasificación completa de los diez, ni sus puntos, ni tiempos estimados de los demás. Eso llegará en entregas posteriores.
+El juego no guarda nada: si recargas la página, vuelves al menú y no queda ningún resultado anterior ni tu elección de coche, circuito y vueltas. Por ahora la tabla no muestra los puntos de cada piloto: solo ves los tuyos.
 
 ## Qué falta
 
-Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto y el desglose de tus puntos, y la carrera se puede pausar, reiniciar o abandonar, pero todavía no hay sonido ni clasificación completa. Se irán añadiendo en las próximas entregas.
+Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto, la clasificación de los diez y el desglose de tus puntos, y la carrera se puede pausar, reiniciar o abandonar, pero todavía no hay sonido ni puntos de cada piloto en la clasificación. Se irán añadiendo en las próximas entregas.
 
 Para abrir el juego, mira el [README](../../README.md).

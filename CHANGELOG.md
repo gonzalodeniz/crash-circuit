@@ -6,6 +6,7 @@ Resumen de las issues terminadas, agrupadas por entrega del roadmap (de la más 
 
 - **#117 E7 · Pausar y reanudar la carrera sin perder ni ganar tiempo** (PR #124, 2026-12-01): durante la carrera, Esc o P (valores iniciales) lo detienen todo y abren un menú con «Reanudar»; la carrera sigue donde estaba, sin contar el tiempo en pausa. Todavía no se puede reiniciar ni abandonar desde la pausa. Requisitos: RF-026 (parcial). Reglas de negocio: RN-04. Casos de aceptación: CA-06.
 - **#118 E7 · Reiniciar o abandonar la carrera desde la pausa** (PR #125, 2026-12-01): el menú de pausa permite ahora reiniciar la carrera desde cero con el mismo coche, circuito y vueltas, o abandonarla y volver al menú principal sin resultados. Fallo conocido: mantener Intro pulsada sobre «Abandonar» activa también «Empezar». Requisitos: RF-026 (parcial), RF-008 (parcial).
+- **#119 E7 · Ver la clasificación de los diez pilotos, con tiempos reales y estimados** (PR #126, 2026-12-01): al terminar ves una tabla con los diez pilotos, con tiempo real para quienes ya habían llegado y «estimado» para el resto; sustituye a la lista «Llegaron antes que tú». Todavía no muestra los puntos de cada piloto y el cálculo de las estimaciones es provisional. Requisitos: RF-054 (parcial), RF-055, RF-056, RF-027. Reglas de negocio: RN-05, RN-02. Casos de aceptación: CA-08.
 
 ## E6 — Información de carrera, minimapa y puntuación
 

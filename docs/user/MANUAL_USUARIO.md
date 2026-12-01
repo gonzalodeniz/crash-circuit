@@ -177,7 +177,7 @@ Para volver a la pista, gira y sigue. Si te quedas atascado de frente, suelta la
 
 - Las mismas reglas valen para ti y para los rivales, con cualquier coche.
 - Rebotar no te hace avanzar en la carrera ni sumar vueltas.
-- Los golpes dejan daños en el coche (ver «Golpes y daños»), y uno fuerte lo destruye (ver «Coche destruido»). Solo restan puntos si el golpe destruye tu coche (ver «Puntos»). Todavía no tienen un sonido propio.
+- Los golpes dejan daños en el coche (ver «Golpes y daños»), y uno fuerte lo destruye (ver «Coche destruido»). Solo restan puntos si el golpe destruye tu coche (ver «Puntos»). Los golpes se oyen (ver «Sonido»).
 
 La forma de los obstáculos, su posición y la fuerza del rebote son iniciales y pueden cambiar tras probar el juego.
 
@@ -208,7 +208,7 @@ Las reglas son las mismas para los diez, con cualquier modelo.
 
 **Coches que ya han terminado:** se paran en la calzada, pasada la meta, y siguen siendo sólidos. Si chocas fuerte contra uno, quedáis destruidos los dos (salvo el que esté protegido). El que ya había terminado reaparece junto a la meta, pegado a un borde de la calzada (ver «Reaparición de un coche que ya había terminado»). Si aún estás corriendo (por ejemplo, porque te han doblado), puede que tengas que rodearlos. Si hay varios en fila, no podrás apartarlos: da marcha atrás y pasa por un lado.
 
-Los choques dejan daños (ver «Golpes y daños»), y los fuertes destruyen los coches (ver «Coche destruido»). Solo restan puntos si destruyen tu coche (ver «Puntos»). Todavía no tienen un sonido propio. La fuerza de los choques es inicial y puede cambiar tras probar el juego.
+Los choques dejan daños (ver «Golpes y daños»), y los fuertes destruyen los coches (ver «Coche destruido»). Solo restan puntos si destruyen tu coche (ver «Puntos»). Los choques se oyen (ver «Sonido»). La fuerza de los choques es inicial y puede cambiar tras probar el juego.
 
 ## Golpes y daños
 
@@ -247,7 +247,7 @@ Un golpe fuerte contra otro coche, el muro o un obstáculo destruye el coche. Se
 - Los demás coches pueden pasar a través de él: mientras está destruido no es un obstáculo.
 - Las reglas de destrucción, espera, reaparición y protección son las mismas para ti y para los nueve rivales, con cualquier coche.
 - Puede haber varios coches destruidos a la vez. Por ejemplo, los dos de un choque fuerte. Cada uno cumple su espera y reaparece en su propio sitio. En la carrera siguen siempre los mismos diez participantes.
-- Cada destrucción resta puntos una vez (ver «Puntos»). Todavía no hay sonido de explosión; mientras tu coche está destruido, su motor calla (ver «Sonido»).
+- Cada destrucción resta puntos una vez (ver «Puntos»). Suena una explosión y, mientras tu coche está destruido, su motor calla (ver «Sonido»).
 - «Repetir», «Reiniciar» y las carreras nuevas empiezan con todos los coches intactos y sin protección.
 
 ### Cómo se ve la destrucción
@@ -420,16 +420,23 @@ El juego tiene efectos de sonido y no tiene música. En el menú, en la selecci�
 - **Cuenta atrás:** un pitido con cada número: 3, 2 y 1.
 - **Salida:** un pitido más agudo y largo, a la vez que aparece «¡YA!».
 - **Motor:** desde la señal de salida oyes el motor de tu coche, también cuando está parado. Su tono y su volumen suben al ir más rápido y bajan al frenar. Los motores de los rivales no se oyen.
+- **Derrape:** tu coche chirría al girar con fuerza a mucha velocidad (desde unos 100 km/h) o cuando un golpe lo desplaza con fuerza de costado. Suena mientras dura el derrape. Los derrapes de los rivales no se oyen.
+- **Golpes:** suenan los choques contra otros coches, el muro y los obstáculos. Cuanto más rápido es el impacto, más fuerte suena. El golpe fuerte suena además más grave y largo. Un contacto muy suave no suena.
+- **Explosión:** cada coche destruido, tuyo o rival, suena con una explosión, una sola vez por accidente. Por eso un golpe fuerte se oye junto con la explosión.
+- **Rivales:** sus golpes y explosiones suenan más bajos cuanto más lejos están de ti. Muy lejos (desde unos 180 m) no se oyen.
 - **Coche destruido:** tu motor calla hasta que reapareces.
-- **Pausa:** todo calla y, al reanudar, vuelve el motor.
-- **Pestaña oculta:** si cambias a otra pestaña o minimizas la ventana, el sonido calla y vuelve al regresar.
-- **Resultados, «Reiniciar» y «Abandonar»:** el sonido de la carrera se detiene. En una carrera nueva vuelven a sonar la cuenta atrás, la salida y el motor.
+- **Coche protegido:** mientras parpadea tras reaparecer no se destruye, así que un golpe fuerte le suena como uno leve y sin explosión.
+- **Pausa:** todo calla. Al reanudar vuelve el motor, y el derrape si tu coche sigue derrapando. Los golpes y explosiones que sonaban al pausar no se repiten. Puede oírse el resto del final de un derrape o del pitido de salida, si pausas justo entonces.
+- **Pestaña oculta:** si cambias a otra pestaña o minimizas la ventana, el sonido calla. Al regresar, sigue lo que estaba sonando.
+- **Resultados, «Reiniciar» y «Abandonar»:** el sonido de la carrera se detiene. En una carrera nueva los sonidos empiezan de cero.
+
+Para que no se amontonen, un coche que roza o empuja no suena sin parar: deja un cuarto de segundo entre golpe y golpe. Un choque entre dos coches suena como un solo golpe. Suenan como mucho 8 golpes y explosiones a la vez; si hay más, tienen preferencia los que más se oyen.
 
 El navegador solo deja sonar después de que hagas un clic o pulses una tecla, como al usar «Empezar». Si el navegador bloquea el sonido o no puede reproducirlo, el juego funciona igual, en silencio.
 
-El juego no tiene control de volumen ni botón para silenciarlo: usa el volumen de tu ordenador. Todavía no suenan los derrapes, los choques ni las explosiones.
+El juego no tiene control de volumen ni botón para silenciarlo: usa el volumen de tu ordenador.
 
-Los sonidos y sus volúmenes son iniciales y pueden cambiar tras probar el juego.
+Los sonidos, sus volúmenes, las velocidades y distancias a partir de las que se oyen y el máximo de sonidos a la vez son iniciales y pueden cambiar tras probar el juego.
 
 ## Vueltas
 
@@ -518,6 +525,6 @@ El juego no guarda nada: si recargas la página, vuelves al menú y no queda nin
 
 ## Qué falta
 
-Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto, la clasificación de los diez con sus puntos y el desglose de los tuyos, y la carrera se puede pausar, reiniciar o abandonar, y suenan la cuenta atrás, la salida y el motor de tu coche, pero todavía no los derrapes, los choques ni las explosiones. Se irán añadiendo en las próximas entregas.
+Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto, la clasificación de los diez con sus puntos y el desglose de los tuyos, y la carrera se puede pausar, reiniciar o abandonar, y suenan la cuenta atrás, la salida, el motor y los derrapes de tu coche, los choques y las explosiones. Se irán añadiendo en las próximas entregas.
 
 Para abrir el juego, mira el [README](../../README.md).

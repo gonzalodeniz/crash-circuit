@@ -56,7 +56,7 @@ body {
   outline-offset: 3px;
 }
 
-/* HUD de la carrera: cuenta atrás, cronómetro y vuelta */
+/* HUD de la carrera: cuenta atrás, posición, vuelta, cronómetro y velocidad */
 .hud {
   position: fixed;
   inset: 0;
@@ -79,26 +79,41 @@ body {
   font-weight: bold;
 }
 
-.hud__timer {
-  position: absolute;
-  top: 1rem;
-  right: 1.5rem;
-  padding: 0.3rem 0.8rem;
-  font-size: 2rem;
-  font-variant-numeric: tabular-nums;
-  background: rgba(0, 0, 0, 0.45);
-  border-radius: 0.4rem;
-}
-
-.hud__lap {
+/* Los tamaños siguen a la ventana para leerse igual en pantallas grandes y pequeñas (RNF-08). */
+.hud__panel {
   position: absolute;
   top: 1rem;
   left: 1.5rem;
-  padding: 0.3rem 0.8rem;
-  font-size: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  font-size: clamp(1.4rem, 3.4vmin, 2.6rem);
   font-variant-numeric: tabular-nums;
-  background: rgba(0, 0, 0, 0.45);
+}
+
+.hud__position,
+.hud__lap,
+.hud__timer,
+.hud__speed {
+  padding: 0.3rem 0.8rem;
+  white-space: nowrap;
+  background: rgba(0, 0, 0, 0.6); /* contraste suficiente también sobre fondos claros */
   border-radius: 0.4rem;
+}
+
+.hud__position {
+  font-size: 1.4em;
+  font-weight: bold;
+}
+
+.hud__speed {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1rem;
+  font-size: clamp(2rem, 5vmin, 3.8rem);
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Pantalla de resultados */

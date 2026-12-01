@@ -22,7 +22,9 @@ export const CONFIG = deepFreeze({
     pause: ['Escape', 'KeyP'],
   },
 
-  // Puntuación (RN-06). Propuestas iniciales, pendientes de calibrar.
+  // Puntuación (RN-06, `logic/scoring.js`): vale igual para los diez. Propuestas iniciales, pendientes de
+  // calibrar. `accidentPenalty` son los puntos que resta cada destrucción (RF-053). El texto del HUD está en
+  // `ui.hud.pointsFormat`.
   scoring: {
     // Puntos por llegada: índice 0 = 1.º puesto ... índice 9 = 10.º.
     positionPoints: [100, 80, 65, 55, 45, 35, 25, 15, 10, 5],
@@ -249,6 +251,7 @@ export const CONFIG = deepFreeze({
       goLabel: '¡YA!',
       lapLabel: 'Vuelta', // contador «Vuelta X/Y» (RF-044)
       positionFormat: 'Pos {position}/{total}', // posición en la clasificación en vivo (RF-043)
+      pointsFormat: 'Puntos {points}', // puntuación del jugador (RF-047); puede ser negativa
       // Velocidad del jugador (RF-046), redondeada a entero. Propuesta: km/h. `factor` convierte los m/s
       // de la simulación a la unidad que se muestra.
       speed: { unit: 'km/h', factor: 3.6, format: '{speed} {unit}' },

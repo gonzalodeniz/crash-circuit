@@ -56,7 +56,8 @@ body {
   outline-offset: 3px;
 }
 
-/* HUD de la carrera: cuenta atrás, posición, diferencia con el líder, vuelta, cronómetro y velocidad */
+/* HUD de la carrera: cuenta atrás, posición, puntos, diferencia con el líder, vuelta, cronómetro y
+   velocidad */
 .hud {
   position: fixed;
   inset: 0;
@@ -93,6 +94,7 @@ body {
 }
 
 .hud__position,
+.hud__points,
 .hud__gap,
 .hud__lap,
 .hud__timer,

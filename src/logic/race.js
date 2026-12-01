@@ -16,6 +16,7 @@ import { createWreck, stepWreck } from './destruction.js';
 import { createProtection, findRespawnSpot, stepProtection } from './respawn.js';
 import { createLeaderGap, stepLeaderGap } from './leaderGap.js';
 import { createScore, penalizeAccident, updateScores } from './scoring.js';
+import { createOvertakeTracker, stepOvertakes } from './overtakes.js';
 
 /**
  * Estado de cada participante, distinto de los estados de la partida.
@@ -101,6 +102,8 @@ export function createRace(
     recoveries[participant.id] = createAiRecovery();
   }
 
+  const standings = standingsOf({ participants });
+
   return {
     track,
     scenery: buildScenery(track, definition),
@@ -109,7 +112,8 @@ export function createRace(
     participants,
     drivers,
     recoveries,
-    standings: standingsOf({ participants }), // clasificación en vivo (ids de primero a último); `stepRace` la actualiza
+    standings, // clasificación en vivo (ids de primero a último); `stepRace` la actualiza
+    overtakes: createOvertakeTracker(standings), // adelantamientos por consolidar (RF-052, `overtakes.js`)
     winner: null, // ganador (RF-024): el primero en completar las vueltas; se fija una vez y no cambia
     clock: createRaceClock(), // cuenta atrás y cronómetro de carrera
     leaderGap: createLeaderGap(participants), // diferencia del jugador con el líder (RF-048, `leaderGap.js`)
@@ -305,8 +309,9 @@ function recordWinner(race, finished) {
  * Avanza la carrera `dt` segundos de simulación; modifica `race` en el sitio.
  * Encadena: reloj y salida, paso de los participantes (movimiento, contactos entre coches, progreso y
  * llegada), ganador, clasificación en vivo (`race.standings`, véase `standings.js`), puntuación de cada
- * participante desde la señal de salida (`participant.score`, véase `scoring.js`) y diferencia del
- * jugador con el líder (`race.leaderGap`, véase `leaderGap.js`).
+ * participante desde la señal de salida (`participant.score`, véase `scoring.js`), bonificación por
+ * adelantamientos (`race.overtakes`, véase `overtakes.js`) y diferencia del jugador con el líder
+ * (`race.leaderGap`, véase `leaderGap.js`).
  * @param {ReturnType<typeof createRace>} race
  * @param {Record<string, {accelerate: boolean, brake: boolean, left: boolean, right: boolean}>} inputs entradas por id de participante;
  *   los pilotos IA (`race.drivers`) sin entrada propia producen las suyas (RF-028)
@@ -327,6 +332,7 @@ export function stepRace(race, inputs, dt, config) {
   race.standings = standingsOf(race);
   // Antes de la salida no hay puntos: el puesto de parrilla no puntúa.
   if (race.clock.phase === ClockPhase.RUNNING) updateScores(race, config.scoring);
+  stepOvertakes(race, drivingTime, config.scoring);
   stepLeaderGap(race, drivingTime, config.leaderGap);
   return { started, finished };
 }

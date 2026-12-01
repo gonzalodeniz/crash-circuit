@@ -29,6 +29,10 @@ export const CONFIG = deepFreeze({
     // Puntos por llegada: índice 0 = 1.º puesto ... índice 9 = 10.º.
     positionPoints: [100, 80, 65, 55, 45, 35, 25, 15, 10, 5],
     overtakeBonus: 5,
+    // Adelantamientos (RF-052, `logic/overtakes.js`): s de carrera que hay que mantener el puesto ganado y
+    // veces que se puede puntuar por adelantar al mismo rival en toda la carrera (regla antiabuso).
+    overtakeHoldTime: 2,
+    overtakeMaxPerRival: 1,
     fastLapBonus: 10,
     accidentPenalty: 10,
   },

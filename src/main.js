@@ -14,6 +14,7 @@ import { buildMinimapLayout, minimapMarkers } from './logic/minimap.js';
 import { createCarSelectionScreen } from './ui/carSelectionScreen.js';
 import { KeyboardInput } from './ui/keyboardInput.js';
 import { MainMenu } from './ui/mainMenu.js';
+import { PauseMenu } from './ui/pauseMenu.js';
 import { RaceHud } from './ui/raceHud.js';
 import { RaceMinimap } from './ui/raceMinimap.js';
 import { ResultsScreen } from './ui/resultsScreen.js';
@@ -42,10 +43,13 @@ const sceneRenderer = new SceneRenderer(
 // Debe crearse antes que los demás oyentes: crea y descarta la carrera y encadena los estados (RNF-05).
 const session = new RaceSession(stateMachine, CONFIG);
 let lastTime = null;
-const keyboard = new KeyboardInput(CONFIG.controls);
+// La tecla de pausa solo avisa; la sesión decide si se puede pausar o reanudar (RF-026).
+const keyboard = new KeyboardInput(CONFIG.controls, { onPause: () => session.togglePause() });
 const hud = new RaceHud(document.body);
 const minimap = new RaceMinimap(document.body, CONFIG.ui.minimap);
 let minimapLayout = null; // trazado y transformación del minimapa de la carrera en curso
+// Se crea después del HUD y del minimapa para quedar por encima de ellos.
+const pauseMenu = new PauseMenu(document.body, CONFIG.ui.pause, { onResume: () => session.resume() });
 
 // El menú solo avisa; la máquina de estados decide (RNF-05).
 const mainMenu = new MainMenu(document.body, CONFIG.ui.menu, () => stateMachine.openSelection());
@@ -106,7 +110,15 @@ const resultsScreen = new ResultsScreen(document.body, CONFIG.ui.results, {
 
 // Solo muestra u oculta pantallas y crea o libera la escena; la lógica decide los estados (RNF-04, RNF-05).
 stateMachine.onChange((from, to) => {
-  if (to === GameState.PARRILLA) {
+  if (from === GameState.PAUSA) {
+    pauseMenu.hide();
+    keyboard.setPaused(false);
+    lastTime = null; // el primer fotograma no avanza: nada del tiempo en pausa llega a la simulación
+  }
+  if (to === GameState.PAUSA) {
+    keyboard.setPaused(true);
+    pauseMenu.show();
+  } else if (to === GameState.PARRILLA) {
     // También al repetir desde resultados: la sesión ya ha creado una carrera nueva (RF-057).
     selectionScreen.hide();
     trackSelectionScreen.hide();

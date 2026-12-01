@@ -87,6 +87,22 @@ export class GameStateMachine {
     return this.transitionTo(GameState.PARRILLA);
   }
 
+  /** Pausa la carrera (EN_CARRERA -> PAUSA, RF-026). */
+  pause() {
+    if (this.#state !== GameState.EN_CARRERA) {
+      throw new Error(`Solo se puede pausar en ${GameState.EN_CARRERA}`);
+    }
+    return this.transitionTo(GameState.PAUSA);
+  }
+
+  /** Reanuda la carrera pausada (PAUSA -> EN_CARRERA, RF-026). */
+  resume() {
+    if (this.#state !== GameState.PAUSA) {
+      throw new Error(`Solo se puede reanudar desde ${GameState.PAUSA}`);
+    }
+    return this.transitionTo(GameState.EN_CARRERA);
+  }
+
   /** El jugador completa sus vueltas y se abren los resultados (EN_CARRERA -> RESULTADOS, RF-025). */
   finishRace() {
     return this.transitionTo(GameState.RESULTADOS);

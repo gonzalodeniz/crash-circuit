@@ -145,7 +145,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center; /* si no cabe, se alinea arriba y se puede desplazar entero */
   gap: 0.6rem;
   overflow-y: auto; /* con diez participantes la lista puede no caber en ventanas bajas */
   background: rgba(0, 0, 0, 0.6);
@@ -196,10 +196,33 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.results__details {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1rem 4rem;
+}
+
+.results__score,
 .results__arrivals {
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.results__score-row {
+  display: grid;
+  grid-template-columns: 14rem 4rem;
+  gap: 0.6rem;
+}
+
+.results__score-row span:last-child {
+  text-align: right;
+}
+
+.results__total {
+  margin-top: 0.3rem;
 }
 
 .results__list {

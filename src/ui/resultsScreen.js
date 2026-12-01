@@ -1,6 +1,6 @@
-// Pantalla de resultados (RF-056, RF-024, RF-027). Solo interfaz: muestra los textos que recibe
-// (ganador, puesto y tiempo del jugador y llegadas anteriores) y avisa con `onRepeat` y `onMenu`; no
-// decide nada de la competición.
+// Pantalla de resultados (RF-056, RF-024, RF-027, RF-051). Solo interfaz: muestra los textos que recibe
+// (ganador, puesto y tiempo del jugador, desglose de sus puntos y llegadas anteriores) y avisa con
+// `onRepeat` y `onMenu`; no decide nada de la competición.
 
 export class ResultsScreen {
   #root;
@@ -8,6 +8,8 @@ export class ResultsScreen {
   #winner;
   #position;
   #time;
+  #scoreRows;
+  #scoreTotal;
   #arrivalsSection;
   #arrivals;
   #repeatButton;
@@ -47,6 +49,19 @@ export class ResultsScreen {
     this.#time.className = 'results__time';
     this.#time.setAttribute('aria-live', 'polite');
 
+    // Puntos del jugador: una fila por componente y el total al final (RF-051, RN-06).
+    const scoreSection = document.createElement('div');
+    scoreSection.className = 'results__score';
+    const scoreTitle = document.createElement('div');
+    scoreTitle.className = 'results__label';
+    scoreTitle.textContent = resultsConfig.score.title;
+    this.#scoreRows = document.createElement('ul');
+    this.#scoreRows.className = 'results__list';
+    const totalLine = this.#createSummaryLine(resultsConfig.score.totalLabel);
+    totalLine.line.className = 'results__line results__total';
+    this.#scoreTotal = totalLine.value;
+    scoreSection.append(scoreTitle, this.#scoreRows, totalLine.line);
+
     // Participantes que llegaron antes que el jugador, con su tiempo real (RF-027).
     this.#arrivalsSection = document.createElement('div');
     this.#arrivalsSection.className = 'results__arrivals';
@@ -56,6 +71,11 @@ export class ResultsScreen {
     this.#arrivals = document.createElement('ol');
     this.#arrivals.className = 'results__list';
     this.#arrivalsSection.append(arrivalsTitle, this.#arrivals);
+
+    // Puntos y llegadas van uno al lado del otro, para que todo quepa en ventanas bajas.
+    const details = document.createElement('div');
+    details.className = 'results__details';
+    details.append(scoreSection, this.#arrivalsSection);
 
     // Los <button> se activan con el ratón y con Intro/Espacio sin código extra.
     const actions = document.createElement('div');
@@ -68,7 +88,7 @@ export class ResultsScreen {
     this.#menuButton.addEventListener('click', this.#onMenu);
     actions.append(this.#repeatButton, this.#menuButton);
 
-    this.#root.append(title, this.#banner, this.#winner.line, this.#position.line, timeLabel, this.#time, this.#arrivalsSection, actions);
+    this.#root.append(title, this.#banner, this.#winner.line, this.#position.line, timeLabel, this.#time, details, actions);
     container.append(this.#root);
   }
 
@@ -85,6 +105,18 @@ export class ResultsScreen {
     return { line, value };
   }
 
+  // Fila de una lista: una celda por texto.
+  #createRow(className, texts) {
+    const item = document.createElement('li');
+    item.className = className;
+    for (const text of texts) {
+      const cell = document.createElement('span');
+      cell.textContent = text;
+      item.append(cell);
+    }
+    return item;
+  }
+
   #createButton(label) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -96,24 +128,22 @@ export class ResultsScreen {
   /**
    * Muestra la pantalla con los textos ya preparados y da el foco a «Repetir».
    * @param {{playerWon: boolean, winnerName: string, winnerTime: string, positionText: string, timeText: string,
-   *   arrivals: Array<{positionText: string, name: string, timeText: string}>}} view
+   *   arrivals: Array<{positionText: string, name: string, timeText: string}>,
+   *   score: {rows: Array<{label: string, valueText: string}>, totalText: string}}} view
    */
   show(view) {
     this.#banner.hidden = !view.playerWon;
     this.#winner.value.textContent = `${view.winnerName} · ${view.winnerTime}`;
     this.#position.value.textContent = view.positionText;
     this.#time.textContent = view.timeText;
+    this.#scoreRows.replaceChildren(
+      ...view.score.rows.map((row) => this.#createRow('results__score-row', [row.label, row.valueText])),
+    );
+    this.#scoreTotal.textContent = view.score.totalText;
     this.#arrivals.replaceChildren(
-      ...view.arrivals.map((arrival) => {
-        const item = document.createElement('li');
-        item.className = 'results__item';
-        for (const text of [arrival.positionText, arrival.name, arrival.timeText]) {
-          const cell = document.createElement('span');
-          cell.textContent = text;
-          item.append(cell);
-        }
-        return item;
-      }),
+      ...view.arrivals.map((arrival) =>
+        this.#createRow('results__item', [arrival.positionText, arrival.name, arrival.timeText]),
+      ),
     );
     this.#arrivalsSection.hidden = view.arrivals.length === 0;
     this.#root.hidden = false;

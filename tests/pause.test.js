@@ -200,7 +200,7 @@ test('al pausar se olvidan las teclas pulsadas y en pausa las flechas no se regi
   });
 });
 
-test('el menú de pausa usa los textos de la configuración y «Reanudar» avisa al activarse', () => {
+test('el menú de pausa usa los textos de la configuración y cada opción avisa al activarse (RF-026)', () => {
   const element = () => ({
     children: [],
     listeners: {},
@@ -212,7 +212,9 @@ test('el menú de pausa usa los textos de la configuración y «Reanudar» avisa
     addEventListener(type, listener) {
       this.listeners[type] = listener;
     },
-    removeEventListener() {},
+    removeEventListener(type, listener) {
+      if (this.listeners[type] === listener) delete this.listeners[type];
+    },
     focus() {
       this.focused++;
     },
@@ -222,23 +224,33 @@ test('el menú de pausa usa los textos de la configuración y «Reanudar» avisa
   globalThis.document = { createElement: element };
   try {
     const container = element();
-    let resumed = 0;
-    const texts = { title: 'Alto', resumeLabel: 'Seguir' };
-    const menu = new PauseMenu(container, texts, { onResume: () => resumed++ });
+    const chosen = [];
+    const texts = { title: 'Alto', resumeLabel: 'Seguir', restartLabel: 'Otra vez', abandonLabel: 'Salir' };
+    const menu = new PauseMenu(container, texts, {
+      onResume: () => chosen.push('resume'),
+      onRestart: () => chosen.push('restart'),
+      onAbandon: () => chosen.push('abandon'),
+    });
     const [root] = container.children;
-    const [title, button] = root.children;
+    const [title, ...buttons] = root.children;
     assert.equal(root.hidden, true);
     assert.equal(title.textContent, texts.title);
-    assert.equal(button.textContent, texts.resumeLabel);
-    assert.equal(button.type, 'button', 'un botón nativo se activa con ratón y con Intro o Espacio');
+    assert.deepEqual(
+      buttons.map((button) => button.textContent),
+      [texts.resumeLabel, texts.restartLabel, texts.abandonLabel],
+    );
+    for (const button of buttons) {
+      assert.equal(button.type, 'button', 'un botón nativo se activa con ratón y con Intro o Espacio');
+    }
     menu.show();
     assert.equal(root.hidden, false);
-    assert.equal(button.focused, 1);
-    button.listeners.click();
-    assert.equal(resumed, 1);
+    assert.deepEqual(buttons.map((button) => button.focused), [1, 0, 0], 'el foco va a «Reanudar»');
+    for (const button of buttons) button.listeners.click();
+    assert.deepEqual(chosen, ['resume', 'restart', 'abandon']);
     menu.hide();
     assert.equal(root.hidden, true);
     menu.dispose();
+    for (const button of buttons) assert.equal(button.listeners.click, undefined);
   } finally {
     if (previous === undefined) delete globalThis.document;
     else globalThis.document = previous;

@@ -38,7 +38,7 @@
 - `src/logic/textFormat.js`: sustitución de `{clave}` en las plantillas de textos (`fillTemplate`) (sin Three.js ni DOM).
 - `src/logic/standings.js`: clasificación en vivo de los diez participantes (`compareParticipants`, `rankParticipants`, `standingsOf`, `positionOf`): llegados por instante de llegada y por delante de los demás, el resto por progreso válido, desempate por hueco de parrilla (sin Three.js ni DOM).
 - `src/logic/raceResults.js`: resultados para el jugador (`buildRaceResults`, `resultsTexts`): ganador, puesto del jugador sobre diez, su tiempo, los participantes que llegaron antes con su tiempo real y el desglose de sus puntos, y los textos de la pantalla desde `CONFIG.ui.results` (sin Three.js ni DOM).
-- `src/logic/raceSession.js`: flujo de la partida (`RaceSession`): guarda el coche, el circuito y las vueltas elegidos, los pasos de la selección (coche, circuito y resumen; `confirmSelection`, `backSelection`) y la configuración confirmada, crea y descarta la carrera según el estado, avanza con `step` y aplica `beginCountdown`, `startGo` y `finishRace`, y pausa y reanuda (`pause`, `resume`, `togglePause`) (sin Three.js ni DOM).
+- `src/logic/raceSession.js`: flujo de la partida (`RaceSession`): guarda el coche, el circuito y las vueltas elegidos, los pasos de la selección (coche, circuito y resumen; `confirmSelection`, `backSelection`) y la configuración confirmada, crea y descarta la carrera según el estado, avanza con `step` y aplica `beginCountdown`, `startGo` y `finishRace`, pausa y reanuda (`pause`, `resume`, `togglePause`) y, desde la pausa, reinicia o abandona (`restart`, `abandon`) (sin Three.js ni DOM).
 - `src/logic/raceClock.js`: cuenta atrás «3, 2, 1», señal de salida y cronómetro de carrera, avanzados con el paso de tiempo simulado (sin Three.js ni DOM).
 - `src/logic/scenery.js`: límite exterior y obstáculos sólidos de cada circuito (`buildScenery`): rectángulo que rodea el trazado y círculos colocados fuera de la calzada según la definición del circuito (sin Three.js ni DOM).
 - `src/logic/collisions.js`: colisiones de un coche con el límite y los obstáculos (`resolveSceneryCollision`, `touchesScenery`): detección continua y respuesta al golpe (rebote o desvío con pérdida de velocidad) (sin Three.js ni DOM).
@@ -50,7 +50,7 @@
 - `src/logic/chaseCamera.js`: posición y punto de mira de la cámara de seguimiento a partir de la pose del coche (sin Three.js ni DOM).
 - `src/logic/driving.js`: modelo de conducción arcade (`createCarState`, `stepCar`, `inputFromKeys`); recibe entradas y un paso de tiempo (sin Three.js ni DOM).
 - `src/ui/keyboardInput.js`: captura de las flechas y de las teclas de pausa (DOM); evita las acciones del navegador mientras dura la carrera.
-- `src/ui/pauseMenu.js`: menú de pausa (DOM) con la opción «Reanudar».
+- `src/ui/pauseMenu.js`: menú de pausa (DOM) con las opciones «Reanudar», «Reiniciar» y «Abandonar».
 - `src/ui/raceHud.js`: HUD de la carrera (DOM); muestra la señal de la cuenta atrás, la posición, los puntos, la diferencia con el líder, la vuelta, el cronómetro y la velocidad con los textos que recibe.
 - `src/ui/raceMinimap.js`: minimapa de la carrera (DOM, SVG), arriba a la derecha; dibuja el circuito y los marcadores que recibe y reutiliza sus elementos entre carreras.
 - `src/ui/resultsScreen.js`: pantalla de resultados (DOM); muestra «Carrera terminada» con el ganador, el puesto y el tiempo del jugador, el desglose de sus puntos, los que llegaron antes que él y las opciones «Repetir» y «Menú».
@@ -107,6 +107,7 @@
 - `tests/progress.test.js`: pruebas de checkpoints y meta, vueltas válidas (CA-02), retroceso y zigzag sobre la meta, progreso monótono, contador de vueltas del HUD y una vuelta completa conduciendo con `stepRace` (con progreso exactamente quieto durante la cuenta atrás).
 - `tests/raceFinish.test.js`: pruebas de la llegada del jugador (RF-025: tiempo y progreso congelados, vueltas sin pasar del total), de los estados de resultados, repetir y menú de la máquina de estados, y de que no hay persistencia.
 - `tests/pause.test.js`: pruebas de pausar y reanudar: solo en `EN_CARRERA`, nada cambia en pausa, la carrera sigue como si no la hubiera habido, reaparición y protección congeladas, teclas de pausa y menú de pausa.
+- `tests/restartAbandon.test.js`: pruebas de reiniciar y abandonar desde la pausa: carrera reiniciada igual a una nueva, vuelta al menú sin resultados ni restos, carrera siguiente limpia y solo en `PAUSA`.
 - `tests/raceSession.test.js`: pruebas del flujo de la partida con la máquina de estados real (carrera creada al entrar en parrilla, nueva al repetir, descartada al volver al menú, salida y resultados una sola vez, sin avance en pausa) y de que `main.js` no repite esa lógica.
 - `tests/contentSecurityPolicy.test.js`: pruebas de la CSP del build (directivas mínimas, solo en build, sin scripts ni estilos en línea).
 - `tests/guardForks.test.js`: prueba del hook `.claude/hooks/guard.py` con un `gh` falso: bloquea `gh pr checkout` y `gh pr merge` de una PR de fork (o de origen no comprobable) y permite las del propio repositorio.

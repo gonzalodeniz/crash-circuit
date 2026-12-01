@@ -49,7 +49,11 @@ const hud = new RaceHud(document.body);
 const minimap = new RaceMinimap(document.body, CONFIG.ui.minimap);
 let minimapLayout = null; // trazado y transformación del minimapa de la carrera en curso
 // Se crea después del HUD y del minimapa para quedar por encima de ellos.
-const pauseMenu = new PauseMenu(document.body, CONFIG.ui.pause, { onResume: () => session.resume() });
+const pauseMenu = new PauseMenu(document.body, CONFIG.ui.pause, {
+  onResume: () => session.resume(),
+  onRestart: () => session.restart(),
+  onAbandon: () => session.abandon(),
+});
 
 // El menú solo avisa; la máquina de estados decide (RNF-05).
 const mainMenu = new MainMenu(document.body, CONFIG.ui.menu, () => stateMachine.openSelection());
@@ -119,7 +123,8 @@ stateMachine.onChange((from, to) => {
     keyboard.setPaused(true);
     pauseMenu.show();
   } else if (to === GameState.PARRILLA) {
-    // También al repetir desde resultados: la sesión ya ha creado una carrera nueva (RF-057).
+    // También al repetir desde resultados (RF-057) o reiniciar desde la pausa (RF-026): la sesión ya ha creado
+    // una carrera nueva y `buildRace` libera la escena anterior (RNF-04).
     selectionScreen.hide();
     trackSelectionScreen.hide();
     summaryScreen.hide();

@@ -31,6 +31,14 @@ export const CONFIG = deepFreeze({
     accidentPenalty: 10,
   },
 
+  // Diferencia del jugador con el líder (RF-048): el tiempo desde que el líder pasó por donde está ahora el
+  // jugador. Valores iniciales (propuestas: la visión deja abierta su tolerancia), pendientes de calibrar
+  // jugando. El redondeo y el formato están en `ui.hud.gap`. No tiene tope.
+  leaderGap: {
+    sampleSpacing: 5, // metros entre las marcas del recorrido en las que se anota la hora de paso
+    smoothingTime: 0.3, // s: constante del suavizado del valor mostrado (0 lo desactiva)
+  },
+
   // Rendimiento: objetivo, no garantía (RNF-03).
   performance: {
     targetFps: 60,
@@ -244,6 +252,8 @@ export const CONFIG = deepFreeze({
       // Velocidad del jugador (RF-046), redondeada a entero. Propuesta: km/h. `factor` convierte los m/s
       // de la simulación a la unidad que se muestra.
       speed: { unit: 'km/h', factor: 3.6, format: '{speed} {unit}' },
+      // Diferencia con el líder (RF-048). Propuesta: en segundos con un decimal, con coma.
+      gap: { format: 'Líder +{gap} s', decimals: 1, decimalSeparator: ',' },
     },
   },
 

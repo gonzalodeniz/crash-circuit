@@ -9,17 +9,15 @@ import { GameState, GameStateMachine } from '../src/logic/gameState.js';
 import { ParticipantStatus } from '../src/logic/race.js';
 import { formatRaceTime } from '../src/logic/raceClock.js';
 import { buildRaceResults, resultsTexts } from '../src/logic/raceResults.js';
-import { RaceSession } from '../src/logic/raceSession.js';
-import { createSeededRandom } from '../src/logic/random.js';
+import { createScore } from '../src/logic/scoring.js';
 import { ResultsScreen } from '../src/ui/resultsScreen.js';
 import { DT, NONE, openRace, place, step, wreck } from './helpers/accidents.js';
 import { findByClass, withFakeDocument } from './helpers/fakeDocument.js';
-import { playerPilot } from './helpers/playerPilot.js';
+import { MAX_STEPS, finishedSession } from './helpers/finishedSession.js';
 
 const PARAMS = CONFIG.estimation;
 const RESULTS = CONFIG.ui.results;
 const LABEL = RESULTS.classification.estimatedLabel;
-const MAX_STEPS = 60 * 900;
 
 /** Ritmo tras avanzar `seconds` segundos a `speed` m/s, partiendo de `pace`. */
 function advance(pace, speed, seconds, params = PARAMS) {
@@ -40,6 +38,7 @@ const entry = (id, gridIndex, { progress = 0, speed = 20, finishTime = null } = 
   finishTime,
   progress: { progress },
   pace: { speed },
+  score: createScore(),
 });
 
 const fakeRace = (participants, raceTime = 100) => ({
@@ -48,24 +47,6 @@ const fakeRace = (participants, raceTime = 100) => ({
   track: { length: 1000 },
   clock: { raceTime },
 });
-
-/** Carrera de la sesión real, con azar con semilla, hasta que termina el jugador. */
-function finishedSession({ seed = 1, trackId = 'ribera', laps = 3 } = {}) {
-  const machine = new GameStateMachine();
-  const session = new RaceSession(machine, CONFIG, { random: createSeededRandom(seed) });
-  machine.openSelection();
-  session.selectTrack(trackId);
-  session.selectLaps(laps);
-  machine.startRace();
-  const { race } = session;
-  const drive = playerPilot(race, seed, DT);
-  for (let i = 0; i < MAX_STEPS && machine.state !== GameState.RESULTADOS; i++) {
-    assert.equal(race.finalClassification, null, 'no hay clasificación final antes de que termine el jugador');
-    session.step(DT, { player: drive() });
-  }
-  assert.equal(machine.state, GameState.RESULTADOS);
-  return { machine, session, race };
-}
 
 test('un ritmo constante se mide tal cual y la estimación es el cronómetro más distancia restante / ritmo (RN-05)', () => {
   const pace = advance(createPace(-12), 25, 30);
@@ -111,6 +92,7 @@ test('orden: los llegados por instante real delante y después los estimados por
       entry('first', 3, { finishTime: 90 }),
     ]),
     PARAMS,
+    CONFIG.scoring,
   );
   assert.deepEqual(
     rows.map((row) => [row.position, row.id, row.estimated, row.time]),
@@ -132,7 +114,7 @@ test('empate entre estimados: más progreso válido y, si también empatan, huec
   ];
   const expected = ['ahead', 'behind', 'twin-front', 'twin-back'];
   for (const list of [participants, [...participants].reverse()]) {
-    assert.deepEqual(buildFinalClassification(fakeRace(list), PARAMS).map((row) => row.id), expected);
+    assert.deepEqual(buildFinalClassification(fakeRace(list), PARAMS, CONFIG.scoring).map((row) => row.id), expected);
   }
 });
 
@@ -257,7 +239,14 @@ test('la tabla muestra los diez, distingue los estimados y la fila del jugador, 
     assert.equal(rows.length, 10);
     assert.deepEqual(
       rows.map((row) => row.children.map((cell) => cell.textContent)),
-      view.classification.map((row) => [row.positionText, row.name, row.timeText, row.estimatedText]),
+      view.classification.map((row) => [
+        row.positionText,
+        row.name,
+        row.timeText,
+        row.estimatedText,
+        row.pointsText,
+        row.provisionalText,
+      ]),
     );
     for (const [index, row] of rows.entries()) {
       const classes = row.className.split(' ');
@@ -266,8 +255,8 @@ test('la tabla muestra los diez, distingue los estimados y la fila del jugador, 
     }
     assert.equal(findByClass(container, 'results__row--player').length, 1);
     const headings = findByClass(container, 'results__headings')[0].children.map((cell) => cell.textContent);
-    const { positionHeader, nameHeader, timeHeader } = RESULTS.classification;
-    assert.deepEqual(headings, [positionHeader, nameHeader, timeHeader]);
+    const { positionHeader, nameHeader, timeHeader, pointsHeader } = RESULTS.classification;
+    assert.deepEqual(headings, [positionHeader, nameHeader, timeHeader, '', pointsHeader, '']);
   });
 });
 

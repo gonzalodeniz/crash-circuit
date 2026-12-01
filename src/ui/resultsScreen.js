@@ -106,7 +106,8 @@ export class ResultsScreen {
     return row;
   }
 
-  // Tabla de todos los participantes (RF-054): puesto, nombre, tiempo y la marca de «estimado» (RF-055).
+  // Tabla de todos los participantes (RF-054): puesto, nombre, tiempo con la marca de «estimado» (RF-055) y
+  // puntos con la marca de «provisional».
   #createClassification(texts) {
     const table = document.createElement('table');
     table.className = 'results__classification';
@@ -114,10 +115,9 @@ export class ResultsScreen {
     caption.className = 'results__label';
     caption.textContent = texts.title;
     const head = document.createElement('thead');
-    const headings = [texts.positionHeader, texts.nameHeader, texts.timeHeader];
-    const headingRow = this.#createRow('tr', 'th', 'results__headings', headings);
-    headingRow.children[headings.length - 1].colSpan = 2; // el tiempo ocupa también la columna de la marca
-    head.append(headingRow);
+    // Las columnas de las marcas no llevan título: así cada título queda alineado sobre sus valores.
+    const headings = [texts.positionHeader, texts.nameHeader, texts.timeHeader, '', texts.pointsHeader, ''];
+    head.append(this.#createRow('tr', 'th', 'results__headings', headings));
     this.#classificationRows = document.createElement('tbody');
     table.append(caption, head, this.#classificationRows);
     return table;
@@ -135,7 +135,7 @@ export class ResultsScreen {
    * Muestra la pantalla con los textos ya preparados y da el foco a «Repetir».
    * @param {{playerWon: boolean, winnerName: string, winnerTime: string, positionText: string, timeText: string,
    *   classification: Array<{positionText: string, name: string, timeText: string, estimatedText: string,
-   *     estimated: boolean, isPlayer: boolean}>,
+   *     estimated: boolean, pointsText: string, provisionalText: string, isPlayer: boolean}>,
    *   score: {rows: Array<{label: string, valueText: string}>, totalText: string}}} view
    */
   show(view) {
@@ -152,7 +152,7 @@ export class ResultsScreen {
         const classes = ['results__row'];
         if (row.isPlayer) classes.push('results__row--player');
         if (row.estimated) classes.push('results__row--estimated');
-        const texts = [row.positionText, row.name, row.timeText, row.estimatedText];
+        const texts = [row.positionText, row.name, row.timeText, row.estimatedText, row.pointsText, row.provisionalText];
         return this.#createRow('tr', 'td', classes.join(' '), texts);
       }),
     );

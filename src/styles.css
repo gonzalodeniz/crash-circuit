@@ -246,14 +246,21 @@ body {
   border-bottom: 1px solid #fff;
 }
 
+/* Columnas: 1 puesto, 2 piloto, 3 tiempo, 4 marca «estimado», 5 puntos, 6 marca «provisional» */
+
 .results__row td {
   padding: 0.05rem 0.6rem;
   white-space: nowrap;
 }
 
-/* Puesto y tiempo alineados a la derecha; el nombre, con ancho fijo para que la tabla no baile */
+/* Puesto, tiempo y puntos alineados a la derecha, con su título; el nombre y las marcas, con ancho fijo
+   para que la tabla no baile */
+.results__headings th:first-child,
+.results__headings th:nth-child(3),
+.results__headings th:nth-child(5),
 .results__row td:first-child,
-.results__row td:nth-child(3) {
+.results__row td:nth-child(3),
+.results__row td:nth-child(5) {
   text-align: right;
 }
 
@@ -261,11 +268,16 @@ body {
   min-width: 11rem;
 }
 
-.results__row td:last-child {
+.results__row td:nth-child(4) {
   min-width: 5rem;
 }
 
-/* Tiempo estimado: en cursiva y de otro color, además de la palabra «estimado» (RF-055) */
+.results__row td:nth-child(6) {
+  min-width: 6rem;
+}
+
+/* Tiempo estimado y puntos provisionales: en cursiva y de otro color, además de las palabras «estimado» y
+   «provisional» (RF-054, RF-055) */
 .results__row--estimated td:nth-child(n + 3) {
   font-style: italic;
   color: #8fd3ff;

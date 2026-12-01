@@ -1,5 +1,5 @@
-// Ritmo reciente de cada participante y clasificación final con tiempos estimados (RF-054, RF-055, RF-027,
-// RN-02, RN-05). Lógica pura, sin Three.js ni DOM (RNF-05). Vale igual para los diez y para cualquier modelo.
+// Ritmo reciente de cada participante y clasificación final con tiempos estimados y puntos (RF-054, RF-055,
+// RF-051, RF-027, RN-02, RN-05, RN-06). Lógica pura, sin Three.js ni DOM (RNF-05). Vale igual para los diez y para cualquier modelo.
 //
 // El ritmo es la velocidad (m/s) a la que ha crecido el progreso válido (RN-01) últimamente: una media
 // exponencial con el tiempo simulado, así que la pausa no la altera y estar parado o destruido la baja.
@@ -10,6 +10,10 @@
 //   con el ritmo acotado entre un mínimo y un máximo. Van detrás, de menor a mayor tiempo proyectado.
 // - Desempate entre estimados: el de la clasificación en vivo (más progreso válido y, si también empatan,
 //   hueco de parrilla más adelantado).
+// - Puntos (RN-06): los del puesto en esta clasificación (el real de quien ha llegado y el proyectado de los
+//   demás) más las bonificaciones y menos las penalizaciones acumuladas en este instante. Los eventos futuros
+//   no se proyectan. Los puntos de un estimado son provisionales, porque su puesto lo es.
+import { scorePosition } from './scoring.js';
 import { compareParticipants, rankParticipants } from './standings.js';
 
 /**
@@ -65,13 +69,16 @@ export function estimateFinishTime({ remaining, speed, raceTime }, { minPace, ma
 
 /**
  * Clasificación final de todos los participantes en este instante. No modifica la carrera: los tiempos
- * reales se leen de `finishTime` y las estimaciones solo viven en el resultado, que queda congelado.
+ * reales se leen de `finishTime`, y las estimaciones y los puntos del puesto proyectado solo viven en el
+ * resultado, que queda congelado.
  * @param {{participants: Array, totalLaps: number, track: {length: number}, clock: {raceTime: number}}} race
  * @param {object} params sección `estimation` de CONFIG
+ * @param {{positionPoints: readonly number[]}} scoring sección `scoring` de CONFIG
  * @returns {ReadonlyArray<{position: number, id: string, name: string, isPlayer: boolean, time: number,
- *   estimated: boolean}>} `time` es el tiempo real de llegada o, si `estimated`, el proyectado
+ *   estimated: boolean, points: number}>} `time` es el tiempo real de llegada o, si `estimated`, el
+ *   proyectado; `points` son los puntos del piloto, provisionales si `estimated`
  */
-export function buildFinalClassification(race, params) {
+export function buildFinalClassification(race, params, scoring) {
   const total = race.totalLaps * race.track.length;
   const arrived = rankParticipants(race.participants.filter((participant) => participant.finished)).map(
     (participant) => ({ participant, time: participant.finishTime, estimated: false }),
@@ -88,8 +95,11 @@ export function buildFinalClassification(race, params) {
     })
     .sort((a, b) => a.time - b.time || compareParticipants(a.participant, b.participant));
   return Object.freeze(
-    [...arrived, ...pending].map(({ participant: { id, name, isPlayer }, time, estimated }, index) =>
-      Object.freeze({ position: index + 1, id, name, isPlayer, time, estimated }),
-    ),
+    [...arrived, ...pending].map(({ participant: { id, name, isPlayer, score }, time, estimated }, index) => {
+      const position = index + 1;
+      // La puntuación de quien ha llegado está cerrada y no cambia; a los demás se les puntúa el puesto proyectado.
+      const { points } = scorePosition(score, position, false, scoring);
+      return Object.freeze({ position, id, name, isPlayer, time, estimated, points });
+    }),
   );
 }

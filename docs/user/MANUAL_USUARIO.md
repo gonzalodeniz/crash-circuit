@@ -291,7 +291,7 @@ Durante la carrera, incluida la cuenta atrás, ves seis datos y el mapa del circ
 
 ### Puntos
 
-El marcador «Puntos» suma los puntos de tu puesto y los puntos extra por adelantar, y resta una penalización por cada vez que tu coche queda destruido.
+El marcador «Puntos» suma los puntos de tu puesto y los puntos extra por adelantar y por mejorar tu vuelta, y resta una penalización por cada vez que tu coche queda destruido.
 
 | Puesto | 1.º | 2.º | 3.º | 4.º | 5.º | 6.º | 7.º | 8.º | 9.º | 10.º |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -302,7 +302,7 @@ El marcador «Puntos» suma los puntos de tu puesto y los puntos extra por adela
 - Durante la carrera, los puntos del puesto son provisionales: suben cuando ganas puestos y bajan cuando los pierdes. No se acumulan puesto tras puesto.
 - Cada destrucción resta 10 puntos, una sola vez, aunque el choque dure o recibas varios golpes a la vez. Después reapareces y sigues corriendo (ver «Coche destruido»).
 - El total puede ser negativo. Por ejemplo, si vas último, sin puntos extra, y te destruyes, verás «Puntos -5».
-- Al cruzar tu meta final, tu puntuación queda cerrada: los puntos de tu puesto de llegada, más los extra por adelantar, menos las penalizaciones. Los golpes posteriores no restan.
+- Al cruzar tu meta final, tu puntuación queda cerrada: los puntos de tu puesto de llegada, más los extra por adelantar y por mejorar tu vuelta, menos las penalizaciones. Los golpes posteriores no restan.
 - Los rivales puntúan con las mismas reglas, pero solo ves tus puntos.
 - «Repetir» y las carreras nuevas empiezan de cero.
 
@@ -320,7 +320,19 @@ Si ganas un puesto a un rival y sigues por delante de él 2 segundos, sumas 5 pu
 - Si tu coche queda destruido antes de los 2 segundos, pierdes esos puntos extra y no los recuperas al reaparecer.
 - Si cruzas tu meta final antes de que pasen los 2 segundos, ese adelantamiento no suma.
 
-Todavía no hay puntos extra por vueltas rápidas. La pantalla de resultados tampoco muestra los puntos. Los valores de la tabla, los puntos extra, los 2 segundos, el límite de una vez por rival y la penalización son iniciales y pueden cambiar tras probar el juego.
+**Puntos extra por mejorar tu vuelta:**
+
+Cada vez que completas una vuelta más rápida que tu mejor vuelta anterior, sumas 10 puntos extra.
+
+- Los puntos se suman al cruzar la meta, sin ningún aviso. La pantalla no muestra el tiempo de cada vuelta ni tu mejor vuelta.
+- Tu primera vuelta no suma: solo sirve de referencia. Por eso en una carrera de 1 vuelta no hay estos puntos.
+- Se compara con tu propia mejor vuelta, no con la de los rivales. Puedes sumar en varias vueltas, también en la última.
+- Tienes que rebajar tu mejor tiempo al menos una centésima de segundo.
+- Cada vuelta se mide de meta a meta. La primera empieza al cruzar la meta justo después de la salida.
+- Solo cuentan las vueltas válidas (ver «Vueltas»). Si cruzas la meta sin haber pasado por todos los puntos de control, no sumas y el tiempo de esa vuelta sigue corriendo.
+- Si tu coche queda destruido, el tiempo que pasas parado cuenta dentro de esa vuelta.
+
+La pantalla de resultados todavía no muestra los puntos. Los valores de la tabla, los puntos extra, los 2 segundos, el límite de una vez por rival, la mejora mínima de una centésima y la penalización son iniciales y pueden cambiar tras probar el juego.
 
 **Diferencia con el líder:**
 
@@ -417,6 +429,6 @@ El juego no guarda nada: si recargas la página, vuelves al menú y no queda nin
 
 ## Qué falta
 
-Los rivales ya conducen solos y la pantalla de resultados indica el ganador y tu puesto, pero todavía no hay sonido de los golpes, puntos extra por vueltas rápidas, puntos en los resultados ni clasificación completa. Ya ves durante la carrera los puntos de tu puesto, los extra por adelantar y las penalizaciones. Se irán añadiendo en las próximas entregas.
+Los rivales ya conducen solos y la pantalla de resultados indica el ganador y tu puesto, pero todavía no hay sonido de los golpes, puntos en los resultados ni clasificación completa. Ya ves durante la carrera los puntos de tu puesto, los extra por adelantar y por mejorar tu vuelta, y las penalizaciones. Se irán añadiendo en las próximas entregas.
 
 Para abrir el juego, mira el [README](../../README.md).

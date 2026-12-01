@@ -9,7 +9,7 @@ Al abrir el juego ves el título «Crash Circuit» y el botón «Empezar». El b
 - Con el ratón: haz clic en «Empezar».
 - Con el teclado: pulsa Intro o Espacio.
 
-Al pulsar «Empezar» se abre la pantalla para elegir coche (ver «Elegir coche») después la de circuito (ver «Elegir circuito y vueltas») y por último un resumen (ver «Resumen y salida»). La escena se adapta si cambias el tamaño de la ventana. Cuando termines la carrera podrás volver al menú desde la pantalla de resultados (ver «Fin de carrera y resultados»).
+Al pulsar «Empezar» se abre la pantalla para elegir coche (ver «Elegir coche») después la de circuito (ver «Elegir circuito y vueltas») y por último un resumen (ver «Resumen y salida»). La escena se adapta si cambias el tamaño de la ventana. Puedes volver al menú desde la pantalla de resultados, al terminar la carrera (ver «Fin de carrera y resultados»), o abandonando la carrera desde la pausa (ver «Pausa»).
 
 ## Elegir coche
 
@@ -70,7 +70,7 @@ Cada carrera tiene diez participantes: tú y nueve pilotos controlados por el ju
 - Los nueve rivales son siempre los mismos, con el mismo nombre, en las 64 combinaciones. Sus nombres son provisionales y pueden cambiar. Durante la carrera no se muestran; aparecen en la pantalla de resultados.
 - Los rivales conducen coches de los mismos cuatro modelos que puedes elegir tú. Se ven distintos, pero rinden igual que el tuyo.
 - Todos reciben la señal de salida a la vez. Antes de la señal nadie se mueve ni suma progreso.
-- Si repites la carrera o empiezas otra, la parrilla se monta de nuevo con los diez coches.
+- Si repites o reinicias la carrera, o empiezas otra, la parrilla se monta de nuevo con los diez coches.
 
 Los diez coches son sólidos: no se pueden atravesar (ver «Choques entre coches»).
 
@@ -113,20 +113,30 @@ No puedes conducir hasta la señal de salida. Puedes chocar con el muro y los ob
 
 ## Pausa
 
-Durante la carrera, pulsa **Esc** o **P** para pararlo todo. Aparece el menú «Pausa» con el botón «Reanudar», y la carrera se sigue viendo detrás, oscurecida.
+Durante la carrera, pulsa **Esc** o **P** para pararlo todo. Aparece el menú «Pausa» con tres botones, «Reanudar», «Reiniciar» y «Abandonar», y la carrera se sigue viendo detrás, oscurecida.
 
 - Se detienen los diez coches, el cronómetro, las esperas de los coches destruidos, la protección tras reaparecer, los efectos y los plazos de los puntos extra.
 - Las flechas no mueven tu coche mientras dura la pausa.
-- Para seguir, haz clic en «Reanudar», pulsa Intro o Espacio (el botón está seleccionado al abrirse el menú) o vuelve a pulsar Esc o P.
-- Si haces clic en la zona oscura del menú, «Reanudar» deja de estar seleccionado e Intro y Espacio no lo activan. Pulsa Tab para volver a él, o usa el clic, Esc o P.
-- La carrera sigue justo donde estaba. El tiempo en pausa no cuenta para nada.
+- Para elegir una opción, haz clic en ella. Con el teclado, Tab pasa de un botón a otro e Intro o Espacio pulsa el seleccionado. «Reanudar» está seleccionado al abrirse el menú.
+- Para seguir, usa «Reanudar» o vuelve a pulsar Esc o P.
+- Si haces clic en la zona oscura del menú, ningún botón queda seleccionado e Intro y Espacio no hacen nada. Pulsa Tab para volver a «Reanudar», o usa el clic, Esc o P.
+- Al reanudar, la carrera sigue justo donde estaba. El tiempo en pausa no cuenta para nada.
 - Las flechas que tenías pulsadas al pausar se olvidan. Vuelve a pulsarlas al reanudar.
 - Solo se puede pausar con la carrera en marcha, desde la señal de salida. No funciona durante la cuenta atrás ni en los resultados.
 - Mantener pulsada la tecla de pausa no alterna entre pausa y carrera.
 - Las combinaciones con Ctrl, Alt o la tecla Meta (por ejemplo, Ctrl+P) no pausan: siguen siendo atajos del navegador.
 - El juego no abre el menú de pausa por su cuenta al cambiar de pestaña o de ventana.
 
-Por ahora el menú solo permite reanudar: no se puede reiniciar ni abandonar la carrera desde él. Las teclas de pausa son un valor inicial y pueden cambiar.
+### Reiniciar o abandonar
+
+Ninguna de las dos opciones pide confirmación. Lo que llevabas de carrera se pierde.
+
+- **Reiniciar:** empieza de cero con el mismo coche, circuito y número de vueltas. Los diez coches vuelven a la parrilla, sin daños, y hay una nueva cuenta atrás. El cronómetro, las vueltas y los puntos se ponen a cero. Los rivales vuelven a conducir con pequeñas variaciones, así que la carrera no se repite igual.
+- **Abandonar:** vuelve al menú principal sin recargar la página. No hay pantalla de resultados ni puntuación. La selección se borra: al pulsar «Empezar», el coche, el circuito y las vueltas parten de sus valores por defecto.
+
+Para abandonar, pulsa Intro una sola vez, sin mantenerla. Si la mantienes pulsada, se activa también «Empezar» en el menú principal y pasas a elegir coche. Es un fallo conocido.
+
+Las teclas de pausa son un valor inicial y pueden cambiar.
 
 ## Salirse de la calzada
 
@@ -220,7 +230,7 @@ Cada golpe contra otro coche, el muro o un obstáculo es leve o fuerte. Depende 
 - Las marcas se quedan hasta el final de la carrera, o hasta que el coche se destruye y reaparece como nuevo. Muchos golpes leves seguidos nunca destruyen el coche.
 - El daño de los golpes leves es solo de aspecto: después, el coche acelera, corre y gira igual que antes.
 - Las reglas son las mismas para ti y para los rivales, con cualquier coche.
-- Al pulsar «Repetir» o empezar otra carrera, todos los coches salen sin daños.
+- Al pulsar «Repetir» o «Reiniciar», o al empezar otra carrera, todos los coches salen sin daños.
 
 Estos valores son iniciales y pueden cambiar tras probar el juego.
 
@@ -237,7 +247,7 @@ Un golpe fuerte contra otro coche, el muro o un obstáculo destruye el coche. Se
 - Las reglas de destrucción, espera, reaparición y protección son las mismas para ti y para los nueve rivales, con cualquier coche.
 - Puede haber varios coches destruidos a la vez. Por ejemplo, los dos de un choque fuerte. Cada uno cumple su espera y reaparece en su propio sitio. En la carrera siguen siempre los mismos diez participantes.
 - Cada destrucción resta puntos una vez (ver «Puntos»). No tiene sonido.
-- «Repetir» y las carreras nuevas empiezan con todos los coches intactos y sin protección.
+- «Repetir», «Reiniciar» y las carreras nuevas empiezan con todos los coches intactos y sin protección.
 
 ### Cómo se ve la destrucción
 
@@ -321,7 +331,7 @@ El marcador «Puntos» suma los puntos de tu puesto y los puntos extra por adela
 - El total puede ser negativo. Por ejemplo, si vas último, sin puntos extra, y te destruyes, verás «Puntos -5».
 - Al cruzar tu meta final, tu puntuación queda cerrada: los puntos de tu puesto de llegada, más los extra por adelantar y por mejorar tu vuelta, menos las penalizaciones. Los golpes posteriores no restan.
 - Los rivales puntúan con las mismas reglas, pero solo ves tus puntos.
-- «Repetir» y las carreras nuevas empiezan de cero.
+- «Repetir», «Reiniciar» y las carreras nuevas empiezan de cero.
 
 **Puntos extra por adelantar:**
 
@@ -468,6 +478,6 @@ El juego no guarda nada: si recargas la página, vuelves al menú y no queda nin
 
 ## Qué falta
 
-Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto y el desglose de tus puntos, y la carrera se puede pausar, pero todavía no hay sonido, ni clasificación completa, ni opciones para reiniciar o abandonar desde la pausa. Se irán añadiendo en las próximas entregas.
+Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto y el desglose de tus puntos, y la carrera se puede pausar, reiniciar o abandonar, pero todavía no hay sonido ni clasificación completa. Se irán añadiendo en las próximas entregas.
 
 Para abrir el juego, mira el [README](../../README.md).

@@ -5,6 +5,7 @@ Resumen de las issues terminadas, agrupadas por entrega del roadmap (de la más 
 ## E7 — Experiencia arcade completa
 
 - **#117 E7 · Pausar y reanudar la carrera sin perder ni ganar tiempo** (PR #124, 2026-12-01): durante la carrera, Esc o P (valores iniciales) lo detienen todo y abren un menú con «Reanudar»; la carrera sigue donde estaba, sin contar el tiempo en pausa. Todavía no se puede reiniciar ni abandonar desde la pausa. Requisitos: RF-026 (parcial). Reglas de negocio: RN-04. Casos de aceptación: CA-06.
+- **#118 E7 · Reiniciar o abandonar la carrera desde la pausa** (PR #125, 2026-12-01): el menú de pausa permite ahora reiniciar la carrera desde cero con el mismo coche, circuito y vueltas, o abandonarla y volver al menú principal sin resultados. Fallo conocido: mantener Intro pulsada sobre «Abandonar» activa también «Empezar». Requisitos: RF-026 (parcial), RF-008 (parcial).
 
 ## E6 — Información de carrera, minimapa y puntuación
 

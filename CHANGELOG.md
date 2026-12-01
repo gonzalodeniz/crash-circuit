@@ -5,6 +5,7 @@ Resumen de las issues terminadas, agrupadas por entrega del roadmap (de la más 
 ## E6 — Información de carrera, minimapa y puntuación
 
 - **#101 E6 · Ver mi posición, vuelta, tiempo y velocidad en el HUD durante la carrera** (PR #108, 2026-12-01): durante la carrera ves tu posición sobre diez («Pos X/10») y tu velocidad en km/h, además de la vuelta y el tiempo. El cronómetro pasa de arriba a la derecha a arriba a la izquierda, bajo la posición y la vuelta. Requisitos: RF-043, RF-044, RF-045, RF-046, RF-012 (parcial), RNF-08 (parcial). Reglas de negocio: RN-01, RN-02.
+- **#102 E6 · Ver en el HUD cuánto tiempo me saca el líder** (PR #109, 2026-12-01): durante la carrera ves, bajo tu posición, cuánto tiempo hace que el líder pasó por donde vas tú («Líder +1,2 s»). Si vas primero marca «Líder +0,0 s». Requisitos: RF-048. Reglas de negocio: RN-02.
 
 ## E5 — Destrucción y reaparición
 

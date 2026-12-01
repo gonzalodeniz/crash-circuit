@@ -271,12 +271,13 @@ Los tiempos de espera y de protección, la forma de elegir el sitio (incluida la
 
 ## Información en pantalla
 
-Durante la carrera, incluida la cuenta atrás, ves cuatro datos:
+Durante la carrera, incluida la cuenta atrás, ves cinco datos:
 
 | Dato | Dónde | Ejemplo |
 |---|---|---|
 | Tu posición entre los diez | Arriba a la izquierda | Pos 3/10 |
-| La vuelta en la que vas y el total (ver «Vueltas») | Debajo de la posición | Vuelta 1/3 |
+| Tu diferencia de tiempo con el líder | Debajo de la posición | Líder +1,2 s |
+| La vuelta en la que vas y el total (ver «Vueltas») | Debajo de la diferencia con el líder | Vuelta 1/3 |
 | El tiempo de carrera (ver «Salida y cronómetro») | Debajo de la vuelta | 00:12.34 |
 | La velocidad de tu coche | Abajo a la derecha | 120 km/h |
 
@@ -287,6 +288,22 @@ Durante la carrera, incluida la cuenta atrás, ves cuatro datos:
 - Sales en «Pos 10/10».
 - Ir marcha atrás, saltarte puntos de control, rebotar o reaparecer no te hace ganar puestos.
 
+**Diferencia con el líder:**
+
+El líder es quien va primero en ese momento. La cifra es el tiempo que ha pasado desde que el líder estuvo en el punto de la carrera donde estás tú ahora.
+
+- Si vas primero, marca «Líder +0,0 s». También durante la cuenta atrás.
+- Tras la salida, si no vas primero, empieza a crecer desde cero.
+- Crece si el líder se escapa y baja si le recortas tiempo. Adelantar a un rival que no va primero no la cambia por sí solo.
+- Si te paras o tu coche está destruido sin ir primero, sube más o menos un segundo por cada segundo.
+- Si el líder está parado o destruido por delante, la cifra puede subir aunque te acerques a él. Al adelantarlo pasa a cero.
+- Cuando pasas por un sitio donde el líder estuvo parado, la cifra puede bajar bastante en poco tiempo.
+- Sigue contando si el líder ya ha llegado a la meta o si te saca una vuelta o más.
+- Se muestra siempre en segundos, con un decimal, aunque pase de un minuto.
+- Si cambia el líder, la cifra se ajusta en un instante.
+
+No se muestra la diferencia con los demás pilotos.
+
 **Velocidad:**
 
 - Se muestra en km/h, sin decimales.
@@ -294,21 +311,21 @@ Durante la carrera, incluida la cuenta atrás, ves cuatro datos:
 - Marcha atrás se muestra como un número positivo.
 - Con el coche destruido marca 0 km/h.
 
-La disposición, la unidad y el aspecto de estos datos pueden cambiar en próximas entregas.
+La disposición, la unidad, el formato y el aspecto de estos datos, y la forma de calcular y suavizar la diferencia con el líder, pueden cambiar tras probar el juego.
 
 ## Salida y cronómetro
 
 Al pulsar «¡A correr!», tu coche espera en la parrilla con los de los rivales y aparece en pantalla una cuenta atrás: 3, 2, 1. Cada número dura un segundo. Después se muestra «¡YA!» durante un segundo y ya puedes conducir.
 
 - Durante la cuenta atrás ningún coche se mueve, aunque pulses las flechas. Si mantienes una flecha pulsada, el coche responde en cuanto se da la salida.
-- Arriba a la izquierda, bajo la posición y la vuelta, hay un cronómetro con formato minutos:segundos.centésimas (por ejemplo, 00:12.34). Marca 00:00.00 durante la cuenta atrás y empieza a contar en la señal de salida.
+- Arriba a la izquierda, bajo la posición, la diferencia con el líder y la vuelta, hay un cronómetro con formato minutos:segundos.centésimas (por ejemplo, 00:12.34). Marca 00:00.00 durante la cuenta atrás y empieza a contar en la señal de salida.
 - El cronómetro sigue el tiempo del juego. Si el navegador va a trompicones, puede ir algo por detrás del reloj real.
 
 La duración de la cuenta atrás es un valor inicial y puede cambiar tras probarla. Todavía no hay sonido en la cuenta atrás ni pausa.
 
 ## Vueltas
 
-Arriba a la izquierda, bajo la posición, ves la vuelta en la que vas, por ejemplo «Vuelta 1/1». El primer número es tu vuelta actual y el segundo, el total de vueltas de la carrera. El total es el número de vueltas que elegiste (1, 3, 5 o 10). Por ejemplo, en una carrera de 3 vueltas verás «Vuelta 1/3», «Vuelta 2/3» y «Vuelta 3/3». El contador nunca pasa del total.
+Arriba a la izquierda, bajo la diferencia con el líder, ves la vuelta en la que vas, por ejemplo «Vuelta 1/1». El primer número es tu vuelta actual y el segundo, el total de vueltas de la carrera. El total es el número de vueltas que elegiste (1, 3, 5 o 10). Por ejemplo, en una carrera de 3 vueltas verás «Vuelta 1/3», «Vuelta 2/3» y «Vuelta 3/3». El contador nunca pasa del total.
 
 Para que una vuelta cuente, tienes que hacerla entera:
 
@@ -329,7 +346,7 @@ Al completar tu última vuelta válida, tu carrera termina:
 
 - Tus flechas dejan de controlar el coche. El coche sigue rodando un poco por inercia y se detiene.
 - Tu tiempo final queda fijo. Es el que marcaba el cronómetro en ese momento.
-- La posición, el contador de vueltas, el cronómetro y la velocidad desaparecen y aparece la pantalla de resultados, con el texto «Carrera terminada».
+- La posición, la diferencia con el líder, el contador de vueltas, el cronómetro y la velocidad desaparecen y aparece la pantalla de resultados, con el texto «Carrera terminada».
 
 La pantalla de resultados muestra:
 
@@ -350,6 +367,6 @@ El juego no guarda nada: si recargas la página, vuelves al menú y no queda nin
 
 ## Qué falta
 
-Los rivales ya conducen solos y la pantalla de resultados indica el ganador y tu puesto, pero todavía no hay minimapa, diferencia con el líder, sonido de los golpes, puntuación ni clasificación completa. Se irán añadiendo en las próximas entregas.
+Los rivales ya conducen solos y la pantalla de resultados indica el ganador y tu puesto, pero todavía no hay minimapa, sonido de los golpes, puntuación ni clasificación completa. Se irán añadiendo en las próximas entregas.
 
 Para abrir el juego, mira el [README](../../README.md).

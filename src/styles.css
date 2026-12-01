@@ -291,6 +291,8 @@ body {
 
 .results__actions {
   display: flex;
+  flex-wrap: wrap; /* en ventanas estrechas, las tres opciones pasan a varias filas */
+  justify-content: center;
   gap: 1.5rem;
   margin-top: 0.6rem;
 }

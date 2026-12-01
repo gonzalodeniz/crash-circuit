@@ -311,6 +311,7 @@ export const CONFIG = deepFreeze({
       title: 'Carrera terminada',
       timeLabel: 'Tu tiempo',
       repeatLabel: 'Repetir',
+      newRaceLabel: 'Elegir otra carrera', // va a la selección sin pasar por el menú (RF-058)
       menuLabel: 'Menú',
       playerWinsMessage: '¡Has ganado la carrera!', // aviso destacado si gana el jugador (RF-024)
       winnerLabel: 'Ganador',

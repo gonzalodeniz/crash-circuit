@@ -56,12 +56,13 @@
 - `src/ui/pauseMenu.js`: menú de pausa (DOM) con las opciones «Reanudar», «Reiniciar» y «Abandonar».
 - `src/ui/raceHud.js`: HUD de la carrera (DOM); muestra la señal de la cuenta atrás, la posición, los puntos, la diferencia con el líder, la vuelta, el cronómetro y la velocidad con los textos que recibe.
 - `src/ui/raceMinimap.js`: minimapa de la carrera (DOM, SVG), arriba a la derecha; dibuja el circuito y los marcadores que recibe y reutiliza sus elementos entre carreras.
-- `src/ui/resultsScreen.js`: pantalla de resultados (DOM); muestra «Carrera terminada» con el ganador, el puesto y el tiempo del jugador, la tabla de los diez con tiempos reales o «estimado» y puntos (con la marca «provisional»), el desglose de sus puntos y las opciones «Repetir» y «Menú».
+- `src/ui/resultsScreen.js`: pantalla de resultados (DOM); muestra «Carrera terminada» con el ganador, el puesto y el tiempo del jugador, la tabla de los diez con tiempos reales o «estimado» y puntos (con la marca «provisional»), el desglose de sus puntos y las opciones «Repetir», «Elegir otra carrera» y «Menú».
 - `src/ui/optionSelectionScreen.js`: pantalla genérica de selección (DOM); muestra opciones (ratón y flechas) en uno o dos grupos, marca la elegida, ignora la repetición de Intro y avisa con funciones de retorno.
 - `src/ui/carSelectionScreen.js`: primer paso de la selección (DOM); los cuatro modelos de coche como opciones, con su muestra de colores.
 - `src/ui/trackSelectionScreen.js`: segundo paso de la selección (DOM); los cuatro circuitos como opciones, con su dificultad, longitud y número de curvas, y debajo las opciones de vueltas (1, 3, 5, 10).
 - `src/ui/summaryScreen.js`: tercer paso de la selección (DOM); muestra el resumen de coche, circuito, dificultad y vueltas con «Volver» y «¡A correr!».
-- `src/ui/mainMenu.js`: menú principal (DOM); muestra el título y la opción «Empezar» y avisa con una función de retorno.
+- `src/ui/mainMenu.js`: menú principal (DOM); muestra el título y la opción «Empezar», ignora la repetición de Intro y avisa con una función de retorno.
+- `src/ui/ignoreRepeatedEnter.js`: escucha común que anula la repetición de Intro, para que una pulsación mantenida no active los botones de la pantalla siguiente (menú principal, selección y resumen).
 - `src/render/sceneRenderer.js`: escena y cámara de Three.js (recibe el renderizador y la ventana desde `main.js`, así se prueba sin WebGL); dibuja el circuito, la meta, el muro exterior, los obstáculos y los coches de la carrera, muestra la vista previa giratoria del coche en la selección y libera sus recursos.
 - `src/render/carMesh.js`: construye la malla de un coche a partir del aspecto de su modelo y devuelve los recursos que hay que liberar (no necesita WebGL).
 - `src/render/damageVisuals.js`: daño visual de un coche (marcas, carrocería ennegrecida, chispas, humo y aspecto de destruido) a partir del daño que decide la lógica (no necesita WebGL).
@@ -76,7 +77,10 @@
 - `tests/finalClassification.test.js`: pruebas de la clasificación final: estimación a partir del ritmo y sus límites, rival parado o destruido, orden y desempate, CA-08 con semilla, foto fija, carrera nueva a cero y la tabla de resultados.
 - `tests/classificationPoints.test.js`: pruebas de los puntos de la clasificación final: fórmula de llegados y estimados, puesto proyectado, marca de «provisional», coincidencia con el desglose y el HUD, tabla fija, carrera a cero y columnas de la pantalla.
 - `tests/helpers/finishedSession.js`: carrera completa con semilla hasta que termina el jugador, para las pruebas de resultados (`finishedSession`). No es una prueba.
-- `tests/helpers/fakeDocument.js`: DOM mínimo para probar las pantallas sin navegador (`withFakeDocument`, `findByClass`). No es una prueba.
+- `tests/helpers/fakeDocument.js`: DOM mínimo para probar las pantallas sin navegador, con escuchas que se pueden activar (`withFakeDocument`, `findByClass`, `dispatch`). No es una prueba.
+- `tests/helpers/sceneHarness.js`: `SceneRenderer` real con renderizador y ventana falsos y seguimiento de recursos liberados (`createHarness`, `resourcesOf`, `trackDisposals`). No es una prueba.
+- `tests/anotherRace.test.js`: pruebas de «Elegir otra carrera» y «Repetir» desde los resultados (nada de la carrera anterior), de las tres opciones de la pantalla y de la repetición de Intro.
+- `tests/fullExperience.test.js`: prueba de extremo a extremo de E7: menú, selección, carreras, pausa, repetir, reiniciar, abandonar y elegir otra carrera, con sonidos y recursos liberados en cada cambio.
 - `tests/helpers/autopilot.js`: piloto automático compartido de las pruebas (`autopilot`, `CORNERING_AUTOPILOT`): sigue la línea central con dos variantes, sin freno o con frenada en curva. No es una prueba (no termina en `.test.js`).
 - `tests/config.test.js`: pruebas del módulo de configuración.
 - `tests/track.test.js`: pruebas del trazado cerrado, la normalización de distancias (`wrapDistance`, `signedDistance`), la meta las posiciones de parrilla (los huecos no se solapan, comprobado con rectángulos de coche) y la búsqueda del punto más cercano con pista.

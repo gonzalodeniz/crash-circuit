@@ -132,6 +132,14 @@ export class GameStateMachine {
     return this.transitionTo(GameState.PARRILLA);
   }
 
+  /** Pasa de los resultados a la selección para configurar otra carrera (RESULTADOS -> SELECCION, RF-058). */
+  chooseAnotherRace() {
+    if (this.#state !== GameState.RESULTADOS) {
+      throw new Error(`Solo se puede elegir otra carrera desde ${GameState.RESULTADOS}`);
+    }
+    return this.transitionTo(GameState.SELECCION);
+  }
+
   /** Vuelve al menú principal desde los resultados (RESULTADOS -> MENU, RF-008). */
   backToMenu() {
     if (this.#state !== GameState.RESULTADOS) {

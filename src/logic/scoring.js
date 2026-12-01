@@ -6,7 +6,9 @@
 // - Posición: durante la carrera, los puntos del puesto en la clasificación en vivo (valor provisional);
 //   al llegar a la meta quedan fijos los del puesto de llegada.
 // - Accidentes: cada destrucción resta una vez la penalización. No hay mínimo: puede quedar en negativo.
-// - Bonificaciones por adelantamientos y vueltas rápidas: todavía valen cero.
+// - Adelantamientos: cada adelantamiento válido suma una vez la bonificación; cuáles valen lo decide
+//   `overtakes.js`.
+// - Bonificación por vueltas rápidas: todavía vale cero.
 // La puntuación se cierra al cruzar la meta final y desde entonces no cambia. Quién se destruye y cuándo
 // se llega lo decide `race.js`.
 import { positionOf } from './standings.js';
@@ -21,6 +23,7 @@ function buildScore(fields) {
 /**
  * Puntuación de un participante al crear la carrera: todo a cero.
  * - `position`: puesto del que salen `positionPoints`, o `null` antes de la salida.
+ * - `overtakes`: adelantamientos que han puntuado.
  * - `accidents`: destrucciones que han penalizado.
  * - `accidentPenalty`: puntos restados por ellas (en positivo).
  * - `closed`: el participante ha llegado y su puntuación ya no cambia.
@@ -30,6 +33,7 @@ export function createScore() {
   return buildScore({
     position: null,
     positionPoints: 0,
+    overtakes: 0,
     overtakeBonus: 0,
     fastLapBonus: 0,
     accidents: 0,
@@ -58,6 +62,22 @@ export function positionPointsFor(position, params) {
 export function scorePosition(score, position, finished, params) {
   if (score.closed || (score.position === position && !finished)) return score;
   return buildScore({ ...score, position, positionPoints: positionPointsFor(position, params), closed: finished });
+}
+
+/**
+ * Suma la bonificación de un adelantamiento válido (RF-052). Se llama una vez por adelantamiento. Con la
+ * puntuación cerrada no suma nada.
+ * @param {ReturnType<typeof createScore>} score no se modifica
+ * @param {{overtakeBonus: number}} params sección `scoring` de CONFIG
+ * @returns {ReturnType<typeof createScore>} el mismo objeto si no cambia nada
+ */
+export function awardOvertake(score, params) {
+  if (score.closed) return score;
+  return buildScore({
+    ...score,
+    overtakes: score.overtakes + 1,
+    overtakeBonus: score.overtakeBonus + params.overtakeBonus,
+  });
 }
 
 /**

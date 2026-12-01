@@ -53,6 +53,7 @@ test('la puntuación registra cada componente por separado y cumple la fórmula 
     {
       position: 3,
       positionPoints: SCORING.positionPoints[2],
+      overtakes: 0,
       overtakeBonus: 0,
       fastLapBonus: 0,
       accidents: 1,
@@ -206,7 +207,8 @@ test('al llegar queda fijo el puesto de llegada y una destrucción posterior no 
   assert.ok(player.finished);
   assert.equal(player.score.closed, true);
   assert.equal(player.score.position, 2);
-  assert.equal(player.score.points, SCORING.positionPoints[1]);
+  // Solo los del puesto: al colocar los coches a mano también suma adelantamientos (`overtakes.test.js`).
+  assert.equal(player.score.positionPoints, SCORING.positionPoints[1]);
 
   const closed = player.score;
   crash(race, player, 60);

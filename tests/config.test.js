@@ -18,6 +18,8 @@ test('la tabla de puntos por llegada tiene 10 posiciones y decrece', () => {
 
 test('contiene los valores «propuesta» de la sección 4 de requisitos', () => {
   assert.equal(CONFIG.scoring.overtakeBonus, 5);
+  assert.ok(CONFIG.scoring.overtakeHoldTime > 0, 'intervalo breve');
+  assert.equal(CONFIG.scoring.overtakeMaxPerRival, 1);
   assert.equal(CONFIG.scoring.fastLapBonus, 10);
   assert.equal(CONFIG.scoring.accidentPenalty, 10);
   assert.deepEqual(CONFIG.controls.pause, ['Escape', 'KeyP']);

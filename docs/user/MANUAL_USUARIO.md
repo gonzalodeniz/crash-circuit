@@ -271,7 +271,7 @@ Los tiempos de espera y de protección, la forma de elegir el sitio (incluida la
 
 ## Información en pantalla
 
-Durante la carrera, incluida la cuenta atrás, ves cinco datos:
+Durante la carrera, incluida la cuenta atrás, ves cinco datos y el mapa del circuito (ver «Minimapa»):
 
 | Dato | Dónde | Ejemplo |
 |---|---|---|
@@ -313,6 +313,22 @@ No se muestra la diferencia con los demás pilotos.
 
 La disposición, la unidad, el formato y el aspecto de estos datos, y la forma de calcular y suavizar la diferencia con el líder, pueden cambiar tras probar el juego.
 
+## Minimapa
+
+Arriba a la derecha hay un mapa pequeño que flota sobre la escena. Muestra el circuito entero y dónde está cada uno de los diez coches.
+
+- Tu coche es el punto amarillo con borde blanco. Es más grande que los demás y se dibuja por encima.
+- Los nueve rivales son puntos azul claro, todos iguales. No llevan nombre ni puesto.
+- Los puntos se mueven a la vez que los coches. Si te sales de la calzada, tu punto también se sale del trazado.
+- El mapa no gira con tu coche: el circuito se ve siempre con la misma orientación.
+- Un coche destruido sigue en el sitio del accidente, sin ninguna marca especial. Al reaparecer, su punto pasa al sitio nuevo.
+- Cuando varios coches van muy juntos, por ejemplo en la parrilla, los puntos se tapan entre sí y puede que no distingas los diez.
+- No se dibujan la línea de meta, el muro ni los obstáculos.
+- Se ve desde la parrilla, durante la cuenta atrás y la carrera. Desaparece al salir los resultados.
+- Cambia de tamaño según la ventana. En ventanas muy pequeñas, el «¡YA!» de la salida puede quedar un instante tapado en parte por el mapa.
+
+El tamaño, los colores y la orientación pueden cambiar tras probar el juego.
+
 ## Salida y cronómetro
 
 Al pulsar «¡A correr!», tu coche espera en la parrilla con los de los rivales y aparece en pantalla una cuenta atrás: 3, 2, 1. Cada número dura un segundo. Después se muestra «¡YA!» durante un segundo y ya puedes conducir.
@@ -346,7 +362,7 @@ Al completar tu última vuelta válida, tu carrera termina:
 
 - Tus flechas dejan de controlar el coche. El coche sigue rodando un poco por inercia y se detiene.
 - Tu tiempo final queda fijo. Es el que marcaba el cronómetro en ese momento.
-- La posición, la diferencia con el líder, el contador de vueltas, el cronómetro y la velocidad desaparecen y aparece la pantalla de resultados, con el texto «Carrera terminada».
+- La posición, la diferencia con el líder, el contador de vueltas, el cronómetro, la velocidad y el minimapa desaparecen y aparece la pantalla de resultados, con el texto «Carrera terminada».
 
 La pantalla de resultados muestra:
 
@@ -367,6 +383,6 @@ El juego no guarda nada: si recargas la página, vuelves al menú y no queda nin
 
 ## Qué falta
 
-Los rivales ya conducen solos y la pantalla de resultados indica el ganador y tu puesto, pero todavía no hay minimapa, sonido de los golpes, puntuación ni clasificación completa. Se irán añadiendo en las próximas entregas.
+Los rivales ya conducen solos y la pantalla de resultados indica el ganador y tu puesto, pero todavía no hay sonido de los golpes, puntuación ni clasificación completa. Se irán añadiendo en las próximas entregas.
 
 Para abrir el juego, mira el [README](../../README.md).

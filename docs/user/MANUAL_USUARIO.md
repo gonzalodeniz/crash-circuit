@@ -332,7 +332,7 @@ Cada vez que completas una vuelta más rápida que tu mejor vuelta anterior, sum
 - Solo cuentan las vueltas válidas (ver «Vueltas»). Si cruzas la meta sin haber pasado por todos los puntos de control, no sumas y el tiempo de esa vuelta sigue corriendo.
 - Si tu coche queda destruido, el tiempo que pasas parado cuenta dentro de esa vuelta.
 
-La pantalla de resultados todavía no muestra los puntos. Los valores de la tabla, los puntos extra, los 2 segundos, el límite de una vez por rival, la mejora mínima de una centésima y la penalización son iniciales y pueden cambiar tras probar el juego.
+Al terminar, la pantalla de resultados muestra tu total y de dónde sale (ver «Tus puntos en los resultados»). Los valores de la tabla, los puntos extra, los 2 segundos, el límite de una vez por rival, la mejora mínima de una centésima y la penalización son iniciales y pueden cambiar tras probar el juego.
 
 **Diferencia con el líder:**
 
@@ -416,7 +416,29 @@ La pantalla de resultados muestra:
 - Si has ganado tú, un aviso destacado: «¡Has ganado la carrera!».
 - **Tu puesto:** tu posición sobre diez, por ejemplo «4 de 10».
 - **Tu tiempo.**
+- **Tus puntos:** el total y de dónde sale (ver «Tus puntos en los resultados»).
 - **Llegaron antes que tú:** una lista con el puesto, el nombre y el tiempo real de cada piloto que cruzó la meta antes que tú. Si has ganado, no hay lista.
+
+Si la ventana es baja y no cabe todo, puedes desplazar la pantalla.
+
+### Tus puntos en los resultados
+
+El apartado «Tus puntos» tiene siempre cuatro filas y el total:
+
+| Fila | Qué cuenta | Ejemplo |
+|---|---|---|
+| Por tu puesto | Los puntos de tu puesto de llegada. | +80 |
+| Adelantamientos (n) | Los puntos extra por adelantar. | Adelantamientos (3): +15 |
+| Vueltas rápidas (n) | Los puntos extra por mejorar tu vuelta. | Vueltas rápidas (1): +10 |
+| Accidentes (n) | La penalización por las veces que tu coche quedó destruido. | Accidentes (2): -20 |
+| Total | La suma de las tres primeras filas menos la penalización. | 85 |
+
+- El número entre paréntesis son las veces que ha puntuado o restado. Los adelantamientos que no dan puntos extra no se cuentan.
+- Una fila sin puntos muestra «0». El total puede ser negativo.
+- **El total puede no coincidir con lo último que viste durante la carrera.** El marcador desaparece en el mismo instante en que cruzas la meta. Si justo entonces cambia tu puesto o mejoras tu mejor vuelta en la última vuelta, esos puntos los ves por primera vez en los resultados.
+- Solo se muestran tus puntos, no los de los rivales.
+
+Las reglas de cada tipo de puntos están en «Puntos».
 
 Los resultados se fijan en el momento en que se abren. Los rivales que cruzan la meta después de ti, mientras tu coche se detiene, no aparecen. Sus tiempos reales nunca se modifican.
 
@@ -425,10 +447,10 @@ En la pantalla de resultados hay dos botones. Se activan con el ratón o con el 
 - **Repetir:** empieza una carrera nueva con la misma configuración: el mismo coche, el mismo circuito y el mismo número de vueltas. El coche vuelve a la parrilla, hay una nueva cuenta atrás y el cronómetro y las vueltas empiezan de cero.
 - **Menú:** vuelve al menú principal sin recargar la página. No se conserva nada de la carrera anterior. La selección se borra: si vuelves a empezar sin recargar, el coche, el circuito y las vueltas parten de nuevo de sus valores por defecto (primer coche, «Ribera» y 1 vuelta).
 
-El juego no guarda nada: si recargas la página, vuelves al menú y no queda ningún resultado anterior ni tu elección de coche, circuito y vueltas. Por ahora los resultados solo incluyen a quienes llegaron antes que tú; no hay clasificación completa, tiempos estimados de los demás ni puntos (solo los ves durante la carrera, ver «Puntos»). Eso llegará en entregas posteriores.
+El juego no guarda nada: si recargas la página, vuelves al menú y no queda ningún resultado anterior ni tu elección de coche, circuito y vueltas. Por ahora los resultados solo incluyen a quienes llegaron antes que tú; no hay clasificación completa de los diez, ni sus puntos, ni tiempos estimados de los demás. Eso llegará en entregas posteriores.
 
 ## Qué falta
 
-Los rivales ya conducen solos y la pantalla de resultados indica el ganador y tu puesto, pero todavía no hay sonido de los golpes, puntos en los resultados ni clasificación completa. Ya ves durante la carrera los puntos de tu puesto, los extra por adelantar y por mejorar tu vuelta, y las penalizaciones. Se irán añadiendo en las próximas entregas.
+Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto y el desglose de tus puntos, pero todavía no hay sonido de los golpes ni clasificación completa. Se irán añadiendo en las próximas entregas.
 
 Para abrir el juego, mira el [README](../../README.md).

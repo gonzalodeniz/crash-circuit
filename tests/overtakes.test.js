@@ -195,6 +195,8 @@ test('destruirse antes de cumplir el intervalo no suma, tampoco al reaparecer (R
 
 test('reaparecer no es un adelantamiento y pasar a un coche destruido sí (RN-04)', () => {
   const { race, player, rival } = duel();
+  // El rival va por detrás del jugador, se estrella y reaparece: sigue por detrás.
+  place(race, player, 140, { lateral: -4 });
   place(race, rival, 120, { lateral: 4, speed: CRASH_SPEED });
   rockAhead(race, rival);
   settle(race);
@@ -202,6 +204,7 @@ test('reaparecer no es un adelantamiento y pasar a un coche destruido sí (RN-04
   assert.equal(rival.status, ParticipantStatus.DESTRUIDO);
   waitRespawn(race, rival);
   hold(race);
+  assert.ok(positionOf(race, rival.id) > positionOf(race, player.id));
   assertBonus(rival, 0, 'al reaparecer');
   assertBonus(player, 0, 'el otro tampoco');
 

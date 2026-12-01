@@ -48,6 +48,15 @@ export const CONFIG = deepFreeze({
     smoothingTime: 0.3, // s: constante del suavizado del valor mostrado (0 lo desactiva)
   },
 
+  // Tiempos estimados de quienes siguen en pista cuando termina el jugador (RF-055, RN-05,
+  // `logic/estimation.js`). El algoritmo y estos valores son propuestas iniciales, pendientes de calibrar (E8).
+  estimation: {
+    smoothingTime: 8, // s: constante de la media exponencial del ritmo reciente
+    minPace: 10, // m/s: ritmo mínimo con el que se proyecta (coche parado o destruido)
+    maxPace: 45, // m/s: ritmo máximo con el que se proyecta
+    minRemainingTime: 0.01, // s: lo mínimo que se le suma al cronómetro, para no igualar a una llegada real
+  },
+
   // Rendimiento: objetivo, no garantía (RNF-03).
   performance: {
     targetFps: 60,
@@ -239,9 +248,7 @@ export const CONFIG = deepFreeze({
       confirmLabel: '¡A correr!',
       backLabel: 'Volver',
     },
-    // Pantalla de resultados al terminar la carrera (RF-056).
-    // En E3 solo aparecen quienes llegaron antes que el jugador, con su tiempo real; los que siguen en
-    // pista y sus estimaciones llegan con E7 (RF-054, RN-05). `{position}`, `{total}` se sustituyen.
+    // Pantalla de resultados al terminar la carrera (RF-054, RF-056). `{position}`, `{total}` se sustituyen.
     results: {
       title: 'Carrera terminada',
       timeLabel: 'Tu tiempo',
@@ -251,7 +258,14 @@ export const CONFIG = deepFreeze({
       winnerLabel: 'Ganador',
       positionLabel: 'Tu puesto',
       positionFormat: '{position} de {total}',
-      arrivalsTitle: 'Llegaron antes que tú',
+      // Tabla de los diez (RF-054, RF-055). `estimatedLabel` acompaña a cada tiempo que no es real.
+      classification: {
+        title: 'Clasificación',
+        positionHeader: 'Puesto',
+        nameHeader: 'Piloto',
+        timeHeader: 'Tiempo',
+        estimatedLabel: 'estimado',
+      },
       // Desglose de la puntuación del jugador (RF-051, RN-06). `{label}` y `{count}` (veces que ha ocurrido)
       // se sustituyen en `countFormat`; `{points}`, en los formatos de bonificación y penalización. Un
       // componente a cero se muestra sin signo, y el total, igual que en el HUD.

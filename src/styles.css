@@ -247,7 +247,6 @@ body {
 }
 
 /* Columnas: 1 puesto, 2 piloto, 3 tiempo, 4 marca «estimado», 5 puntos, 6 marca «provisional» */
-
 .results__row td {
   padding: 0.05rem 0.6rem;
   white-space: nowrap;

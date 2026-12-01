@@ -1,5 +1,6 @@
 // Ritmo reciente de cada participante y clasificación final con tiempos estimados y puntos (RF-054, RF-055,
-// RF-051, RF-027, RN-02, RN-05, RN-06). Lógica pura, sin Three.js ni DOM (RNF-05). Vale igual para los diez y para cualquier modelo.
+// RF-051, RF-027, RN-02, RN-05, RN-06). Lógica pura, sin Three.js ni DOM (RNF-05). Vale igual para los diez
+// y para cualquier modelo.
 //
 // El ritmo es la velocidad (m/s) a la que ha crecido el progreso válido (RN-01) últimamente: una media
 // exponencial con el tiempo simulado, así que la pausa no la altera y estar parado o destruido la baja.

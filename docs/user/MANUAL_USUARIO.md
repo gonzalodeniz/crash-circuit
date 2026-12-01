@@ -330,7 +330,7 @@ El marcador «Puntos» suma los puntos de tu puesto y los puntos extra por adela
 - Cada destrucción resta 10 puntos, una sola vez, aunque el choque dure o recibas varios golpes a la vez. Después reapareces y sigues corriendo (ver «Coche destruido»).
 - El total puede ser negativo. Por ejemplo, si vas último, sin puntos extra, y te destruyes, verás «Puntos -5».
 - Al cruzar tu meta final, tu puntuación queda cerrada: los puntos de tu puesto de llegada, más los extra por adelantar y por mejorar tu vuelta, menos las penalizaciones. Los golpes posteriores no restan.
-- Los rivales puntúan con las mismas reglas, pero solo ves tus puntos.
+- Los rivales puntúan con las mismas reglas. Durante la carrera solo ves tus puntos; los de todos aparecen al terminar (ver «Clasificación de los diez»).
 - «Repetir», «Reiniciar» y las carreras nuevas empiezan de cero.
 
 **Puntos extra por adelantar:**
@@ -359,7 +359,7 @@ Cada vez que completas una vuelta más rápida que tu mejor vuelta anterior, sum
 - Solo cuentan las vueltas válidas (ver «Vueltas»). Si cruzas la meta sin haber pasado por todos los puntos de control, no sumas y el tiempo de esa vuelta sigue corriendo.
 - Si tu coche queda destruido, el tiempo que pasas parado cuenta dentro de esa vuelta.
 
-Al terminar, la pantalla de resultados muestra tu total y de dónde sale (ver «Tus puntos en los resultados»). Los valores de la tabla, los puntos extra, los 2 segundos, el límite de una vez por rival, la mejora mínima de una centésima y la penalización son iniciales y pueden cambiar tras probar el juego.
+Al terminar, la pantalla de resultados muestra los puntos de los diez (ver «Clasificación de los diez») y de dónde sale tu total (ver «Tus puntos en los resultados»). Los valores de la tabla, los puntos extra, los 2 segundos, el límite de una vez por rival, la mejora mínima de una centésima y la penalización son iniciales y pueden cambiar tras probar el juego.
 
 **Diferencia con el líder:**
 
@@ -450,13 +450,22 @@ Si la ventana es baja y no cabe todo, puedes desplazar la pantalla.
 
 ### Clasificación de los diez
 
-La tabla muestra el puesto, el nombre y el tiempo de cada piloto. Tu fila está resaltada en amarillo.
+La tabla muestra el puesto, el nombre, el tiempo y los puntos de cada piloto. Tu fila está resaltada en amarillo.
 
 - **Tiempo real:** es el de quienes ya habían cruzado la meta cuando terminaste, tú incluido. Van primero, por orden de llegada. Estos tiempos nunca se modifican.
 - **Tiempo estimado:** es el de los rivales que seguían en pista. Se ve en cursiva, en azul claro y con la palabra «estimado» al lado. Van detrás de los tiempos reales, del más rápido al más lento.
 - La estimación se calcula con lo que le faltaba a cada rival y el ritmo que llevaba en los últimos momentos. Un rival parado o destruido recibe un tiempo estimado más alto de lo que le daría su ritmo normal.
 - Un tiempo estimado no es un resultado real: si el rival hubiera terminado, su tiempo y su puesto podrían haber sido otros. Siempre es mayor que el tuyo.
 - Si terminas el último, los diez tiempos son reales.
+
+**Puntos de cada piloto:**
+
+- La columna «Puntos» suma los puntos del puesto que ocupa en la tabla y los extra, y resta las penalizaciones. Las reglas son las mismas para los diez (ver «Puntos»).
+- Los puntos de quienes tienen tiempo estimado llevan la palabra «provisional», en cursiva y en azul claro. Su puesto es una estimación, así que sus puntos no son definitivos.
+- A esos rivales solo se les estima el puesto. Sus puntos extra y penalizaciones son los que tenían cuando terminaste; no se calcula lo que podrían haber ganado o perdido después.
+- Los puntos de quienes ya habían llegado, tú incluido, no son provisionales.
+- Tus puntos en la tabla son los mismos que el total de «Tus puntos».
+- De los rivales solo se ve el total, no de dónde sale.
 
 La forma de calcular las estimaciones es inicial y puede cambiar tras probar el juego.
 
@@ -474,22 +483,22 @@ El apartado «Tus puntos» tiene siempre cuatro filas y el total:
 
 - El número entre paréntesis son las veces que ha puntuado o restado. Los adelantamientos que no dan puntos extra no se cuentan.
 - Una fila sin puntos muestra «0». El total puede ser negativo.
-- **El total puede no coincidir con lo último que viste durante la carrera.** El marcador desaparece en el mismo instante en que cruzas la meta. Si justo entonces cambia tu puesto o mejoras tu mejor vuelta en la última vuelta, esos puntos los ves por primera vez en los resultados.
-- Solo se muestran tus puntos, no los de los rivales.
+- **El total puede no coincidir con lo último que viste durante la carrera.** El marcador desaparece en el mismo instante en que cruzas la meta. Si justo entonces cambia tu puesto o mejoras tu mejor vuelta en la última vuelta, esos puntos los ves por primera vez en los resultados, tanto en la tabla como en «Tus puntos».
+- Este desglose es solo el tuyo.
 
 Las reglas de cada tipo de puntos están en «Puntos».
 
-Los resultados se fijan en el momento en que se abren. La tabla no cambia después: un rival que cruza la meta mientras ves los resultados sigue apareciendo con su tiempo estimado.
+Los resultados se fijan en el momento en que se abren. La tabla no cambia después: un rival que cruza la meta mientras ves los resultados sigue apareciendo con su tiempo estimado y sus puntos provisionales.
 
 En la pantalla de resultados hay dos botones. Se activan con el ratón o con el teclado (Tab cambia de botón; Intro o Espacio lo pulsa). «Repetir» está seleccionado al abrirse.
 
 - **Repetir:** empieza una carrera nueva con la misma configuración: el mismo coche, el mismo circuito y el mismo número de vueltas. El coche vuelve a la parrilla, hay una nueva cuenta atrás y el cronómetro y las vueltas empiezan de cero.
 - **Menú:** vuelve al menú principal sin recargar la página. No se conserva nada de la carrera anterior. La selección se borra: si vuelves a empezar sin recargar, el coche, el circuito y las vueltas parten de nuevo de sus valores por defecto (primer coche, «Ribera» y 1 vuelta).
 
-El juego no guarda nada: si recargas la página, vuelves al menú y no queda ningún resultado anterior ni tu elección de coche, circuito y vueltas. Por ahora la tabla no muestra los puntos de cada piloto: solo ves los tuyos.
+El juego no guarda nada: si recargas la página, vuelves al menú y no queda ningún resultado anterior ni tu elección de coche, circuito y vueltas.
 
 ## Qué falta
 
-Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto, la clasificación de los diez y el desglose de tus puntos, y la carrera se puede pausar, reiniciar o abandonar, pero todavía no hay sonido ni puntos de cada piloto en la clasificación. Se irán añadiendo en las próximas entregas.
+Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto, la clasificación de los diez con sus puntos y el desglose de los tuyos, y la carrera se puede pausar, reiniciar o abandonar, pero todavía no hay sonido. Se irán añadiendo en las próximas entregas.
 
 Para abrir el juego, mira el [README](../../README.md).

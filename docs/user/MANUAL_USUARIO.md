@@ -9,15 +9,15 @@ Al abrir el juego ves el título «Crash Circuit» y el botón «Empezar». El b
 - Con el ratón: haz clic en «Empezar».
 - Con el teclado: pulsa Intro o Espacio.
 
-Al pulsar «Empezar» se abre la pantalla para elegir coche (ver «Elegir coche») después la de circuito (ver «Elegir circuito y vueltas») y por último un resumen (ver «Resumen y salida»). La escena se adapta si cambias el tamaño de la ventana. Puedes volver al menú desde la pantalla de resultados, al terminar la carrera (ver «Fin de carrera y resultados»), o abandonando la carrera desde la pausa (ver «Pausa»).
+Al pulsar «Empezar» se abre la pantalla para elegir coche (ver «Elegir coche») después la de circuito (ver «Elegir circuito y vueltas») y por último un resumen (ver «Resumen y salida»). La escena se adapta si cambias el tamaño de la ventana. Puedes volver al menú desde la pantalla de resultados, al terminar la carrera (ver «Fin de carrera y resultados»), con «Volver» al elegir coche, o abandonando la carrera desde la pausa (ver «Pausa»).
 
 ## Elegir coche
 
-Tras pulsar «Empezar» aparece «Elige tu coche». Ves el coche elegido girando sobre una plataforma y, debajo, cuatro opciones: Rayo, Bruma, Trueno y Jade. Cada una muestra su nombre y una muestra de sus colores.
+Tras pulsar «Empezar» en el menú, o «Elegir otra carrera» en los resultados, aparece «Elige tu coche». Ves el coche elegido girando sobre una plataforma y, debajo, cuatro opciones: Rayo, Bruma, Trueno y Jade. Cada una muestra su nombre y una muestra de sus colores.
 
 - Con el ratón: haz clic en la opción que quieras.
 - Con el teclado: usa las flechas izquierda y derecha para pasar de un coche a otro. Al llegar al último, vuelves al primero.
-- La opción elegida se ve resaltada y es la que gira en la plataforma. Al principio está elegido el primero.
+- La opción elegida se ve resaltada y es la que gira en la plataforma. Si vienes del menú, está elegido el primero; si vienes de «Elegir otra carrera», el de tu última carrera.
 - «Siguiente» (o Intro) guarda el coche y pasa a elegir circuito (ver «Elegir circuito y vueltas»).
 - «Volver» te lleva de nuevo al menú. Al volver al menú, la elección se borra: si vuelves a pulsar «Empezar», parte otra vez del coche por defecto (el primero).
 
@@ -36,7 +36,7 @@ Tras elegir coche y pulsar «Siguiente» aparece «Elige tu circuito», con cuat
 
 - Con el ratón: haz clic en el circuito que quieras.
 - Con el teclado: usa las flechas izquierda y derecha para pasar de uno a otro.
-- La opción elegida se ve resaltada. Al principio está elegido «Ribera».
+- La opción elegida se ve resaltada. Si vienes del menú, está elegido «Ribera»; con «Elegir otra carrera», el de tu última carrera.
 - «Siguiente» (o Intro) pasa al resumen con el circuito y las vueltas elegidos (ver «Resumen y salida»). Todavía no empieza la carrera.
 - «Volver» te lleva de nuevo a elegir coche.
 
@@ -46,7 +46,7 @@ En la misma pantalla, bajo los circuitos, aparece «Vueltas» con cuatro opcione
 
 - Con el ratón: haz clic en el número que quieras.
 - Con el teclado: Tab pasa de los circuitos a las vueltas y al revés; las flechas izquierda y derecha cambian de opción dentro del grupo en el que estés.
-- La opción elegida se ve resaltada. Al principio está elegida 1 vuelta.
+- La opción elegida se ve resaltada. Si vienes del menú, está elegida 1 vuelta; con «Elegir otra carrera», las de tu última carrera.
 - No hay otros valores: solo se puede correr 1, 3, 5 o 10 vueltas.
 
 La vuelta preseleccionada puede cambiar tras probar el juego.
@@ -135,7 +135,7 @@ Ninguna de las dos opciones pide confirmación. Lo que llevabas de carrera se pi
 - **Reiniciar:** empieza de cero con el mismo coche, circuito y número de vueltas. Los diez coches vuelven a la parrilla, sin daños, y hay una nueva cuenta atrás. El cronómetro, las vueltas y los puntos se ponen a cero. Los rivales vuelven a conducir con pequeñas variaciones, así que la carrera no se repite igual.
 - **Abandonar:** vuelve al menú principal sin recargar la página. No hay pantalla de resultados ni puntuación. La selección se borra: al pulsar «Empezar», el coche, el circuito y las vueltas parten de sus valores por defecto.
 
-Para abandonar, pulsa Intro una sola vez, sin mantenerla. Si la mantienes pulsada, se activa también «Empezar» en el menú principal y pasas a elegir coche. Es un fallo conocido.
+Si mantienes pulsada Intro sobre «Abandonar», te quedas en el menú principal: no se activa «Empezar».
 
 Las teclas de pausa son un valor inicial y pueden cambiar.
 
@@ -428,7 +428,7 @@ El juego tiene efectos de sonido y no tiene música. En el menú, en la selecci�
 - **Coche protegido:** mientras parpadea tras reaparecer no se destruye, así que un golpe fuerte le suena como uno leve y sin explosión.
 - **Pausa:** todo calla. Al reanudar vuelve el motor, y el derrape si tu coche sigue derrapando. Los golpes y explosiones que sonaban al pausar no se repiten. Puede oírse el resto del final de un derrape o del pitido de salida, si pausas justo entonces.
 - **Pestaña oculta:** si cambias a otra pestaña o minimizas la ventana, el sonido calla. Al regresar, sigue lo que estaba sonando.
-- **Resultados, «Reiniciar» y «Abandonar»:** el sonido de la carrera se detiene. En una carrera nueva los sonidos empiezan de cero.
+- **Resultados, «Reiniciar» y «Abandonar»:** el sonido de la carrera se detiene. «Repetir», «Elegir otra carrera» y «Menú» tampoco arrastran sonidos. En una carrera nueva los sonidos empiezan de cero.
 
 Para que no se amontonen, un coche que roza o empuja no suena sin parar: deja un cuarto de segundo entre golpe y golpe. Un choque entre dos coches suena como un solo golpe. Suenan como mucho 8 golpes y explosiones a la vez; si hay más, tienen preferencia los que más se oyen.
 
@@ -516,15 +516,18 @@ Las reglas de cada tipo de puntos están en «Puntos».
 
 Los resultados se fijan en el momento en que se abren. La tabla no cambia después: un rival que cruza la meta mientras ves los resultados sigue apareciendo con su tiempo estimado y sus puntos provisionales.
 
-En la pantalla de resultados hay dos botones. Se activan con el ratón o con el teclado (Tab cambia de botón; Intro o Espacio lo pulsa). «Repetir» está seleccionado al abrirse.
+En la pantalla de resultados hay tres botones: «Repetir», «Elegir otra carrera» y «Menú». Se activan con el ratón o con el teclado (Tab cambia de botón; Intro o Espacio lo pulsa). «Repetir» está seleccionado al abrirse.
 
-- **Repetir:** empieza una carrera nueva con la misma configuración: el mismo coche, el mismo circuito y el mismo número de vueltas. El coche vuelve a la parrilla, hay una nueva cuenta atrás y el cronómetro y las vueltas empiezan de cero.
+- **Repetir:** empieza una carrera nueva con la misma configuración: el mismo coche, el mismo circuito y el mismo número de vueltas. El coche vuelve a la parrilla, hay una nueva cuenta atrás y el cronómetro y las vueltas empiezan de cero. Los daños y los puntos también se ponen a cero. Los rivales vuelven a conducir con pequeñas variaciones.
+- **Elegir otra carrera:** te lleva directamente a elegir coche, sin pasar por el menú ni recargar la página. El coche, el circuito y las vueltas de tu última carrera siguen marcados, así que puedes cambiar solo lo que quieras. Los pasos son los de siempre: coche, circuito y vueltas, y resumen. La carrera nueva empieza de cero. Si pulsas «Volver» en la pantalla del coche, vas al menú y la selección se borra.
 - **Menú:** vuelve al menú principal sin recargar la página. No se conserva nada de la carrera anterior. La selección se borra: si vuelves a empezar sin recargar, el coche, el circuito y las vueltas parten de nuevo de sus valores por defecto (primer coche, «Ribera» y 1 vuelta).
+
+Mantener Intro pulsada sobre «Menú» o «Elegir otra carrera» no salta a la pantalla siguiente.
 
 El juego no guarda nada: si recargas la página, vuelves al menú y no queda ningún resultado anterior ni tu elección de coche, circuito y vueltas.
 
 ## Qué falta
 
-Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto, la clasificación de los diez con sus puntos y el desglose de los tuyos, y la carrera se puede pausar, reiniciar o abandonar, y suenan la cuenta atrás, la salida, el motor y los derrapes de tu coche, los choques y las explosiones. Se irán añadiendo en las próximas entregas.
+Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto, la clasificación de los diez con sus puntos y el desglose de los tuyos, y la carrera se puede pausar, reiniciar o abandonar, desde los resultados puedes repetirla o elegir otra, y suenan la cuenta atrás, la salida, el motor y los derrapes de tu coche, los choques y las explosiones. Se irán añadiendo en las próximas entregas.
 
 Para abrir el juego, mira el [README](../../README.md).

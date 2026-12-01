@@ -11,6 +11,8 @@ import { raceSetupSummary } from './logic/raceSetup.js';
 import { computeChaseCamera } from './logic/chaseCamera.js';
 import { inputFromKeys } from './logic/driving.js';
 import { buildMinimapLayout, minimapMarkers } from './logic/minimap.js';
+import { RaceSoundCues } from './logic/raceSoundCues.js';
+import { GameAudio } from './audio/gameAudio.js';
 import { createCarSelectionScreen } from './ui/carSelectionScreen.js';
 import { KeyboardInput } from './ui/keyboardInput.js';
 import { MainMenu } from './ui/mainMenu.js';
@@ -43,6 +45,14 @@ const sceneRenderer = new SceneRenderer(
 // Debe crearse antes que los demás oyentes: crea y descarta la carrera y encadena los estados (RNF-05).
 const session = new RaceSession(stateMachine, CONFIG);
 let lastTime = null;
+// Sonido: la lógica dice qué se oye (`soundCues`) y `audio` lo reproduce (RF-059, RNF-05).
+const soundCues = new RaceSoundCues(CONFIG);
+const audio = new GameAudio(CONFIG.audio);
+// El navegador solo deja sonar tras una interacción del jugador (RNF-09). En captura, para activarlo antes de
+// que la tecla o el clic hagan su efecto.
+for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, () => audio.unlock(), { capture: true });
+document.addEventListener('visibilitychange', () => audio.setHidden(document.hidden));
+stateMachine.onChange((from, to) => audio.handleStateChange(to));
 // La tecla de pausa solo avisa; la sesión decide si se puede pausar o reanudar (RF-026).
 const keyboard = new KeyboardInput(CONFIG.controls, { onPause: () => session.togglePause() });
 const hud = new RaceHud(document.body);
@@ -178,6 +188,8 @@ function frame(time) {
   } else if (stateMachine.state === GameState.SELECCION) {
     sceneRenderer.spinCarPreview(dt);
   }
+  // Fuera del `if`: sin carrera también calla el motor y se olvida la carrera descartada.
+  audio.update(soundCues.update(stateMachine.state, session.race));
   sceneRenderer.render();
   requestAnimationFrame(frame);
 }

@@ -258,13 +258,16 @@ export const CONFIG = deepFreeze({
       winnerLabel: 'Ganador',
       positionLabel: 'Tu puesto',
       positionFormat: '{position} de {total}',
-      // Tabla de los diez (RF-054, RF-055). `estimatedLabel` acompaña a cada tiempo que no es real.
+      // Tabla de los diez (RF-054, RF-055). `estimatedLabel` acompaña a cada tiempo que no es real y
+      // `provisionalLabel`, a los puntos que dependen de uno (RN-05).
       classification: {
         title: 'Clasificación',
         positionHeader: 'Puesto',
         nameHeader: 'Piloto',
         timeHeader: 'Tiempo',
         estimatedLabel: 'estimado',
+        pointsHeader: 'Puntos',
+        provisionalLabel: 'provisional',
       },
       // Desglose de la puntuación del jugador (RF-051, RN-06). `{label}` y `{count}` (veces que ha ocurrido)
       // se sustituyen en `countFormat`; `{points}`, en los formatos de bonificación y penalización. Un

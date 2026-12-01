@@ -120,8 +120,8 @@ export function createRace(
     standings, // clasificación en vivo (ids de primero a último); `stepRace` la actualiza
     overtakes: createOvertakeTracker(standings), // adelantamientos por consolidar (RF-052, `overtakes.js`)
     winner: null, // ganador (RF-024): el primero en completar las vueltas; se fija una vez y no cambia
-    // Clasificación de todos en el instante en que termina el jugador, con estimaciones para quien sigue en
-    // pista (RF-054, RF-055, `estimation.js`); hasta entonces `null`. Se fija una vez y no cambia.
+    // Clasificación de todos en el instante en que termina el jugador, con sus puntos y con estimaciones para
+    // quien sigue en pista (RF-054, RF-055, `estimation.js`); hasta entonces `null`. Se fija una vez y no cambia.
     finalClassification: null,
     clock: createRaceClock(), // cuenta atrás y cronómetro de carrera
     leaderGap: createLeaderGap(participants), // diferencia del jugador con el líder (RF-048, `leaderGap.js`)
@@ -351,7 +351,9 @@ export function stepRace(race, inputs, dt, config) {
   stepLeaderGap(race, drivingTime, config.leaderGap);
   stepPaces(race, drivingTime, config.estimation);
   // Una sola vez: el jugador solo termina en un paso, y aquí ya han llegado todos los de ese paso.
-  if (finished.includes(race.player.id)) race.finalClassification = buildFinalClassification(race, config.estimation);
+  if (finished.includes(race.player.id)) {
+    race.finalClassification = buildFinalClassification(race, config.estimation, config.scoring);
+  }
   return { started, finished };
 }
 

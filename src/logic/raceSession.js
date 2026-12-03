@@ -2,7 +2,7 @@
 // Guarda el coche, el circuito y las vueltas elegidos, los pasos de la selección y la configuración
 // confirmada de la que sale la carrera. Decide cuándo se crea y se descarta la carrera, cuándo empieza la
 // cuenta atrás, cuándo se da la salida, cuándo se puede pausar, reiniciar o abandonar y cuándo se abren los
-// resultados. Quien la use (main.js) solo traduce eventos y dibuja.
+// resultados. Quien la use (game.js) solo traduce eventos y dibuja.
 import { GameState } from './gameState.js';
 import { stepRace } from './race.js';
 import { requireCarModel } from './carModels.js';

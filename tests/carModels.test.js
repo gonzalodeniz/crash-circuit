@@ -143,8 +143,8 @@ test('repetir desde los resultados conserva el modelo elegido y volver atrás de
   assert.equal(session.race.player.carModelId, 'jade');
 });
 
-test('el modelo elegido solo vive en memoria: ni main.js ni la sesión ni la pantalla lo persisten (RF-060)', async () => {
-  for (const file of ['main.js', 'logic/raceSession.js', 'logic/carModels.js', 'ui/carSelectionScreen.js', 'render/carMesh.js']) {
+test('el modelo elegido solo vive en memoria: ni main.js, game.js, la sesión ni la pantalla lo persisten (RF-060)', async () => {
+  for (const file of ['main.js', 'game.js', 'logic/raceSession.js', 'logic/carModels.js', 'ui/carSelectionScreen.js', 'render/carMesh.js']) {
     const source = await readFile(new URL(`../src/${file}`, import.meta.url), 'utf8');
     assert.doesNotMatch(source, /localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|XMLHttpRequest/);
   }

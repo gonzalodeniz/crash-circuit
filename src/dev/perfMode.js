@@ -1,7 +1,7 @@
 // Modo de medición del rendimiento (RNF-03), solo para desarrollo: con `npm run dev` y `?medicion` (el
 // `performance.scenario.urlParam` de CONFIG) en la dirección, el juego arranca directamente el escenario de
 // medición (`perfScenario.js`) y muestra un panel con los FPS, el tiempo por fotograma, el coste de la lógica y
-// las llamadas de dibujo. `main.js` solo lo crea si `import.meta.env.DEV`; en el build publicado Vite deja fuera
+// las llamadas de dibujo. `game.js` solo lo crea si `import.meta.env.DEV`; en el build publicado Vite deja fuera
 // toda la carpeta `dev/`, así que el jugador nunca ve el panel. No decide nada de la competición.
 import { createSeededRandom } from '../logic/random.js';
 import { ParticipantStatus } from '../logic/race.js';

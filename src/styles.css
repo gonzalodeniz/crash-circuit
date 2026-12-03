@@ -56,6 +56,37 @@ body {
   outline-offset: 3px;
 }
 
+/* Aviso de navegador sin gráficos 3D (WebGL): ocupa la ventana en lugar del juego */
+.webgl-notice {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  box-sizing: border-box;
+  background: #1b1b1b;
+  font-family: system-ui, sans-serif;
+  color: #fff;
+  text-align: center;
+}
+
+.webgl-notice__title {
+  margin: 0;
+  font-size: 2.4rem;
+  color: #f77f00;
+}
+
+.webgl-notice__message,
+.webgl-notice__hint {
+  margin: 0;
+  max-width: 40rem;
+  font-size: 1.3rem;
+  line-height: 1.5;
+}
+
 /* HUD de la carrera: cuenta atrás, posición, puntos, diferencia con el líder, vuelta, cronómetro y
    velocidad */
 .hud {

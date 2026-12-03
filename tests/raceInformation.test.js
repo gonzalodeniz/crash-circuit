@@ -99,7 +99,7 @@ function createWitness(race) {
   };
 }
 
-/** El HUD que pinta `main.js`, contrastado con el estado de la carrera en este paso. */
+/** El HUD que pinta `game.js`, contrastado con el estado de la carrera en este paso. */
 function assertHudInSync(race, events, raceSteps) {
   const { player, clock } = race;
   const hud = hudTexts(buildHudData(race, CONFIG.race.countdown), HUD);
@@ -140,7 +140,7 @@ function assertHudInSync(race, events, raceSteps) {
 test('E6: el HUD sigue a la carrera en cada paso y el desglose final cuadra con lo ocurrido (CA-01)', () => {
   const machine = new GameStateMachine();
   const session = new RaceSession(machine, CONFIG, { random: createSeededRandom(6) });
-  let shown = null; // lo que `main.js` enseña al entrar en los resultados
+  let shown = null; // lo que `game.js` enseña al entrar en los resultados
   machine.onChange((from, to) => {
     if (to !== GameState.RESULTADOS) return;
     const results = buildRaceResults(session.race);

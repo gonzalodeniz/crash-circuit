@@ -48,7 +48,7 @@ function crash(race, participant) {
   assert.equal(participant.status, ParticipantStatus.DESTRUIDO, participant.id);
 }
 
-/** Lo que hace `main.js` en cada fotograma. */
+/** Lo que hace `game.js` en cada fotograma. */
 function frame(sceneRenderer, race) {
   for (const participant of race.participants) sceneRenderer.updateCar(participant);
   sceneRenderer.render();

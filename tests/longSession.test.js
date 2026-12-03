@@ -305,28 +305,31 @@ for (const [situation, prepare] of Object.entries(SITUATIONS)) {
   });
 }
 
-test('main.js crea las pantallas, el teclado y sus escuchas una sola vez, al cargar la página (RNF-04)', async () => {
-  const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+test('game.js crea las pantallas, el teclado y sus escuchas una sola vez, al arrancar el juego (RNF-04)', async () => {
+  const source = await readFile(new URL('../src/game.js', import.meta.url), 'utf8');
   // Lo que se ejecuta en cada cambio de estado o en cada fotograma no registra escuchas ni crea objetos.
   const between = (start, end) => {
     const from = source.indexOf(start);
     const to = source.indexOf(end, from);
-    assert.ok(from >= 0 && to > from, `main.js tiene «${start}»`);
+    assert.ok(from >= 0 && to > from, `game.js tiene «${start}»`);
     return source.slice(from + start.length, to);
   };
   const bodies = [
-    between('stateMachine.onChange((from, to) => {\n  if (from === GameState.PAUSA)', 'function frame('),
+    between('stateMachine.onChange((from, to) => {\n    if (from === GameState.PAUSA)', 'function frame('),
     between('function frame(', 'console.info('),
     between('function showSelectionStep(', 'const resultsScreen ='),
   ];
   for (const body of bodies) {
     assert.doesNotMatch(body, /addEventListener|onChange\(|onResize\(|\bnew [A-Z]/);
   }
-  // Las escuchas de la ventana y del documento se registran al nivel del módulo (sin sangría), una vez por
-  // carga. La única excepción es la del tamaño de la ventana, que registra `SceneRenderer` al crearse y quita
-  // con `dispose()` (`viewport.onResize`).
+  // `startGame` se llama una sola vez, al cargar la página (`main.js`), y registra las escuchas de la ventana y del
+  // documento en su primer nivel (dos espacios de sangría), una vez por carga. La única excepción es la del tamaño
+  // de la ventana, que registra `SceneRenderer` al crearse y quita con `dispose()` (`viewport.onResize`).
   const listeners = source.split('\n').filter((line) => /(window|document)\.addEventListener\(/.test(line));
-  const nested = listeners.filter((line) => /^\s/.test(line));
-  assert.ok(listeners.length > nested.length, 'hay escuchas al nivel del módulo');
+  const nested = listeners.filter((line) => /^\s{3,}/.test(line));
+  assert.ok(listeners.length > nested.length, 'hay escuchas en el primer nivel de startGame');
   assert.deepEqual(nested.map((line) => line.trim()), ["window.addEventListener('resize', listener);"]);
+  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.equal(main.match(/startGame\(/g).length, 1, 'main.js arranca el juego una sola vez');
+  assert.match(main, /^if \(webglRenderer\) startGame\(webglRenderer\);$/m, 'y lo hace al nivel del módulo');
 });

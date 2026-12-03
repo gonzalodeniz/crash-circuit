@@ -19,19 +19,36 @@ Al abrir el juego ves el título «Crash Circuit» y el botón «Empezar». El b
 - Con el ratón: haz clic en «Empezar».
 - Con el teclado: pulsa Intro o Espacio.
 
-Al pulsar «Empezar» se abre la pantalla para elegir coche (ver «Elegir coche») después la de circuito (ver «Elegir circuito y vueltas») y por último un resumen (ver «Resumen y salida»). La escena se adapta si cambias el tamaño de la ventana. Puedes volver al menú desde la pantalla de resultados, al terminar la carrera (ver «Fin de carrera y resultados»), con «Volver» al elegir coche, o abandonando la carrera desde la pausa (ver «Pausa»).
+Al pulsar «Empezar» se abre la pantalla para elegir el modo de juego (ver «Elegir modo»). Después eliges coche (ver «Elegir coche»), luego el circuito y las vueltas (ver «Elegir circuito y vueltas») o la ruta, si juegas a Contrarreloj (ver «Elegir ruta»), y por último ves un resumen (ver «Resumen y salida»). La escena se adapta si cambias el tamaño de la ventana. Puedes volver al menú desde la pantalla de resultados, al terminar la carrera (ver «Fin de carrera y resultados»), con «Volver» al elegir el modo, o abandonando la partida desde la pausa (ver «Pausa»).
+
+## Elegir modo
+
+Tras pulsar «Empezar» en el menú, o «Elegir otra carrera» en los resultados, aparece «Elige el modo», con dos opciones:
+
+| Modo | Qué es |
+|---|---|
+| Circuito | Carrera por vueltas contra nueve rivales. Es el juego de siempre. |
+| Contrarreloj | Ruta de la salida a la meta, sin rivales (ver «Modo Contrarreloj»). |
+
+- Con el ratón: haz clic en el modo que quieras.
+- Con el teclado: usa las flechas izquierda y derecha para pasar de uno a otro.
+- La opción elegida se ve resaltada. Si vienes del menú, está elegido «Circuito»; con «Elegir otra carrera», el de tu última partida.
+- «Siguiente» (o Intro) guarda el modo y pasa a elegir coche (ver «Elegir coche»).
+- «Volver» te lleva de nuevo al menú, y la elección se borra.
+
+En modo Circuito todo funciona igual que antes de existir el modo Contrarreloj.
 
 ## Elegir coche
 
-Tras pulsar «Empezar» en el menú, o «Elegir otra carrera» en los resultados, aparece «Elige tu coche». Ves el coche elegido girando sobre una plataforma y, debajo, cuatro opciones: Rayo, Bruma, Trueno y Jade. Cada una muestra su nombre y una muestra de sus colores.
+Tras elegir el modo y pulsar «Siguiente» aparece «Elige tu coche». Ves el coche elegido girando sobre una plataforma y, debajo, cuatro opciones: Rayo, Bruma, Trueno y Jade. Cada una muestra su nombre y una muestra de sus colores.
 
 - Con el ratón: haz clic en la opción que quieras.
 - Con el teclado: usa las flechas izquierda y derecha para pasar de un coche a otro. Al llegar al último, vuelves al primero.
 - La opción elegida se ve resaltada y es la que gira en la plataforma. Si vienes del menú, está elegido el primero; si vienes de «Elegir otra carrera», el de tu última carrera.
-- «Siguiente» (o Intro) guarda el coche y pasa a elegir circuito (ver «Elegir circuito y vueltas»).
-- «Volver» te lleva de nuevo al menú. Al volver al menú, la elección se borra: si vuelves a pulsar «Empezar», parte otra vez del coche por defecto (el primero).
+- «Siguiente» (o Intro) guarda el coche y pasa a elegir circuito (ver «Elegir circuito y vueltas») o, en Contrarreloj, ruta (ver «Elegir ruta»).
+- «Volver» te lleva de nuevo a elegir el modo. Si desde ahí vuelves al menú, la elección se borra: al pulsar otra vez «Empezar», parte del modo y el coche por defecto («Circuito» y el primer coche).
 
-Los cuatro coches se distinguen por el color y la forma (cabina, franja y alerón), pero **se conducen exactamente igual**: la misma velocidad, aceleración y giro. Elegir uno u otro es solo cuestión de gusto. Los nombres y el aspecto son provisionales y pueden cambiar.
+Los cuatro coches se distinguen por el color y la forma (cabina, franja y alerón), pero **se conducen exactamente igual**: la misma velocidad, aceleración y giro, en los dos modos. Elegir uno u otro es solo cuestión de gusto. Los nombres y el aspecto son provisionales y pueden cambiar.
 
 ## Elegir circuito y vueltas
 
@@ -61,16 +78,48 @@ En la misma pantalla, bajo los circuitos, aparece «Vueltas» con cuatro opcione
 
 La vuelta preseleccionada puede cambiar tras probar el juego.
 
+## Elegir ruta
+
+Solo en modo Contrarreloj. Tras elegir coche y pulsar «Siguiente» aparece «Elige tu ruta», con cuatro opciones. Cada una muestra su nombre, su dificultad, su longitud de la salida a la meta y su número de tramos. Aquí no se eligen vueltas: la ruta se recorre una sola vez.
+
+| Ruta | Dificultad | Longitud | Tramos |
+|---|---|---|---|
+| Bahía | Muy fácil | 4856 m | 5 |
+| Pinar | Fácil | 4510 m | 5 |
+| Acantilado | Medio | 3666 m | 5 |
+| Cumbre | Difícil | 3412 m | 5 |
+
+- Con el ratón: haz clic en la ruta que quieras.
+- Con el teclado: usa las flechas izquierda y derecha para pasar de una a otra.
+- La opción elegida se ve resaltada. Si vienes del menú, está elegida «Bahía»; con «Elegir otra carrera», la de tu última partida.
+- «Siguiente» (o Intro) pasa al resumen (ver «Resumen y salida»).
+- «Volver» te lleva de nuevo a elegir coche.
+
+Cada ruta tiene su propio trazado. Cuanto más difícil, más estrecha es la carretera y más curvas tiene; el coche no influye. Los nombres, las longitudes y el número de tramos son provisionales y pueden cambiar.
+
 ## Resumen y salida
 
-Tras pulsar «Siguiente» en la pantalla del circuito aparece «Tu carrera», un resumen con lo que has elegido: el coche, el circuito, su dificultad y las vueltas.
+Tras pulsar «Siguiente» en la pantalla del circuito o de la ruta aparece «Tu carrera», un resumen con lo que has elegido: el modo, el coche, el circuito o la ruta, su dificultad y, solo en modo Circuito, las vueltas.
 
-- «¡A correr!» (o Intro) empieza la carrera con exactamente esa configuración. Verás el circuito con tu coche en la parrilla, visto desde una cámara situada detrás, junto a los coches de tus nueve rivales (ver «Parrilla y rivales»), y enseguida la cuenta atrás (ver «Salida y cronómetro»). Está seleccionado al abrirse el resumen.
-- «Volver» retrocede un paso: del resumen al circuito y las vueltas, y de ahí al coche. Cada paso conserva lo que habías elegido, así que puedes cambiar el coche, el circuito o las vueltas y avanzar de nuevo.
+- «¡A correr!» (o Intro) empieza la partida con exactamente esa configuración. En modo Circuito verás el circuito con tu coche en la parrilla, visto desde una cámara situada detrás, junto a los coches de tus nueve rivales (ver «Parrilla y rivales»), y enseguida la cuenta atrás (ver «Salida y cronómetro»). En Contrarreloj verás tu coche solo en la salida de la ruta (ver «Modo Contrarreloj»). Está seleccionado al abrirse el resumen.
+- «Volver» retrocede un paso: del resumen al circuito y las vueltas (o a la ruta), de ahí al coche y de ahí al modo. Cada paso conserva lo que habías elegido, así que puedes cambiar cualquier cosa y avanzar de nuevo.
 - Con el ratón, haz clic en los botones. Con el teclado, Tab cambia de botón e Intro o Espacio lo pulsa.
 - Mantener Intro pulsada no se salta pasos.
 
-Puedes jugar cualquiera de las 64 combinaciones de 4 coches, 4 circuitos y 4 duraciones (1, 3, 5 o 10 vueltas).
+En modo Circuito puedes jugar cualquiera de las 64 combinaciones de 4 coches, 4 circuitos y 4 duraciones (1, 3, 5 o 10 vueltas). En Contrarreloj, cualquiera de las 16 combinaciones de 4 coches y 4 rutas.
+
+## Modo Contrarreloj
+
+El modo Contrarreloj está en desarrollo. Por ahora puedes recorrer las cuatro rutas, pero todavía no hay reloj, tráfico, puntos ni resultados.
+
+- Corres solo: no hay rivales ni posiciones.
+- Cada ruta es abierta: la salida y la meta están en sitios distintos. No se dan vueltas.
+- La ruta está dividida en 5 tramos por 4 puntos de control. Se ven en la carretera como arcos naranjas con una franja en el suelo. La meta es un arco con una pancarta y una franja a cuadros.
+- Antes de salir hay la misma cuenta atrás 3, 2, 1 que en los circuitos (ver «Salida y cronómetro»). Durante la cuenta atrás el coche no se mueve.
+- Se conduce igual que en los circuitos (ver «Controles»). Salirte de la calzada te frena (ver «Salirse de la calzada»), y el muro exterior y los obstáculos son sólidos (ver «Muro y obstáculos»). Un golpe fuerte destruye tu coche, que reaparece en la carretera a los 3 segundos (ver «Coche destruido»).
+- En pantalla solo ves la cuenta atrás y la velocidad. No hay minimapa.
+- Puedes pausar con Esc o P (ver «Pausa»). «Reiniciar» te devuelve a la salida con una nueva cuenta atrás, y «Abandonar» te lleva al menú.
+- **Por ahora, cruzar la meta no termina la partida.** Puedes seguir conduciendo. Para salir, pausa y pulsa «Abandonar».
 
 ## Parrilla y rivales
 
@@ -542,8 +591,8 @@ Los resultados se fijan en el momento en que se abren. La tabla no cambia despu�
 En la pantalla de resultados hay tres botones: «Repetir», «Elegir otra carrera» y «Menú». Se activan con el ratón o con el teclado (Tab cambia de botón; Intro o Espacio lo pulsa). «Repetir» está seleccionado al abrirse.
 
 - **Repetir:** empieza una carrera nueva con la misma configuración: el mismo coche, el mismo circuito y el mismo número de vueltas. El coche vuelve a la parrilla, hay una nueva cuenta atrás y el cronómetro y las vueltas empiezan de cero. Los daños y los puntos también se ponen a cero. Los rivales vuelven a conducir con pequeñas variaciones.
-- **Elegir otra carrera:** te lleva directamente a elegir coche, sin pasar por el menú ni recargar la página. El coche, el circuito y las vueltas de tu última carrera siguen marcados, así que puedes cambiar solo lo que quieras. Los pasos son los de siempre: coche, circuito y vueltas, y resumen. La carrera nueva empieza de cero. Si pulsas «Volver» en la pantalla del coche, vas al menú y la selección se borra.
-- **Menú:** vuelve al menú principal sin recargar la página. No se conserva nada de la carrera anterior. La selección se borra: si vuelves a empezar sin recargar, el coche, el circuito y las vueltas parten de nuevo de sus valores por defecto (primer coche, «Ribera» y 1 vuelta).
+- **Elegir otra carrera:** te lleva directamente a elegir el modo, sin pasar por el menú ni recargar la página. El modo, el coche, el circuito y las vueltas de tu última carrera siguen marcados, así que puedes cambiar solo lo que quieras. Los pasos son los de siempre: modo, coche, circuito y vueltas (o ruta), y resumen. La carrera nueva empieza de cero. Si pulsas «Volver» en la pantalla del modo, vas al menú y la selección se borra.
+- **Menú:** vuelve al menú principal sin recargar la página. No se conserva nada de la carrera anterior. La selección se borra: si vuelves a empezar sin recargar, todo parte de nuevo de sus valores por defecto («Circuito», primer coche, «Ribera» y 1 vuelta, y «Bahía» en Contrarreloj).
 
 Mantener Intro pulsada sobre «Menú» o «Elegir otra carrera» no salta a la pantalla siguiente.
 
@@ -551,6 +600,8 @@ El juego no guarda nada: si recargas la página, vuelves al menú y no queda nin
 
 ## Qué falta
 
-Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto, la clasificación de los diez con sus puntos y el desglose de los tuyos, y la carrera se puede pausar, reiniciar o abandonar, desde los resultados puedes repetirla o elegir otra, y suenan la cuenta atrás, la salida, el motor y los derrapes de tu coche, los choques y las explosiones. Se irán añadiendo en las próximas entregas.
+Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto, la clasificación de los diez con sus puntos y el desglose de los tuyos, y la carrera se puede pausar, reiniciar o abandonar, desde los resultados puedes repetirla o elegir otra, y suenan la cuenta atrás, la salida, el motor y los derrapes de tu coche, los choques y las explosiones.
+
+Al modo Contrarreloj le faltan todavía el reloj de tiempo restante y el tiempo extra en cada punto de control, el final al cruzar la meta o al acabarse el tiempo, el tráfico, el minimapa, los puntos y los resultados. También falta el nuevo estilo visual soleado. Llegarán en próximas actualizaciones de la entrega E9.
 
 Para abrir el juego, mira el [README](../../README.md).

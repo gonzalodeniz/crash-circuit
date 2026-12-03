@@ -2,6 +2,10 @@
 
 Resumen de las issues terminadas, agrupadas por entrega del roadmap (de la más reciente a la más antigua). Lo mantiene `doc-teams` tras cada fusión.
 
+## E9 — Contrarreloj y estilo arcade
+
+- **#153 E9 · Elegir el modo Circuito o Contrarreloj y recorrer una de las cuatro rutas abiertas** (PR #165, 2026-12-03): tras «Empezar» se elige primero el modo, con «Circuito» marcado; en Circuito todo sigue igual. En Contrarreloj eliges coche y una de cuatro rutas abiertas (Bahía, Pinar, Acantilado y Cumbre, con nombres provisionales), sin vueltas, y tras la cuenta atrás conduces solo de la salida a la meta, con puntos de control visibles. Por ahora en este modo no hay reloj, tráfico, minimapa ni resultados, y cruzar la meta no termina la partida (se sale desde la pausa con «Abandonar»). Requisitos: RF-061, RF-062, RF-007 (modificado), RF-063 (parcial). Reglas de negocio: RN-11 (parcial).
+
 ## E8 — Producto completo (versión 1.0)
 
 - **#133 E8 · Jugar cualquiera de las 64 combinaciones de coche, circuito y vueltas hasta los resultados** (PR #142, 2026-12-03): nuevas pruebas automáticas juegan las 64 combinaciones de coche, circuito y vueltas con los diez participantes, choques, destrucción y puntuación. Todas llegan a los resultados y desde ahí se puede repetir o elegir otra carrera. No falló ninguna, así que el juego no cambia. Requisitos: RF-002, RF-004, RF-006, RF-007. Reglas de negocio: RN-01, RN-02, RN-03. Casos de aceptación: CA-10, CA-01.

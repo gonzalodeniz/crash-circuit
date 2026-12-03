@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Texture } from 'three';
+import { Euler, Matrix4, Quaternion, Texture, Vector3 } from 'three';
 import { CONFIG } from '../src/config/config.js';
 import { createDamage, stepDamage } from '../src/logic/impact.js';
 import { ParticipantStatus } from '../src/logic/race.js';
@@ -106,6 +106,19 @@ test('dispose() libera la carrera, la vista previa y el renderizador, y deja de 
   assert.ok(allDisposed(calls));
 });
 
+/** Posición, giro y escala de cada instancia de una malla instanciada. */
+function instancesOf(mesh) {
+  return Array.from({ length: mesh.count }, (_, i) => {
+    const matrix = new Matrix4();
+    mesh.getMatrixAt(i, matrix);
+    const position = new Vector3();
+    const rotation = new Quaternion();
+    const scale = new Vector3();
+    matrix.decompose(position, rotation, scale);
+    return { position, rotation, scale };
+  });
+}
+
 test('cada circuito dibuja su muro exterior y sus obstáculos donde dice la lógica, sin salirse de su radio (RF-015)', () => {
   const { sceneRenderer, scene } = createHarness();
   const { limits, obstacles: looks } = CONFIG.render;
@@ -126,14 +139,52 @@ test('cada circuito dibuja su muro exterior y sus obstáculos donde dice la lóg
       const inner = center < (low + high) / 2 ? center + limits.thickness / 2 : center - limits.thickness / 2;
       assert.ok(Math.abs(inner - (center < (low + high) / 2 ? low : high)) < 1e-9, id);
     }
+    // Los obstáculos van en mallas instanciadas, como mucho una por material: rocas y cada color de neumáticos.
     const solids = scenery.children.filter((mesh) => !walls.includes(mesh));
+    assert.ok(solids.every((mesh) => mesh.isInstancedMesh), id);
+    assert.ok(solids.length <= 1 + looks.tyres.colors.length, id);
+    const pieces = solids.flatMap((mesh) => instancesOf(mesh).map((piece) => ({ ...piece, type: mesh.name })));
     const rocks = obstacles.filter((obstacle) => obstacle.type === 'rock').length;
-    assert.equal(solids.length, rocks + (obstacles.length - rocks) * looks.tyres.layers, id);
-    for (const mesh of solids) {
-      const obstacle = obstacles.find((o) => o.x === mesh.position.x && o.z === mesh.position.z);
+    assert.equal(pieces.length, rocks + (obstacles.length - rocks) * looks.tyres.layers, id);
+    // Las matrices de las instancias se guardan con precisión simple.
+    const near = (a, b) => Math.abs(a - b) < 1e-3;
+    for (const { position, scale, type } of pieces) {
+      const obstacle = obstacles.find((o) => near(o.x, position.x) && near(o.z, position.z));
       assert.ok(obstacle, `${id}: una pieza dibujada donde no hay obstáculo`);
-      assert.equal(mesh.scale.x, obstacle.radius);
-      assert.equal(mesh.scale.z, obstacle.radius);
+      assert.equal(type, obstacle.type === 'rock' ? 'rocks' : 'tyres', id);
+      assert.ok(near(scale.x, obstacle.radius) && near(scale.z, obstacle.radius), `${id}: del radio del obstáculo`);
+    }
+    // Cada obstáculo está dibujado: una roca o una pila con todas sus capas.
+    for (const obstacle of obstacles) {
+      const drawn = pieces.filter(({ position }) => near(obstacle.x, position.x) && near(obstacle.z, position.z));
+      assert.equal(drawn.length, obstacle.type === 'rock' ? 1 : looks.tyres.layers, `${id}: ${obstacle.type}`);
+    }
+  }
+});
+
+test('las rocas mantienen su giro distinto y los neumáticos alternan los colores de la configuración por pila', () => {
+  const { sceneRenderer, scene } = createHarness();
+  const { tyres } = CONFIG.render.obstacles;
+  for (const { id } of CONFIG.tracks.circuits) {
+    const race = newRace(id);
+    sceneRenderer.buildRace(race);
+    const scenery = raceGroups(scene)[0].getObjectByName('scenery');
+    const { obstacles } = race.scenery;
+    const near = (a, b) => Math.abs(a - b) < 1e-3;
+    const rockMesh = scenery.children.find((mesh) => mesh.name === 'rocks');
+    for (const { position, rotation } of rockMesh ? instancesOf(rockMesh) : []) {
+      const index = obstacles.findIndex((o) => near(o.x, position.x) && near(o.z, position.z));
+      // Cada roca gira alrededor de la vertical tantos radianes como su índice en la lista de obstáculos.
+      const expected = new Quaternion().setFromEuler(new Euler(0, index, 0));
+      assert.ok(rotation.angleTo(expected) < 1e-3, `${id}: roca ${index}`);
+    }
+    for (const mesh of scenery.children.filter((child) => child.name === 'tyres')) {
+      const color = tyres.colors.indexOf(mesh.material.color.getHex());
+      assert.ok(color >= 0, `${id}: color de la configuración`);
+      for (const { position } of instancesOf(mesh)) {
+        const index = obstacles.findIndex((o) => near(o.x, position.x) && near(o.z, position.z));
+        assert.equal(index % tyres.colors.length, color, `${id}: pila ${index}`);
+      }
     }
   }
 });

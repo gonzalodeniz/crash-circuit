@@ -2,10 +2,12 @@
 // cuando el navegador ha podido crear el renderizador WebGL (RNF-01).
 import { CONFIG } from './config/config.js';
 import { GameState, GameStateMachine } from './logic/gameState.js';
-import { buildHudData, hudTexts } from './logic/hudData.js';
+import { raceHudTexts } from './logic/hudData.js';
 import { buildRaceResults, resultsTexts } from './logic/raceResults.js';
 import { RaceSession, SelectionStep } from './logic/raceSession.js';
 import { trackSummaries } from './logic/trackCatalog.js';
+import { routeSummaries } from './logic/routeCatalog.js';
+import { GAME_MODES, GameMode } from './logic/gameMode.js';
 import { lapOptions } from './logic/lapOptions.js';
 import { raceSetupSummary } from './logic/raceSetup.js';
 import { computeChaseCamera } from './logic/chaseCamera.js';
@@ -14,6 +16,8 @@ import { buildMinimapLayout, minimapMarkers } from './logic/minimap.js';
 import { RaceSoundCues } from './logic/raceSoundCues.js';
 import { GameAudio } from './audio/gameAudio.js';
 import { createCarSelectionScreen } from './ui/carSelectionScreen.js';
+import { createModeSelectionScreen } from './ui/modeSelectionScreen.js';
+import { createRouteSelectionScreen } from './ui/routeSelectionScreen.js';
 import { KeyboardInput } from './ui/keyboardInput.js';
 import { MainMenu } from './ui/mainMenu.js';
 import { PauseMenu } from './ui/pauseMenu.js';
@@ -77,8 +81,9 @@ export function startGame(webglRenderer) {
   // El menú solo avisa; la máquina de estados decide (RNF-05).
   const mainMenu = new MainMenu(document.body, CONFIG.ui.menu, () => stateMachine.openSelection());
 
-  // La selección tiene tres pasos: coche, circuito con vueltas y resumen (RF-002, RF-004, RF-007). Las pantallas solo avisan; la sesión
-  // guarda lo elegido y decide el paso siguiente, y la máquina de estados decide los estados.
+  // La selección tiene cuatro pasos: modo, coche, circuito con vueltas (o ruta, en Contrarreloj) y resumen (RF-061, RF-002, RF-004,
+  // RF-062, RF-007). Las pantallas solo avisan; la sesión guarda lo elegido y decide el paso siguiente, y la máquina de estados decide
+  // los estados.
   const onConfirm = () => {
     session.confirmSelection();
     showSelectionStep();
@@ -87,6 +92,14 @@ export function startGame(webglRenderer) {
     session.backSelection();
     showSelectionStep();
   };
+  const modeSelectionScreen = createModeSelectionScreen(document.body, CONFIG.ui.modeSelection, GAME_MODES, {
+    onSelect: (mode) => {
+      session.selectMode(mode);
+      modeSelectionScreen.setSelected(session.selectedMode);
+    },
+    onConfirm,
+    onBack,
+  });
   const selectionScreen = createCarSelectionScreen(document.body, CONFIG.ui.selection, CONFIG.cars.models, {
     onSelect: (id) => {
       session.selectCarModel(id);
@@ -109,19 +122,36 @@ export function startGame(webglRenderer) {
     onBack,
   });
 
+  const routeSelectionScreen = createRouteSelectionScreen(
+    document.body,
+    CONFIG.ui.routeSelection,
+    CONFIG.ui.trackSelection.difficultyLabels,
+    routeSummaries(CONFIG),
+    {
+      onSelect: (id) => {
+        session.selectRoute(id);
+        routeSelectionScreen.setSelected(session.selectedRouteId);
+      },
+      onConfirm,
+      onBack,
+    },
+  );
+
   const summaryScreen = new SummaryScreen(document.body, CONFIG.ui.summary, CONFIG.ui.trackSelection.difficultyLabels, {
     onConfirm,
     onBack,
-  });
+  }, CONFIG.ui.modeSelection.modes);
+  const selectionScreens = [modeSelectionScreen, selectionScreen, trackSelectionScreen, routeSelectionScreen, summaryScreen];
 
   // Muestra la pantalla del paso en curso de la selección (la vista previa del coche sigue de fondo).
   function showSelectionStep() {
-    if (stateMachine.state !== GameState.SELECCION) return; // al confirmar el circuito o volver al menú, cambia de estado
-    trackSelectionScreen.hide();
-    selectionScreen.hide();
-    summaryScreen.hide();
-    if (session.selectionStep === SelectionStep.CAR) selectionScreen.show(session.selectedCarModelId);
-    else if (session.selectionStep === SelectionStep.TRACK) trackSelectionScreen.show(session.selectedTrackId, session.selectedLaps);
+    if (stateMachine.state !== GameState.SELECCION) return; // al confirmar el resumen o volver al menú, cambia de estado
+    for (const screen of selectionScreens) screen.hide();
+    const step = session.selectionStep;
+    if (step === SelectionStep.MODE) modeSelectionScreen.show(session.selectedMode);
+    else if (step === SelectionStep.CAR) selectionScreen.show(session.selectedCarModelId);
+    else if (step === SelectionStep.TRACK) trackSelectionScreen.show(session.selectedTrackId, session.selectedLaps);
+    else if (step === SelectionStep.ROUTE) routeSelectionScreen.show(session.selectedRouteId);
     else summaryScreen.show(raceSetupSummary(CONFIG, session.pendingSetup));
   }
 
@@ -147,15 +177,19 @@ export function startGame(webglRenderer) {
     } else if (to === GameState.PARRILLA) {
       // También al repetir desde resultados (RF-057) o reiniciar desde la pausa (RF-026): la sesión ya ha creado
       // una carrera nueva y `buildRace` libera la escena anterior (RNF-04).
-      selectionScreen.hide();
-      trackSelectionScreen.hide();
-      summaryScreen.hide();
+      for (const screen of selectionScreens) screen.hide();
       sceneRenderer.disposePreview();
       resultsScreen.hide();
       sceneRenderer.buildRace(session.race);
-      minimapLayout = buildMinimapLayout(session.race, CONFIG.ui.minimap);
-      minimap.setLayout(minimapLayout);
-      minimap.show();
+      // El minimapa de la contrarreloj (RF-071) llega después: en ese modo no se muestra.
+      if (session.race.mode === GameMode.CIRCUITO) {
+        minimapLayout = buildMinimapLayout(session.race, CONFIG.ui.minimap);
+        minimap.setLayout(minimapLayout);
+        minimap.show();
+      } else {
+        minimapLayout = null;
+        minimap.hide();
+      }
       lastTime = null;
       keyboard.setEnabled(true); // las flechas conducen y no actúan sobre el navegador (RF-010)
       hud.show();
@@ -173,9 +207,7 @@ export function startGame(webglRenderer) {
       resultsScreen.hide();
       sceneRenderer.disposeRace();
       if (to === GameState.MENU) {
-        selectionScreen.hide();
-        trackSelectionScreen.hide();
-        summaryScreen.hide();
+        for (const screen of selectionScreens) screen.hide();
         sceneRenderer.disposePreview();
         mainMenu.show();
       } else {
@@ -198,8 +230,8 @@ export function startGame(webglRenderer) {
       const advance = () => session.step(dt, { [race.player.id]: input });
       if (perf) perf.step(race, advance);
       else advance();
-      hud.update(hudTexts(buildHudData(race, CONFIG.race.countdown), CONFIG.ui.hud));
-      minimap.update(minimapMarkers(race, minimapLayout.transform));
+      hud.update(raceHudTexts(race, CONFIG));
+      if (minimapLayout) minimap.update(minimapMarkers(race, minimapLayout.transform));
       for (const participant of race.participants) sceneRenderer.updateCar(participant);
       sceneRenderer.setCamera(computeChaseCamera(race.player, CONFIG.render.chaseCamera));
     } else if (stateMachine.state === GameState.SELECCION) {

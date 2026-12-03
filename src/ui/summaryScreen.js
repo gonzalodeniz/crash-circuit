@@ -1,11 +1,14 @@
-// Resumen de la selección (RF-007), tercer paso. Solo interfaz: muestra los datos que recibe ya
-// preparados (coche, circuito, dificultad y vueltas) y avisa con `onConfirm` y `onBack`; no decide
-// nada del juego. La escena 3D se ve de fondo.
+// Resumen de la selección (RF-007), último paso. Solo interfaz: muestra los datos que recibe ya
+// preparados (modo, coche, circuito o ruta, dificultad y, solo en modo Circuito, vueltas) y avisa con
+// `onConfirm` y `onBack`; no decide nada del juego. La escena 3D se ve de fondo.
 import { ignoreRepeatedEnter } from './ignoreRepeatedEnter.js';
 
 export class SummaryScreen {
   #root;
   #values = new Map(); // clave del dato -> elemento con su valor
+  #terms = new Map(); // clave del dato -> elemento con su nombre
+  #texts;
+  #modeNames;
   #confirmButton;
   #backButton;
   #listeners = [];
@@ -16,9 +19,12 @@ export class SummaryScreen {
    * @param {object} texts sección `ui.summary` de CONFIG
    * @param {Record<string, string>} difficultyLabels etiquetas de dificultad (`ui.trackSelection.difficultyLabels`)
    * @param {{onConfirm: () => void, onBack: () => void}} callbacks acciones del jugador
+   * @param {Record<string, {name: string}>} [modes] nombre de cada modo de juego (`ui.modeSelection.modes`)
    */
-  constructor(container, texts, difficultyLabels, { onConfirm, onBack }) {
+  constructor(container, texts, difficultyLabels, { onConfirm, onBack }, modes = {}) {
     this.#difficultyLabels = difficultyLabels;
+    this.#texts = texts;
+    this.#modeNames = modes;
     this.#root = document.createElement('div');
     this.#root.id = 'race-summary';
     this.#root.className = 'selection';
@@ -32,6 +38,7 @@ export class SummaryScreen {
     const list = document.createElement('dl');
     list.className = 'selection__summary';
     for (const [key, label] of [
+      ['mode', texts.modeLabel],
       ['carName', texts.carLabel],
       ['trackName', texts.trackLabel],
       ['difficulty', texts.difficultyLabel],
@@ -40,6 +47,7 @@ export class SummaryScreen {
       const term = document.createElement('dt');
       term.textContent = label;
       const value = document.createElement('dd');
+      this.#terms.set(key, term);
       this.#values.set(key, value);
       list.append(term, value);
     }
@@ -70,14 +78,21 @@ export class SummaryScreen {
   }
 
   /**
-   * Muestra la pantalla con los datos de la configuración elegida y da el foco a «¡A correr!».
-   * @param {{carName: string, trackName: string, difficulty: string, laps: number}} summary
+   * Muestra la pantalla con los datos de la configuración elegida y da el foco a «¡A correr!». Con `routeName`
+   * (modo Contrarreloj) muestra la ruta en lugar del circuito y oculta las vueltas.
+   * @param {{mode?: string, carName: string, trackName?: string, routeName?: string, difficulty: string,
+   *   laps?: number}} summary datos de `raceSetupSummary`
    */
-  show({ carName, trackName, difficulty, laps }) {
+  show({ mode, carName, trackName, routeName, difficulty, laps }) {
+    const isRoute = routeName !== undefined;
+    this.#values.get('mode').textContent = this.#modeNames[mode]?.name ?? '';
     this.#values.get('carName').textContent = carName;
-    this.#values.get('trackName').textContent = trackName;
+    this.#terms.get('trackName').textContent = isRoute ? this.#texts.routeLabel : this.#texts.trackLabel;
+    this.#values.get('trackName').textContent = isRoute ? routeName : trackName;
     this.#values.get('difficulty').textContent = this.#difficultyLabels[difficulty];
-    this.#values.get('laps').textContent = String(laps);
+    this.#values.get('laps').textContent = isRoute ? '' : String(laps);
+    this.#terms.get('laps').hidden = isRoute;
+    this.#values.get('laps').hidden = isRoute;
     this.#root.hidden = false;
     this.#confirmButton.focus();
   }

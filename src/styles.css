@@ -178,6 +178,11 @@ body {
   border-radius: 0.4rem;
 }
 
+/* Un dato sin texto no se ve (p. ej. la posición y las vueltas en modo Contrarreloj). */
+.hud__panel > :empty {
+  display: none;
+}
+
 .hud__position {
   font-size: 1.4em;
   font-weight: bold;

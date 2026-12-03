@@ -24,7 +24,7 @@ import {
   SRGBColorSpace,
   Vector3,
 } from 'three';
-import { rightOf } from '../logic/track.js';
+import { isOpenTrack, rightOf } from '../logic/track.js';
 import { ParticipantStatus } from '../logic/race.js';
 import { createCarMesh } from './carMesh.js';
 import { createDamageVisuals } from './damageVisuals.js';
@@ -97,7 +97,8 @@ export class SceneRenderer {
 
   /**
    * Crea la escena de la carrera: suelo, calzada, meta, límites, obstáculos, un coche por participante,
-   * con su daño visual, y la reserva de los efectos de destrucción.
+   * con su daño visual, y la reserva de los efectos de destrucción. En una ruta de contrarreloj (abierta) la
+   * calzada no se cierra y los checkpoints y la meta tienen un arco visible (RF-063).
    * Si ya había una, la libera antes.
    * @param {{track: object, scenery: object, participants: object[], car: {length: number, width: number}}} race
    *   estado de la carrera (lógica)
@@ -107,7 +108,8 @@ export class SceneRenderer {
     const { ground, road, layers } = this.#config;
     this.#raceGroup = new Group();
 
-    const groundGeometry = this.#disposable(new PlaneGeometry(ground.size, ground.size));
+    const groundSize = this.#groundSize(race.scenery.bounds);
+    const groundGeometry = this.#disposable(new PlaneGeometry(groundSize, groundSize));
     const groundMaterial = this.#disposable(new MeshStandardMaterial({ color: ground.color }));
     const groundMesh = new Mesh(groundGeometry, groundMaterial);
     groundMesh.rotation.x = -Math.PI / 2;
@@ -117,12 +119,21 @@ export class SceneRenderer {
     // Borde blanco (más ancho y ligeramente más bajo) y calzada encima.
     this.#addRibbon(race.track, race.track.width + road.borderExtra * 2, layers.border, road.borderColor);
     this.#addRibbon(race.track, race.track.width, layers.road, road.color);
-    this.#addFinishLine(race.track);
+    const finishTexture = this.#addFinishLine(race.track);
+    if (isOpenTrack(race.track)) this.#addRouteGates(race.track, finishTexture);
     this.#addScenery(race.scenery);
 
     this.#addDestructionEffects(race.car);
     for (const participant of race.participants) this.#addCar(participant, race);
     this.#scene.add(this.#raceGroup);
+  }
+
+  // Lado del suelo, centrado en el origen: `ground.size` o, si el límite exterior queda más lejos (una ruta larga),
+  // lo bastante para cubrirlo con `ground.margin` metros de sobra.
+  #groundSize({ minX, maxX, minZ, maxZ }) {
+    const { size, margin } = this.#config.ground;
+    const reach = Math.max(Math.abs(minX), Math.abs(maxX), Math.abs(minZ), Math.abs(maxZ));
+    return Math.max(size, 2 * (reach + margin));
   }
 
   // Efectos de destrucción (RF-037), compartidos por todos los coches y liberados con la carrera.
@@ -136,22 +147,26 @@ export class SceneRenderer {
     this.#raceGroup.add(this.#destructionEffects.group);
   }
 
-  // Cinta plana siguiendo la línea central, con la anchura indicada y a la altura `y`.
+  // Cinta plana siguiendo la línea central, con la anchura indicada y a la altura `y`. En un circuito se cierra
+  // sobre sí misma; en una ruta empieza en el primer punto y acaba en el último.
   #addRibbon(track, width, y, color) {
     const count = track.points.length;
+    const open = isOpenTrack(track);
     const positions = new Float32Array(count * 2 * 3);
     const indices = [];
     for (let i = 0; i < count; i++) {
       const heading = track.headings[i];
-      // La normal de un vértice es la media de los rumbos de sus dos tramos vecinos.
-      const previous = track.headings[(i - 1 + count) % count];
+      // La normal de un vértice es la media de los rumbos de sus dos tramos vecinos (el primero de una ruta solo
+      // tiene uno).
+      const previous = open && i === 0 ? heading : track.headings[(i - 1 + count) % count];
       const mean = Math.atan2(Math.sin(heading) + Math.sin(previous), Math.cos(heading) + Math.cos(previous));
       const right = rightOf(mean);
       const point = track.points[i];
       const half = width / 2;
       positions.set([point.x - right.x * half, y, point.z - right.z * half], i * 6);
       positions.set([point.x + right.x * half, y, point.z + right.z * half], i * 6 + 3);
-      const next = (i + 1) % count; // el último tramo cierra la cinta con el primero
+      if (open && i === count - 1) break; // la ruta no vuelve al principio
+      const next = (i + 1) % count; // en un circuito, el último tramo cierra la cinta con el primero
       indices.push(i * 2, i * 2 + 1, next * 2, i * 2 + 1, next * 2 + 1, next * 2);
     }
     const geometry = this.#disposable(new BufferGeometry());
@@ -163,7 +178,8 @@ export class SceneRenderer {
     this.#raceGroup.add(new Mesh(geometry, material));
   }
 
-  // Línea de meta a cuadros, atravesada en la calzada en el punto de meta.
+  // Línea de meta a cuadros, atravesada en la calzada en el punto de meta. Devuelve su textura, que reutiliza la
+  // pancarta de la meta de una ruta.
   #addFinishLine(track) {
     const { finishLine } = this.#config.road;
     const columns = finishLine.checkerColumns;
@@ -190,6 +206,48 @@ export class SceneRenderer {
     mesh.rotation.y = track.finish.heading;
     mesh.position.set(track.finish.x, this.#config.layers.finishLine, track.finish.z);
     this.#raceGroup.add(mesh);
+    return texture;
+  }
+
+  // Puertas visibles de una ruta (RF-063): cada checkpoint, una franja de color de lado a lado de la calzada y un
+  // arco con una pancarta del mismo color; la meta, ya pintada a cuadros, un arco con la pancarta a cuadros. Todas
+  // comparten geometrías y materiales, y se liberan con la carrera.
+  #addRouteGates(track, finishTexture) {
+    const gates = this.#config.routeGates;
+    const group = new Group();
+    group.name = 'route-gates';
+    const span = track.width + 2 * gates.postWidth; // los postes quedan justo fuera de la calzada
+    const stripeGeometry = this.#disposable(new PlaneGeometry(track.width, gates.stripeDepth));
+    const postGeometry = this.#disposable(new BoxGeometry(gates.postWidth, gates.postHeight, gates.postWidth));
+    const bannerGeometry = this.#disposable(new BoxGeometry(span + gates.postWidth, gates.bannerHeight, gates.bannerThickness));
+    const postMaterial = this.#disposable(new MeshStandardMaterial({ color: gates.postColor }));
+    const checkpointMaterial = this.#disposable(new MeshStandardMaterial({ color: gates.checkpointColor }));
+    const finishMaterial = this.#disposable(new MeshStandardMaterial({ map: finishTexture }));
+
+    const addArch = (gate, bannerMaterial) => {
+      const arch = new Group();
+      arch.position.set(gate.x, 0, gate.z);
+      arch.rotation.y = gate.heading; // el eje X local queda atravesado en la calzada
+      for (const side of [-1, 1]) {
+        const post = new Mesh(postGeometry, postMaterial);
+        post.position.set((side * span) / 2, gates.postHeight / 2, 0);
+        arch.add(post);
+      }
+      const banner = new Mesh(bannerGeometry, bannerMaterial);
+      banner.position.y = gates.postHeight - gates.bannerHeight / 2;
+      arch.add(banner);
+      group.add(arch);
+    };
+    for (const checkpoint of track.checkpoints) {
+      const stripe = new Mesh(stripeGeometry, checkpointMaterial);
+      stripe.rotation.order = 'YXZ';
+      stripe.rotation.set(-Math.PI / 2, checkpoint.heading, 0);
+      stripe.position.set(checkpoint.x, this.#config.layers.finishLine, checkpoint.z);
+      group.add(stripe);
+      addArch(checkpoint, checkpointMaterial);
+    }
+    addArch(track.finish, finishMaterial);
+    this.#raceGroup.add(group);
   }
 
   // Límite exterior y obstáculos (RF-015), tal y como los da la lógica. Los obstáculos se dibujan con mallas

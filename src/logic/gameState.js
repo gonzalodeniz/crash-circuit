@@ -87,6 +87,38 @@ export class GameStateMachine {
     return this.transitionTo(GameState.PARRILLA);
   }
 
+  /** Pausa la carrera (EN_CARRERA -> PAUSA, RF-026). */
+  pause() {
+    if (this.#state !== GameState.EN_CARRERA) {
+      throw new Error(`Solo se puede pausar en ${GameState.EN_CARRERA}`);
+    }
+    return this.transitionTo(GameState.PAUSA);
+  }
+
+  /** Reanuda la carrera pausada (PAUSA -> EN_CARRERA, RF-026). */
+  resume() {
+    if (this.#state !== GameState.PAUSA) {
+      throw new Error(`Solo se puede reanudar desde ${GameState.PAUSA}`);
+    }
+    return this.transitionTo(GameState.EN_CARRERA);
+  }
+
+  /** Reinicia la carrera pausada desde la parrilla (PAUSA -> PARRILLA, RF-026). */
+  restartRace() {
+    if (this.#state !== GameState.PAUSA) {
+      throw new Error(`Solo se puede reiniciar la carrera desde ${GameState.PAUSA}`);
+    }
+    return this.transitionTo(GameState.PARRILLA);
+  }
+
+  /** Abandona la carrera pausada y vuelve al menú principal (PAUSA -> MENU, RF-026, RF-008). */
+  abandonRace() {
+    if (this.#state !== GameState.PAUSA) {
+      throw new Error(`Solo se puede abandonar la carrera desde ${GameState.PAUSA}`);
+    }
+    return this.transitionTo(GameState.MENU);
+  }
+
   /** El jugador completa sus vueltas y se abren los resultados (EN_CARRERA -> RESULTADOS, RF-025). */
   finishRace() {
     return this.transitionTo(GameState.RESULTADOS);
@@ -98,6 +130,14 @@ export class GameStateMachine {
       throw new Error(`Solo se puede repetir la carrera desde ${GameState.RESULTADOS}`);
     }
     return this.transitionTo(GameState.PARRILLA);
+  }
+
+  /** Pasa de los resultados a la selección para configurar otra carrera (RESULTADOS -> SELECCION, RF-058). */
+  chooseAnotherRace() {
+    if (this.#state !== GameState.RESULTADOS) {
+      throw new Error(`Solo se puede elegir otra carrera desde ${GameState.RESULTADOS}`);
+    }
+    return this.transitionTo(GameState.SELECCION);
   }
 
   /** Vuelve al menú principal desde los resultados (RESULTADOS -> MENU, RF-008). */

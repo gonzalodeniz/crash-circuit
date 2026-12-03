@@ -1,6 +1,7 @@
 // Sesión de carrera: orquesta el flujo de la partida sobre la máquina de estados. Lógica pura (RNF-05).
 // Guarda el coche, el circuito y las vueltas elegidos, los pasos de la selección y la configuración
-// confirmada de la que sale la carrera. Decide cuándo se crea y se descarta la carrera, cuándo empieza la cuenta atrás, cuándo se da la salida y cuándo se abren los
+// confirmada de la que sale la carrera. Decide cuándo se crea y se descarta la carrera, cuándo empieza la
+// cuenta atrás, cuándo se da la salida, cuándo se puede pausar, reiniciar o abandonar y cuándo se abren los
 // resultados. Quien la use (main.js) solo traduce eventos y dibuja.
 import { GameState } from './gameState.js';
 import { stepRace } from './race.js';
@@ -9,7 +10,8 @@ import { requireTrackDefinition } from './trackCatalog.js';
 import { requireLapOption } from './lapOptions.js';
 import { createRaceFromSetup, createRaceSetup, defaultRaceSetup } from './raceSetup.js';
 
-// Estados en los que la simulación avanza. En PAUSA (E7) y fuera de la carrera no avanza nada.
+// Estados en los que la simulación avanza. En PAUSA y fuera de la carrera no avanza nada: todos los relojes de
+// la lógica van en tiempo de simulación, así que la pausa los congela (RF-026, RN-04).
 // RESULTADOS sigue avanzando: el coche del jugador rueda por inercia tras terminar (RN-03, RF-025).
 const SIMULATED_STATES = new Set([GameState.CUENTA_ATRAS, GameState.EN_CARRERA, GameState.RESULTADOS]);
 
@@ -104,7 +106,7 @@ export class RaceSession {
 
   /**
    * Configuración confirmada de la carrera en curso, de la que sale la carrera; `null` fuera de ella.
-   * Repetir la carrera la reutiliza (RF-057) y volver al menú o a la selección la descarta.
+   * Repetir (RF-057) o reiniciar (RF-026) la carrera la reutiliza; volver al menú o a la selección la descarta.
    */
   get confirmedSetup() {
     return this.#confirmedSetup;
@@ -148,8 +150,8 @@ export class RaceSession {
 
   #handleChange(from, to) {
     if (to === GameState.PARRILLA) {
-      // Al confirmar la selección se fija la configuración; al repetir desde resultados (RF-057) se
-      // reutiliza la ya confirmada. La carrera sale siempre de ella (RF-007).
+      // Al confirmar la selección se fija la configuración; al repetir desde resultados (RF-057) o reiniciar
+      // desde la pausa (RF-026) se reutiliza la ya confirmada. La carrera sale siempre de ella (RF-007).
       if (from === GameState.SELECCION) this.#confirmedSetup = this.pendingSetup;
       this.#race = createRaceFromSetup(this.#config, this.#confirmedSetup, this.#random);
     } else if (to === GameState.MENU || to === GameState.SELECCION) {
@@ -160,6 +162,53 @@ export class RaceSession {
       // desde los resultados conserva las últimas elegidas.
       if (to === GameState.MENU) this.#resetChoices();
     }
+  }
+
+  /**
+   * Pausa la carrera (RF-026). Solo se puede en `EN_CARRERA`: en cualquier otro estado no hace nada.
+   * @returns {boolean} si se ha pausado
+   */
+  pause() {
+    if (this.#stateMachine.state !== GameState.EN_CARRERA) return false;
+    this.#stateMachine.pause();
+    return true;
+  }
+
+  /**
+   * Reanuda la carrera pausada donde estaba. Fuera de `PAUSA` no hace nada.
+   * @returns {boolean} si se ha reanudado
+   */
+  resume() {
+    if (this.#stateMachine.state !== GameState.PAUSA) return false;
+    this.#stateMachine.resume();
+    return true;
+  }
+
+  /**
+   * Reinicia la carrera pausada: una carrera nueva con la configuración confirmada, desde la parrilla y con su
+   * cuenta atrás (RF-026). Fuera de `PAUSA` no hace nada.
+   * @returns {boolean} si se ha reiniciado
+   */
+  restart() {
+    if (this.#stateMachine.state !== GameState.PAUSA) return false;
+    this.#stateMachine.restartRace();
+    return true;
+  }
+
+  /**
+   * Abandona la carrera pausada: se descarta sin resultados y se vuelve al menú principal (RF-026, RF-008).
+   * Fuera de `PAUSA` no hace nada.
+   * @returns {boolean} si se ha abandonado
+   */
+  abandon() {
+    if (this.#stateMachine.state !== GameState.PAUSA) return false;
+    this.#stateMachine.abandonRace();
+    return true;
+  }
+
+  /** Lo que hace la tecla de pausa: pausa en `EN_CARRERA`, reanuda en `PAUSA` y nada en el resto. */
+  togglePause() {
+    return this.pause() || this.resume();
   }
 
   /**

@@ -9,15 +9,15 @@ Al abrir el juego ves el título «Crash Circuit» y el botón «Empezar». El b
 - Con el ratón: haz clic en «Empezar».
 - Con el teclado: pulsa Intro o Espacio.
 
-Al pulsar «Empezar» se abre la pantalla para elegir coche (ver «Elegir coche») después la de circuito (ver «Elegir circuito y vueltas») y por último un resumen (ver «Resumen y salida»). La escena se adapta si cambias el tamaño de la ventana. Cuando termines la carrera podrás volver al menú desde la pantalla de resultados (ver «Fin de carrera y resultados»).
+Al pulsar «Empezar» se abre la pantalla para elegir coche (ver «Elegir coche») después la de circuito (ver «Elegir circuito y vueltas») y por último un resumen (ver «Resumen y salida»). La escena se adapta si cambias el tamaño de la ventana. Puedes volver al menú desde la pantalla de resultados, al terminar la carrera (ver «Fin de carrera y resultados»), con «Volver» al elegir coche, o abandonando la carrera desde la pausa (ver «Pausa»).
 
 ## Elegir coche
 
-Tras pulsar «Empezar» aparece «Elige tu coche». Ves el coche elegido girando sobre una plataforma y, debajo, cuatro opciones: Rayo, Bruma, Trueno y Jade. Cada una muestra su nombre y una muestra de sus colores.
+Tras pulsar «Empezar» en el menú, o «Elegir otra carrera» en los resultados, aparece «Elige tu coche». Ves el coche elegido girando sobre una plataforma y, debajo, cuatro opciones: Rayo, Bruma, Trueno y Jade. Cada una muestra su nombre y una muestra de sus colores.
 
 - Con el ratón: haz clic en la opción que quieras.
 - Con el teclado: usa las flechas izquierda y derecha para pasar de un coche a otro. Al llegar al último, vuelves al primero.
-- La opción elegida se ve resaltada y es la que gira en la plataforma. Al principio está elegido el primero.
+- La opción elegida se ve resaltada y es la que gira en la plataforma. Si vienes del menú, está elegido el primero; si vienes de «Elegir otra carrera», el de tu última carrera.
 - «Siguiente» (o Intro) guarda el coche y pasa a elegir circuito (ver «Elegir circuito y vueltas»).
 - «Volver» te lleva de nuevo al menú. Al volver al menú, la elección se borra: si vuelves a pulsar «Empezar», parte otra vez del coche por defecto (el primero).
 
@@ -36,7 +36,7 @@ Tras elegir coche y pulsar «Siguiente» aparece «Elige tu circuito», con cuat
 
 - Con el ratón: haz clic en el circuito que quieras.
 - Con el teclado: usa las flechas izquierda y derecha para pasar de uno a otro.
-- La opción elegida se ve resaltada. Al principio está elegido «Ribera».
+- La opción elegida se ve resaltada. Si vienes del menú, está elegido «Ribera»; con «Elegir otra carrera», el de tu última carrera.
 - «Siguiente» (o Intro) pasa al resumen con el circuito y las vueltas elegidos (ver «Resumen y salida»). Todavía no empieza la carrera.
 - «Volver» te lleva de nuevo a elegir coche.
 
@@ -46,7 +46,7 @@ En la misma pantalla, bajo los circuitos, aparece «Vueltas» con cuatro opcione
 
 - Con el ratón: haz clic en el número que quieras.
 - Con el teclado: Tab pasa de los circuitos a las vueltas y al revés; las flechas izquierda y derecha cambian de opción dentro del grupo en el que estés.
-- La opción elegida se ve resaltada. Al principio está elegida 1 vuelta.
+- La opción elegida se ve resaltada. Si vienes del menú, está elegida 1 vuelta; con «Elegir otra carrera», las de tu última carrera.
 - No hay otros valores: solo se puede correr 1, 3, 5 o 10 vueltas.
 
 La vuelta preseleccionada puede cambiar tras probar el juego.
@@ -70,7 +70,7 @@ Cada carrera tiene diez participantes: tú y nueve pilotos controlados por el ju
 - Los nueve rivales son siempre los mismos, con el mismo nombre, en las 64 combinaciones. Sus nombres son provisionales y pueden cambiar. Durante la carrera no se muestran; aparecen en la pantalla de resultados.
 - Los rivales conducen coches de los mismos cuatro modelos que puedes elegir tú. Se ven distintos, pero rinden igual que el tuyo.
 - Todos reciben la señal de salida a la vez. Antes de la señal nadie se mueve ni suma progreso.
-- Si repites la carrera o empiezas otra, la parrilla se monta de nuevo con los diez coches.
+- Si repites o reinicias la carrera, o empiezas otra, la parrilla se monta de nuevo con los diez coches.
 
 Los diez coches son sólidos: no se pueden atravesar (ver «Choques entre coches»).
 
@@ -91,7 +91,7 @@ Los valores de exigencia de cada circuito son iniciales y pueden cambiar tras pr
 
 ## Controles
 
-Se juega solo con las flechas del teclado. Mientras estás en la carrera, las flechas no mueven la página ni hacen nada más en el navegador.
+Se conduce solo con las flechas del teclado. Además, Esc o P pausan la carrera (ver «Pausa»). Mientras estás en la carrera, las flechas no mueven la página ni hacen nada más en el navegador.
 
 | Flecha | Qué hace |
 |---|---|
@@ -111,6 +111,34 @@ Cómo se conduce:
 
 No puedes conducir hasta la señal de salida. Puedes chocar con el muro y los obstáculos (ver «Muro y obstáculos») y con los demás coches (ver «Choques entre coches»), y los golpes dejan daños (ver «Golpes y daños»). Un golpe fuerte destruye tu coche y las flechas dejan de responder hasta que reaparece, 3 segundos después (ver «Coche destruido»). Los valores de conducción (velocidad máxima, aceleración, giro) son iniciales y pueden cambiar tras probarlos.
 
+## Pausa
+
+Durante la carrera, pulsa **Esc** o **P** para pararlo todo. Aparece el menú «Pausa» con tres botones, «Reanudar», «Reiniciar» y «Abandonar», y la carrera se sigue viendo detrás, oscurecida.
+
+- Se detienen los diez coches, el cronómetro, las esperas de los coches destruidos, la protección tras reaparecer, los efectos y los plazos de los puntos extra.
+- Las flechas no mueven tu coche mientras dura la pausa.
+- Para elegir una opción, haz clic en ella. Con el teclado, Tab pasa de un botón a otro e Intro o Espacio pulsa el seleccionado. «Reanudar» está seleccionado al abrirse el menú.
+- Para seguir, usa «Reanudar» o vuelve a pulsar Esc o P.
+- Si haces clic en la zona oscura del menú, ningún botón queda seleccionado e Intro y Espacio no hacen nada. Pulsa Tab para volver a «Reanudar», o usa el clic, Esc o P.
+- Al reanudar, la carrera sigue justo donde estaba. El tiempo en pausa no cuenta para nada.
+- Las flechas que tenías pulsadas al pausar se olvidan. Vuelve a pulsarlas al reanudar.
+- Solo se puede pausar con la carrera en marcha, desde la señal de salida. No funciona durante la cuenta atrás ni en los resultados.
+- Mantener pulsada la tecla de pausa no alterna entre pausa y carrera.
+- Las combinaciones con Ctrl, Alt o la tecla Meta (por ejemplo, Ctrl+P) no pausan: siguen siendo atajos del navegador.
+- El juego no abre el menú de pausa por su cuenta al cambiar de pestaña o de ventana.
+- En pausa no se oye nada. Al reanudar vuelve el sonido (ver «Sonido»).
+
+### Reiniciar o abandonar
+
+Ninguna de las dos opciones pide confirmación. Lo que llevabas de carrera se pierde.
+
+- **Reiniciar:** empieza de cero con el mismo coche, circuito y número de vueltas. Los diez coches vuelven a la parrilla, sin daños, y hay una nueva cuenta atrás. El cronómetro, las vueltas y los puntos se ponen a cero. Los rivales vuelven a conducir con pequeñas variaciones, así que la carrera no se repite igual.
+- **Abandonar:** vuelve al menú principal sin recargar la página. No hay pantalla de resultados ni puntuación. La selección se borra: al pulsar «Empezar», el coche, el circuito y las vueltas parten de sus valores por defecto.
+
+Si mantienes pulsada Intro sobre «Abandonar», te quedas en el menú principal: no se activa «Empezar».
+
+Las teclas de pausa son un valor inicial y pueden cambiar.
+
 ## Salirse de la calzada
 
 Salirte de la carretera te hace ir más despacio. Vale igual para ti y para los rivales, con cualquier coche y en los cuatro circuitos.
@@ -119,7 +147,7 @@ Salirte de la carretera te hace ir más despacio. Vale igual para ti y para los 
 - Si sales deprisa, el coche frena solo hasta quedarse en menos de la mitad de la velocidad máxima, aunque sigas acelerando.
 - Fuera también aceleras menos. La marcha atrás es igualmente más lenta.
 - Puedes girar y frenar como siempre para volver. En el asfalto recuperas la aceleración y la velocidad normales.
-- No hay penalización de puntos, ni aviso en pantalla o sonido.
+- No hay penalización de puntos, ni aviso en pantalla, ni un sonido propio.
 
 Además, mientras estás fuera no avanzas en la carrera:
 
@@ -149,7 +177,7 @@ Para volver a la pista, gira y sigue. Si te quedas atascado de frente, suelta la
 
 - Las mismas reglas valen para ti y para los rivales, con cualquier coche.
 - Rebotar no te hace avanzar en la carrera ni sumar vueltas.
-- Los golpes dejan daños en el coche (ver «Golpes y daños»), y uno fuerte lo destruye (ver «Coche destruido»). Solo restan puntos si el golpe destruye tu coche (ver «Puntos»). No tienen sonido.
+- Los golpes dejan daños en el coche (ver «Golpes y daños»), y uno fuerte lo destruye (ver «Coche destruido»). Solo restan puntos si el golpe destruye tu coche (ver «Puntos»). Los golpes se oyen (ver «Sonido»).
 
 La forma de los obstáculos, su posición y la fuerza del rebote son iniciales y pueden cambiar tras probar el juego.
 
@@ -180,7 +208,7 @@ Las reglas son las mismas para los diez, con cualquier modelo.
 
 **Coches que ya han terminado:** se paran en la calzada, pasada la meta, y siguen siendo sólidos. Si chocas fuerte contra uno, quedáis destruidos los dos (salvo el que esté protegido). El que ya había terminado reaparece junto a la meta, pegado a un borde de la calzada (ver «Reaparición de un coche que ya había terminado»). Si aún estás corriendo (por ejemplo, porque te han doblado), puede que tengas que rodearlos. Si hay varios en fila, no podrás apartarlos: da marcha atrás y pasa por un lado.
 
-Los choques dejan daños (ver «Golpes y daños»), y los fuertes destruyen los coches (ver «Coche destruido»). Solo restan puntos si destruyen tu coche (ver «Puntos»). No tienen sonido. La fuerza de los choques es inicial y puede cambiar tras probar el juego.
+Los choques dejan daños (ver «Golpes y daños»), y los fuertes destruyen los coches (ver «Coche destruido»). Solo restan puntos si destruyen tu coche (ver «Puntos»). Los choques se oyen (ver «Sonido»). La fuerza de los choques es inicial y puede cambiar tras probar el juego.
 
 ## Golpes y daños
 
@@ -203,7 +231,7 @@ Cada golpe contra otro coche, el muro o un obstáculo es leve o fuerte. Depende 
 - Las marcas se quedan hasta el final de la carrera, o hasta que el coche se destruye y reaparece como nuevo. Muchos golpes leves seguidos nunca destruyen el coche.
 - El daño de los golpes leves es solo de aspecto: después, el coche acelera, corre y gira igual que antes.
 - Las reglas son las mismas para ti y para los rivales, con cualquier coche.
-- Al pulsar «Repetir» o empezar otra carrera, todos los coches salen sin daños.
+- Al pulsar «Repetir» o «Reiniciar», o al empezar otra carrera, todos los coches salen sin daños.
 
 Estos valores son iniciales y pueden cambiar tras probar el juego.
 
@@ -213,14 +241,14 @@ Un golpe fuerte contra otro coche, el muro o un obstáculo destruye el coche. Se
 
 - El coche se queda parado donde ha chocado durante 3 segundos.
 - Si es el tuyo, las flechas no responden en ese tiempo. Si es un rival, deja de conducir.
-- El cronómetro sigue contando.
+- El cronómetro sigue contando. Si pausas la carrera, la espera también se detiene (ver «Pausa»).
 - Mientras está destruido no suma avance. Los demás pueden adelantarlo en la clasificación.
 - No es un abandono: sigue contando entre los diez participantes.
 - Los demás coches pueden pasar a través de él: mientras está destruido no es un obstáculo.
 - Las reglas de destrucción, espera, reaparición y protección son las mismas para ti y para los nueve rivales, con cualquier coche.
 - Puede haber varios coches destruidos a la vez. Por ejemplo, los dos de un choque fuerte. Cada uno cumple su espera y reaparece en su propio sitio. En la carrera siguen siempre los mismos diez participantes.
-- Cada destrucción resta puntos una vez (ver «Puntos»). No tiene sonido.
-- «Repetir» y las carreras nuevas empiezan con todos los coches intactos y sin protección.
+- Cada destrucción resta puntos una vez (ver «Puntos»). Suena una explosión y, mientras tu coche está destruido, su motor calla (ver «Sonido»).
+- «Repetir», «Reiniciar» y las carreras nuevas empiezan con todos los coches intactos y sin protección.
 
 ### Cómo se ve la destrucción
 
@@ -303,8 +331,8 @@ El marcador «Puntos» suma los puntos de tu puesto y los puntos extra por adela
 - Cada destrucción resta 10 puntos, una sola vez, aunque el choque dure o recibas varios golpes a la vez. Después reapareces y sigues corriendo (ver «Coche destruido»).
 - El total puede ser negativo. Por ejemplo, si vas último, sin puntos extra, y te destruyes, verás «Puntos -5».
 - Al cruzar tu meta final, tu puntuación queda cerrada: los puntos de tu puesto de llegada, más los extra por adelantar y por mejorar tu vuelta, menos las penalizaciones. Los golpes posteriores no restan.
-- Los rivales puntúan con las mismas reglas, pero solo ves tus puntos.
-- «Repetir» y las carreras nuevas empiezan de cero.
+- Los rivales puntúan con las mismas reglas. Durante la carrera solo ves tus puntos; los de todos aparecen al terminar (ver «Clasificación de los diez»).
+- «Repetir», «Reiniciar» y las carreras nuevas empiezan de cero.
 
 **Puntos extra por adelantar:**
 
@@ -332,7 +360,7 @@ Cada vez que completas una vuelta más rápida que tu mejor vuelta anterior, sum
 - Solo cuentan las vueltas válidas (ver «Vueltas»). Si cruzas la meta sin haber pasado por todos los puntos de control, no sumas y el tiempo de esa vuelta sigue corriendo.
 - Si tu coche queda destruido, el tiempo que pasas parado cuenta dentro de esa vuelta.
 
-Al terminar, la pantalla de resultados muestra tu total y de dónde sale (ver «Tus puntos en los resultados»). Los valores de la tabla, los puntos extra, los 2 segundos, el límite de una vez por rival, la mejora mínima de una centésima y la penalización son iniciales y pueden cambiar tras probar el juego.
+Al terminar, la pantalla de resultados muestra los puntos de los diez (ver «Clasificación de los diez») y de dónde sale tu total (ver «Tus puntos en los resultados»). Los valores de la tabla, los puntos extra, los 2 segundos, el límite de una vez por rival, la mejora mínima de una centésima y la penalización son iniciales y pueden cambiar tras probar el juego.
 
 **Diferencia con el líder:**
 
@@ -383,7 +411,32 @@ Al pulsar «¡A correr!», tu coche espera en la parrilla con los de los rivales
 - Arriba a la izquierda, bajo la posición, los puntos, la diferencia con el líder y la vuelta, hay un cronómetro con formato minutos:segundos.centésimas (por ejemplo, 00:12.34). Marca 00:00.00 durante la cuenta atrás y empieza a contar en la señal de salida.
 - El cronómetro sigue el tiempo del juego. Si el navegador va a trompicones, puede ir algo por detrás del reloj real.
 
-La duración de la cuenta atrás es un valor inicial y puede cambiar tras probarla. Todavía no hay sonido en la cuenta atrás ni pausa.
+La duración de la cuenta atrás es un valor inicial y puede cambiar tras probarla. Cada número y la salida suenan (ver «Sonido»). Durante la cuenta atrás no se puede pausar (ver «Pausa»).
+
+## Sonido
+
+El juego tiene efectos de sonido y no tiene música. En el menú, en la selección y en el resumen no se oye nada.
+
+- **Cuenta atrás:** un pitido con cada número: 3, 2 y 1.
+- **Salida:** un pitido más agudo y largo, a la vez que aparece «¡YA!».
+- **Motor:** desde la señal de salida oyes el motor de tu coche, también cuando está parado. Su tono y su volumen suben al ir más rápido y bajan al frenar. Los motores de los rivales no se oyen.
+- **Derrape:** tu coche chirría al girar con fuerza a mucha velocidad (desde unos 100 km/h) o cuando un golpe lo desplaza con fuerza de costado. Suena mientras dura el derrape. Los derrapes de los rivales no se oyen.
+- **Golpes:** suenan los choques contra otros coches, el muro y los obstáculos. Cuanto más rápido es el impacto, más fuerte suena. El golpe fuerte suena además más grave y largo. Un contacto muy suave no suena.
+- **Explosión:** cada coche destruido, tuyo o rival, suena con una explosión, una sola vez por accidente. Por eso un golpe fuerte se oye junto con la explosión.
+- **Rivales:** sus golpes y explosiones suenan más bajos cuanto más lejos están de ti. Muy lejos (desde unos 180 m) no se oyen.
+- **Coche destruido:** tu motor calla hasta que reapareces.
+- **Coche protegido:** mientras parpadea tras reaparecer no se destruye, así que un golpe fuerte le suena como uno leve y sin explosión.
+- **Pausa:** todo calla. Al reanudar vuelve el motor, y el derrape si tu coche sigue derrapando. Los golpes y explosiones que sonaban al pausar no se repiten. Puede oírse el resto del final de un derrape o del pitido de salida, si pausas justo entonces.
+- **Pestaña oculta:** si cambias a otra pestaña o minimizas la ventana, el sonido calla. Al regresar, sigue lo que estaba sonando.
+- **Resultados, «Reiniciar» y «Abandonar»:** el sonido de la carrera se detiene. «Repetir», «Elegir otra carrera» y «Menú» tampoco arrastran sonidos. En una carrera nueva los sonidos empiezan de cero.
+
+Para que no se amontonen, un coche que roza o empuja no suena sin parar: deja un cuarto de segundo entre golpe y golpe. Un choque entre dos coches suena como un solo golpe. Suenan como mucho 8 golpes y explosiones a la vez; si hay más, tienen preferencia los que más se oyen.
+
+El navegador solo deja sonar después de que hagas un clic o pulses una tecla, como al usar «Empezar». Si el navegador bloquea el sonido o no puede reproducirlo, el juego funciona igual, en silencio.
+
+El juego no tiene control de volumen ni botón para silenciarlo: usa el volumen de tu ordenador.
+
+Los sonidos, sus volúmenes, las velocidades y distancias a partir de las que se oyen y el máximo de sonidos a la vez son iniciales y pueden cambiar tras probar el juego.
 
 ## Vueltas
 
@@ -417,9 +470,30 @@ La pantalla de resultados muestra:
 - **Tu puesto:** tu posición sobre diez, por ejemplo «4 de 10».
 - **Tu tiempo.**
 - **Tus puntos:** el total y de dónde sale (ver «Tus puntos en los resultados»).
-- **Llegaron antes que tú:** una lista con el puesto, el nombre y el tiempo real de cada piloto que cruzó la meta antes que tú. Si has ganado, no hay lista.
+- **Clasificación:** una tabla con los diez pilotos (ver «Clasificación de los diez»).
 
 Si la ventana es baja y no cabe todo, puedes desplazar la pantalla.
+
+### Clasificación de los diez
+
+La tabla muestra el puesto, el nombre, el tiempo y los puntos de cada piloto. Tu fila está resaltada en amarillo.
+
+- **Tiempo real:** es el de quienes ya habían cruzado la meta cuando terminaste, tú incluido. Van primero, por orden de llegada. Estos tiempos nunca se modifican.
+- **Tiempo estimado:** es el de los rivales que seguían en pista. Se ve en cursiva, en azul claro y con la palabra «estimado» al lado. Van detrás de los tiempos reales, del más rápido al más lento.
+- La estimación se calcula con lo que le faltaba a cada rival y el ritmo que llevaba en los últimos momentos. Un rival parado o destruido recibe un tiempo estimado más alto de lo que le daría su ritmo normal.
+- Un tiempo estimado no es un resultado real: si el rival hubiera terminado, su tiempo y su puesto podrían haber sido otros. Siempre es mayor que el tuyo.
+- Si terminas el último, los diez tiempos son reales.
+
+**Puntos de cada piloto:**
+
+- La columna «Puntos» suma los puntos del puesto que ocupa en la tabla y los extra, y resta las penalizaciones. Las reglas son las mismas para los diez (ver «Puntos»).
+- Los puntos de quienes tienen tiempo estimado llevan la palabra «provisional», en cursiva y en azul claro. Su puesto es una estimación, así que sus puntos no son definitivos.
+- A esos rivales solo se les estima el puesto. Sus puntos extra y penalizaciones son los que tenían cuando terminaste; no se calcula lo que podrían haber ganado o perdido después.
+- Los puntos de quienes ya habían llegado, tú incluido, no son provisionales.
+- Tus puntos en la tabla son los mismos que el total de «Tus puntos».
+- De los rivales solo se ve el total, no de dónde sale.
+
+La forma de calcular las estimaciones es inicial y puede cambiar tras probar el juego.
 
 ### Tus puntos en los resultados
 
@@ -435,22 +509,25 @@ El apartado «Tus puntos» tiene siempre cuatro filas y el total:
 
 - El número entre paréntesis son las veces que ha puntuado o restado. Los adelantamientos que no dan puntos extra no se cuentan.
 - Una fila sin puntos muestra «0». El total puede ser negativo.
-- **El total puede no coincidir con lo último que viste durante la carrera.** El marcador desaparece en el mismo instante en que cruzas la meta. Si justo entonces cambia tu puesto o mejoras tu mejor vuelta en la última vuelta, esos puntos los ves por primera vez en los resultados.
-- Solo se muestran tus puntos, no los de los rivales.
+- **El total puede no coincidir con lo último que viste durante la carrera.** El marcador desaparece en el mismo instante en que cruzas la meta. Si justo entonces cambia tu puesto o mejoras tu mejor vuelta en la última vuelta, esos puntos los ves por primera vez en los resultados, tanto en la tabla como en «Tus puntos».
+- Este desglose es solo el tuyo.
 
 Las reglas de cada tipo de puntos están en «Puntos».
 
-Los resultados se fijan en el momento en que se abren. Los rivales que cruzan la meta después de ti, mientras tu coche se detiene, no aparecen. Sus tiempos reales nunca se modifican.
+Los resultados se fijan en el momento en que se abren. La tabla no cambia después: un rival que cruza la meta mientras ves los resultados sigue apareciendo con su tiempo estimado y sus puntos provisionales.
 
-En la pantalla de resultados hay dos botones. Se activan con el ratón o con el teclado (Tab cambia de botón; Intro o Espacio lo pulsa). «Repetir» está seleccionado al abrirse.
+En la pantalla de resultados hay tres botones: «Repetir», «Elegir otra carrera» y «Menú». Se activan con el ratón o con el teclado (Tab cambia de botón; Intro o Espacio lo pulsa). «Repetir» está seleccionado al abrirse.
 
-- **Repetir:** empieza una carrera nueva con la misma configuración: el mismo coche, el mismo circuito y el mismo número de vueltas. El coche vuelve a la parrilla, hay una nueva cuenta atrás y el cronómetro y las vueltas empiezan de cero.
+- **Repetir:** empieza una carrera nueva con la misma configuración: el mismo coche, el mismo circuito y el mismo número de vueltas. El coche vuelve a la parrilla, hay una nueva cuenta atrás y el cronómetro y las vueltas empiezan de cero. Los daños y los puntos también se ponen a cero. Los rivales vuelven a conducir con pequeñas variaciones.
+- **Elegir otra carrera:** te lleva directamente a elegir coche, sin pasar por el menú ni recargar la página. El coche, el circuito y las vueltas de tu última carrera siguen marcados, así que puedes cambiar solo lo que quieras. Los pasos son los de siempre: coche, circuito y vueltas, y resumen. La carrera nueva empieza de cero. Si pulsas «Volver» en la pantalla del coche, vas al menú y la selección se borra.
 - **Menú:** vuelve al menú principal sin recargar la página. No se conserva nada de la carrera anterior. La selección se borra: si vuelves a empezar sin recargar, el coche, el circuito y las vueltas parten de nuevo de sus valores por defecto (primer coche, «Ribera» y 1 vuelta).
 
-El juego no guarda nada: si recargas la página, vuelves al menú y no queda ningún resultado anterior ni tu elección de coche, circuito y vueltas. Por ahora los resultados solo incluyen a quienes llegaron antes que tú; no hay clasificación completa de los diez, ni sus puntos, ni tiempos estimados de los demás. Eso llegará en entregas posteriores.
+Mantener Intro pulsada sobre «Menú» o «Elegir otra carrera» no salta a la pantalla siguiente.
+
+El juego no guarda nada: si recargas la página, vuelves al menú y no queda ningún resultado anterior ni tu elección de coche, circuito y vueltas.
 
 ## Qué falta
 
-Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto y el desglose de tus puntos, pero todavía no hay sonido de los golpes ni clasificación completa. Se irán añadiendo en las próximas entregas.
+Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto, la clasificación de los diez con sus puntos y el desglose de los tuyos, y la carrera se puede pausar, reiniciar o abandonar, desde los resultados puedes repetirla o elegir otra, y suenan la cuenta atrás, la salida, el motor y los derrapes de tu coche, los choques y las explosiones. Se irán añadiendo en las próximas entregas.
 
 Para abrir el juego, mira el [README](../../README.md).

@@ -13,6 +13,7 @@ import { awardFastLap, awardOvertake, createScore, penalizeAccident, scorePositi
 import { ResultsScreen } from '../src/ui/resultsScreen.js';
 import { autopilot } from './helpers/autopilot.js';
 import { DT } from './helpers/accidents.js';
+import { allElements, findByClass, withFakeDocument } from './helpers/fakeDocument.js';
 import { playerPilot } from './helpers/playerPilot.js';
 
 const SCORING = CONFIG.scoring;
@@ -99,34 +100,10 @@ test('los textos del desglose salen de CONFIG.ui.results y no están fijos fuera
   assert.equal(view.rows[2].valueText, `${SCORING.fastLapBonus} más`);
 });
 
-/** DOM mínimo: lo que usa `ResultsScreen`. */
-function fakeElement() {
-  return {
-    children: [],
-    textContent: '',
-    className: '',
-    append(...nodes) {
-      this.children.push(...nodes);
-    },
-    replaceChildren(...nodes) {
-      this.children = nodes;
-    },
-    setAttribute() {},
-    addEventListener() {},
-    removeEventListener() {},
-    focus() {},
-    remove() {},
-  };
-}
-
 test('la pantalla pinta el desglose que recibe y lo sustituye entero en la carrera siguiente', () => {
-  const previous = globalThis.document;
-  globalThis.document = { createElement: fakeElement };
-  try {
-    const container = fakeElement();
+  withFakeDocument((container) => {
     const screen = new ResultsScreen(container, RESULTS, { onRepeat() {}, onMenu() {} });
-    const all = (node) => [node, ...node.children.flatMap(all)];
-    const find = (className) => all(container).filter((node) => node.className.split(' ').includes(className));
+    const find = (className) => findByClass(container, className);
     const rows = () => find('results__score-row').map((row) => row.children.map((cell) => cell.textContent));
     const total = () => find('results__total')[0].children.map((cell) => cell.textContent);
 
@@ -137,11 +114,8 @@ test('la pantalla pinta el desglose que recibe y lo sustituye entero en la carre
       assert.deepEqual(total(), [TEXTS.totalLabel, view.score.totalText]);
     }
     assert.equal(rows().length, 4);
-    assert.ok(all(container).some((node) => node.textContent === TEXTS.title));
-  } finally {
-    if (previous === undefined) delete globalThis.document;
-    else globalThis.document = previous;
-  }
+    assert.ok(allElements(container).some((node) => node.textContent === TEXTS.title));
+  });
 });
 
 test('al volver al menú, la carrera siguiente empieza con los puntos y el desglose a cero (RF-057)', () => {

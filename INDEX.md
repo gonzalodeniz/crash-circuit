@@ -18,7 +18,7 @@
 - `src/index.html`: página de arranque con el lienzo `#game-canvas`.
 - `src/styles.css`: estilos; el lienzo ocupa toda la ventana.
 - `src/main.js`: punto de entrada; traduce eventos del DOM y dibuja, sin decidir el flujo de la partida (de eso se encarga `raceSession.js`); arranca el bucle.
-- `src/config/config.js`: módulo único de configuración (valores «propuesta» incluidos, también los de la IA de los rivales, los de los choques, los del contacto entre coches, los de la intensidad de los golpes y el daño, los de la destrucción y los de la reaparición).
+- `src/config/config.js`: módulo único de configuración (valores «propuesta» incluidos, también los de la IA de los rivales, los de los choques, los del contacto entre coches, los de la intensidad de los golpes y el daño, los de la destrucción, los de la reaparición y los del sonido).
 - `src/logic/gameState.js`: estados del juego y máquina de estados, con el flujo `MENU -> SELECCION -> PARRILLA` (sin Three.js ni DOM).
 - `src/logic/trackCatalog.js`: consulta del catálogo de circuitos de la configuración (`trackDefinitions`, `findTrackDefinition`, `requireTrackDefinition`) y datos básicos para la selección (`trackSummary`, `trackSummaries`, `countCurves`) (sin Three.js ni DOM).
 - `src/logic/carModels.js`: consulta del catálogo de modelos de coche de la configuración (`carModels`, `findCarModel`, `requireCarModel`) (sin Three.js ni DOM).
@@ -30,6 +30,8 @@
 - `src/logic/aiDriver.js`: pilotos IA (`createRacingLine`, `createAiDriver`, `aiInput`, `aiLevel`): trayectoria predefinida de cada circuito con variaciones aleatorias acotadas, perfil de velocidades por nivel de dificultad, maniobra para salir de un atasco contra un objeto (`aiDrive`, `createAiRecovery`) y las cuatro entradas del jugador como única salida (sin Three.js ni DOM).
 - `src/logic/race.js`: crea la carrera (en el circuito y con las vueltas elegidos) con su lista de participantes colocados en la parrilla y el piloto IA de cada rival (`drivers`), define `ParticipantStatus` (estado de cada participante, distinto de `GameState`), `stepRace` (secuencia de pasos privados: reloj y salida, cada participante, ganador, clasificación y diferencia con el líder; avanza reloj y coches, con las entradas de la IA para los rivales, marca la llegada al completar las vueltas y registra el ganador en `race.winner`) y `raceTimeOf` (sin Three.js ni DOM).
 - `src/logic/scoring.js`: puntuación de cada participante (`createScore`, `scorePosition`, `penalizeAccident`, `updateScores`): puntos por puesto en vivo y de llegada, bonificaciones por adelantamiento y vuelta rápida, penalización por destrucción y componentes por separado (sin Three.js ni DOM).
+- `src/logic/raceSoundCues.js`: lo que la carrera pide que suene (`RaceSoundCues`, `SoundCue`): un aviso por cada número de la cuenta atrás y otro de salida, el valor del motor según la velocidad del jugador, el inicio y el fin de sus derrapes y los golpes y explosiones de los diez con su distancia al jugador (sin Three.js, DOM ni audio).
+- `src/audio/gameAudio.js`: sonido con la Web Audio API (`GameAudio`, `engineTone`, `distanceGain`): efectos sintetizados (pitidos, motor, derrape, golpes y explosiones), volumen según la distancia, máximo de choques a la vez, activación con la primera interacción, silencio en pausa y liberación de los sonidos.
 - `src/logic/lapTimes.js`: tiempos por vuelta (`createLapTimes`, `stepLapTimes`): vuelta en curso, mejor vuelta válida y si mejora la anterior, con las reglas antifraude (sin Three.js ni DOM).
 - `src/logic/overtakes.js`: adelantamientos puntuables (`createOvertakeTracker`, `stepOvertakes`): puesto ganado frente a un rival y mantenido un intervalo, con la regla antiabuso por rival (sin Three.js ni DOM).
 - `src/logic/hudData.js`: datos y textos del HUD de la carrera (`buildHudData`, `hudTexts`, `groundSpeed`): posición en la clasificación en vivo, puntos, diferencia con el líder, vuelta, tiempo de carrera y velocidad real del jugador en la unidad de `CONFIG.ui.hud` (sin Three.js ni DOM).
@@ -37,8 +39,9 @@
 - `src/logic/minimap.js`: datos del minimapa (`createMinimapTransform`, `buildMinimapLayout`, `minimapMarkers`): paso de las coordenadas del circuito a las del dibujo, trazado y un marcador por coche, con el del jugador encima (sin Three.js ni DOM).
 - `src/logic/textFormat.js`: sustitución de `{clave}` en las plantillas de textos (`fillTemplate`) (sin Three.js ni DOM).
 - `src/logic/standings.js`: clasificación en vivo de los diez participantes (`compareParticipants`, `rankParticipants`, `standingsOf`, `positionOf`): llegados por instante de llegada y por delante de los demás, el resto por progreso válido, desempate por hueco de parrilla (sin Three.js ni DOM).
-- `src/logic/raceResults.js`: resultados para el jugador (`buildRaceResults`, `resultsTexts`): ganador, puesto del jugador sobre diez, su tiempo, los participantes que llegaron antes con su tiempo real y el desglose de sus puntos, y los textos de la pantalla desde `CONFIG.ui.results` (sin Three.js ni DOM).
-- `src/logic/raceSession.js`: flujo de la partida (`RaceSession`): guarda el coche, el circuito y las vueltas elegidos, los pasos de la selección (coche, circuito y resumen; `confirmSelection`, `backSelection`) y la configuración confirmada, crea y descarta la carrera según el estado, avanza con `step` y aplica `beginCountdown`, `startGo` y `finishRace` (sin Three.js ni DOM).
+- `src/logic/estimation.js`: ritmo reciente de cada participante (`createPace`, `stepPace`, `stepPaces`) y clasificación final de los diez al terminar el jugador (`estimateFinishTime`, `buildFinalClassification`): tiempos reales de los llegados y proyectados del resto, y los puntos de cada uno en ese puesto (sin Three.js ni DOM).
+- `src/logic/raceResults.js`: resultados para el jugador (`buildRaceResults`, `resultsTexts`): ganador, puesto del jugador sobre diez, su tiempo, la clasificación de los diez con tiempos reales o estimados y sus puntos (provisionales si el tiempo es estimado) y el desglose de los del jugador, y los textos de la pantalla desde `CONFIG.ui.results` (sin Three.js ni DOM).
+- `src/logic/raceSession.js`: flujo de la partida (`RaceSession`): guarda el coche, el circuito y las vueltas elegidos, los pasos de la selección (coche, circuito y resumen; `confirmSelection`, `backSelection`) y la configuración confirmada, crea y descarta la carrera según el estado, avanza con `step` y aplica `beginCountdown`, `startGo` y `finishRace`, pausa y reanuda (`pause`, `resume`, `togglePause`) y, desde la pausa, reinicia o abandona (`restart`, `abandon`) (sin Three.js ni DOM).
 - `src/logic/raceClock.js`: cuenta atrás «3, 2, 1», señal de salida y cronómetro de carrera, avanzados con el paso de tiempo simulado (sin Three.js ni DOM).
 - `src/logic/scenery.js`: límite exterior y obstáculos sólidos de cada circuito (`buildScenery`): rectángulo que rodea el trazado y círculos colocados fuera de la calzada según la definición del circuito (sin Three.js ni DOM).
 - `src/logic/collisions.js`: colisiones de un coche con el límite y los obstáculos (`resolveSceneryCollision`, `touchesScenery`): detección continua y respuesta al golpe (rebote o desvío con pérdida de velocidad) (sin Three.js ni DOM).
@@ -49,15 +52,17 @@
 - `src/logic/progress.js`: progreso de carrera de un participante (RN-01): vueltas válidas, checkpoints en orden, distancia válida y contador «Vuelta X/Y» (sin Three.js ni DOM).
 - `src/logic/chaseCamera.js`: posición y punto de mira de la cámara de seguimiento a partir de la pose del coche (sin Three.js ni DOM).
 - `src/logic/driving.js`: modelo de conducción arcade (`createCarState`, `stepCar`, `inputFromKeys`); recibe entradas y un paso de tiempo (sin Three.js ni DOM).
-- `src/ui/keyboardInput.js`: captura de las flechas (DOM); evita las acciones del navegador mientras dura la carrera.
+- `src/ui/keyboardInput.js`: captura de las flechas y de las teclas de pausa (DOM); evita las acciones del navegador mientras dura la carrera.
+- `src/ui/pauseMenu.js`: menú de pausa (DOM) con las opciones «Reanudar», «Reiniciar» y «Abandonar».
 - `src/ui/raceHud.js`: HUD de la carrera (DOM); muestra la señal de la cuenta atrás, la posición, los puntos, la diferencia con el líder, la vuelta, el cronómetro y la velocidad con los textos que recibe.
 - `src/ui/raceMinimap.js`: minimapa de la carrera (DOM, SVG), arriba a la derecha; dibuja el circuito y los marcadores que recibe y reutiliza sus elementos entre carreras.
-- `src/ui/resultsScreen.js`: pantalla de resultados (DOM); muestra «Carrera terminada» con el ganador, el puesto y el tiempo del jugador, el desglose de sus puntos, los que llegaron antes que él y las opciones «Repetir» y «Menú».
+- `src/ui/resultsScreen.js`: pantalla de resultados (DOM); muestra «Carrera terminada» con el ganador, el puesto y el tiempo del jugador, la tabla de los diez con tiempos reales o «estimado» y puntos (con la marca «provisional»), el desglose de sus puntos y las opciones «Repetir», «Elegir otra carrera» y «Menú».
 - `src/ui/optionSelectionScreen.js`: pantalla genérica de selección (DOM); muestra opciones (ratón y flechas) en uno o dos grupos, marca la elegida, ignora la repetición de Intro y avisa con funciones de retorno.
 - `src/ui/carSelectionScreen.js`: primer paso de la selección (DOM); los cuatro modelos de coche como opciones, con su muestra de colores.
 - `src/ui/trackSelectionScreen.js`: segundo paso de la selección (DOM); los cuatro circuitos como opciones, con su dificultad, longitud y número de curvas, y debajo las opciones de vueltas (1, 3, 5, 10).
 - `src/ui/summaryScreen.js`: tercer paso de la selección (DOM); muestra el resumen de coche, circuito, dificultad y vueltas con «Volver» y «¡A correr!».
-- `src/ui/mainMenu.js`: menú principal (DOM); muestra el título y la opción «Empezar» y avisa con una función de retorno.
+- `src/ui/mainMenu.js`: menú principal (DOM); muestra el título y la opción «Empezar», ignora la repetición de Intro y avisa con una función de retorno.
+- `src/ui/ignoreRepeatedEnter.js`: escucha común que anula la repetición de Intro, para que una pulsación mantenida no active los botones de la pantalla siguiente (menú principal, selección y resumen).
 - `src/render/sceneRenderer.js`: escena y cámara de Three.js (recibe el renderizador y la ventana desde `main.js`, así se prueba sin WebGL); dibuja el circuito, la meta, el muro exterior, los obstáculos y los coches de la carrera, muestra la vista previa giratoria del coche en la selección y libera sus recursos.
 - `src/render/carMesh.js`: construye la malla de un coche a partir del aspecto de su modelo y devuelve los recursos que hay que liberar (no necesita WebGL).
 - `src/render/damageVisuals.js`: daño visual de un coche (marcas, carrocería ennegrecida, chispas, humo y aspecto de destruido) a partir del daño que decide la lógica (no necesita WebGL).
@@ -65,6 +70,17 @@
 
 ## `tests/` (pruebas automáticas, sin navegador)
 
+- `tests/raceSoundCues.test.js`: pruebas de los avisos de sonido de la lógica: cuenta atrás y salida sin duplicados, valor del motor según la velocidad y silencio en pausa y fuera de la carrera.
+- `tests/gameAudio.test.js`: pruebas del sonido con un Web Audio falso: activación, volúmenes y motor desde la configuración, derrape, golpes y explosiones, distancia y máximo de sonidos, pausa, liberación de nodos y audio bloqueado o ausente.
+- `tests/crashSoundCues.test.js`: pruebas de los avisos de derrape, golpe y explosión de la lógica: un inicio y un fin por derrape, golpes leves y fuertes, una explosión por destrucción, choques entre coches sin duplicar, distancia al jugador y silencio en pausa.
+- `tests/helpers/fakeAudioContext.js`: Web Audio mínimo para probar el sonido sin navegador (`createFakeAudioContext`). No es una prueba.
+- `tests/finalClassification.test.js`: pruebas de la clasificación final: estimación a partir del ritmo y sus límites, rival parado o destruido, orden y desempate, CA-08 con semilla, foto fija, carrera nueva a cero y la tabla de resultados.
+- `tests/classificationPoints.test.js`: pruebas de los puntos de la clasificación final: fórmula de llegados y estimados, puesto proyectado, marca de «provisional», coincidencia con el desglose y el HUD, tabla fija, carrera a cero y columnas de la pantalla.
+- `tests/helpers/finishedSession.js`: carrera completa con semilla hasta que termina el jugador, para las pruebas de resultados (`finishedSession`). No es una prueba.
+- `tests/helpers/fakeDocument.js`: DOM mínimo para probar las pantallas sin navegador, con escuchas que se pueden activar (`withFakeDocument`, `findByClass`, `dispatch`). No es una prueba.
+- `tests/helpers/sceneHarness.js`: `SceneRenderer` real con renderizador y ventana falsos y seguimiento de recursos liberados (`createHarness`, `resourcesOf`, `trackDisposals`). No es una prueba.
+- `tests/anotherRace.test.js`: pruebas de «Elegir otra carrera» y «Repetir» desde los resultados (nada de la carrera anterior), de las tres opciones de la pantalla y de la repetición de Intro.
+- `tests/fullExperience.test.js`: prueba de extremo a extremo de E7: menú, selección, carreras, pausa, repetir, reiniciar, abandonar y elegir otra carrera, con sonidos y recursos liberados en cada cambio.
 - `tests/helpers/autopilot.js`: piloto automático compartido de las pruebas (`autopilot`, `CORNERING_AUTOPILOT`): sigue la línea central con dos variantes, sin freno o con frenada en curva. No es una prueba (no termina en `.test.js`).
 - `tests/config.test.js`: pruebas del módulo de configuración.
 - `tests/track.test.js`: pruebas del trazado cerrado, la normalización de distancias (`wrapDistance`, `signedDistance`), la meta las posiciones de parrilla (los huecos no se solapan, comprobado con rectángulos de coche) y la búsqueda del punto más cercano con pista.
@@ -105,13 +121,15 @@
 - `tests/raceClock.test.js`: pruebas de la cuenta atrás, la señal de salida simultánea, la inmovilidad previa a la salida y el cronómetro.
 - `tests/progress.test.js`: pruebas de checkpoints y meta, vueltas válidas (CA-02), retroceso y zigzag sobre la meta, progreso monótono, contador de vueltas del HUD y una vuelta completa conduciendo con `stepRace` (con progreso exactamente quieto durante la cuenta atrás).
 - `tests/raceFinish.test.js`: pruebas de la llegada del jugador (RF-025: tiempo y progreso congelados, vueltas sin pasar del total), de los estados de resultados, repetir y menú de la máquina de estados, y de que no hay persistencia.
+- `tests/pause.test.js`: pruebas de pausar y reanudar: solo en `EN_CARRERA`, nada cambia en pausa, la carrera sigue como si no la hubiera habido, reaparición y protección congeladas, teclas de pausa y menú de pausa.
+- `tests/restartAbandon.test.js`: pruebas de reiniciar y abandonar desde la pausa: carrera reiniciada igual a una nueva, vuelta al menú sin resultados ni restos, carrera siguiente limpia y solo en `PAUSA`.
 - `tests/raceSession.test.js`: pruebas del flujo de la partida con la máquina de estados real (carrera creada al entrar en parrilla, nueva al repetir, descartada al volver al menú, salida y resultados una sola vez, sin avance en pausa) y de que `main.js` no repite esa lógica.
 - `tests/contentSecurityPolicy.test.js`: pruebas de la CSP del build (directivas mínimas, solo en build, sin scripts ni estilos en línea).
 - `tests/guardForks.test.js`: prueba del hook `.claude/hooks/guard.py` con un `gh` falso: bloquea `gh pr checkout` y `gh pr merge` de una PR de fork (o de origen no comprobable) y permite las del propio repositorio.
 - `tests/guardRamas.test.js`: prueba del hook `.claude/hooks/guard.py` con un `gh` falso para el flujo de ramas: `developer-teams` no hace commit ni push en `develop` ni en `main` y solo abre y fusiona PR contra `develop`; `doc-teams` trabaja solo en `develop`; `product-manager` solo crea y fusiona (con `--merge`) la PR de la entrega `develop` → `main` si su issue de aceptación existe y no tiene `requiere-decision`.
 - `tests/guardEnv.test.js`: prueba del hook `.claude/hooks/guard.py`: bloquea cualquier orden de Bash (para todos los roles) con un fichero `.env` o `.env.*` como argumento o redirección (`head .env`, `grep -r . .env`, `< .env`…) y permite `.env.example`.
 - `tests/gameState.test.js`: pruebas de los estados del juego y de la máquina de estados.
-- `tests/logicIsolation.test.js`: prueba única de la separación lógica/renderizado (RNF-05): recorre todos los ficheros de `src/logic/` y falla si dependen de Three.js, del DOM, de `render/`, de `ui/` o de relojes del navegador.
+- `tests/logicIsolation.test.js`: prueba única de la separación lógica/renderizado (RNF-05): recorre todos los ficheros de `src/logic/` y falla si dependen de Three.js, del DOM, de `render/`, de `ui/`, de `audio/`, de Web Audio o de relojes del navegador.
 
 ## `docs/user/`
 

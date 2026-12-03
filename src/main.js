@@ -11,9 +11,12 @@ import { raceSetupSummary } from './logic/raceSetup.js';
 import { computeChaseCamera } from './logic/chaseCamera.js';
 import { inputFromKeys } from './logic/driving.js';
 import { buildMinimapLayout, minimapMarkers } from './logic/minimap.js';
+import { RaceSoundCues } from './logic/raceSoundCues.js';
+import { GameAudio } from './audio/gameAudio.js';
 import { createCarSelectionScreen } from './ui/carSelectionScreen.js';
 import { KeyboardInput } from './ui/keyboardInput.js';
 import { MainMenu } from './ui/mainMenu.js';
+import { PauseMenu } from './ui/pauseMenu.js';
 import { RaceHud } from './ui/raceHud.js';
 import { RaceMinimap } from './ui/raceMinimap.js';
 import { ResultsScreen } from './ui/resultsScreen.js';
@@ -42,10 +45,25 @@ const sceneRenderer = new SceneRenderer(
 // Debe crearse antes que los demás oyentes: crea y descarta la carrera y encadena los estados (RNF-05).
 const session = new RaceSession(stateMachine, CONFIG);
 let lastTime = null;
-const keyboard = new KeyboardInput(CONFIG.controls);
+// Sonido: la lógica dice qué se oye (`soundCues`) y `audio` lo reproduce (RF-059, RNF-05).
+const soundCues = new RaceSoundCues(CONFIG);
+const audio = new GameAudio(CONFIG.audio);
+// El navegador solo deja sonar tras una interacción del jugador (RNF-09). En captura, para activarlo antes de
+// que la tecla o el clic hagan su efecto.
+for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, () => audio.unlock(), { capture: true });
+document.addEventListener('visibilitychange', () => audio.setHidden(document.hidden));
+stateMachine.onChange((from, to) => audio.handleStateChange(to));
+// La tecla de pausa solo avisa; la sesión decide si se puede pausar o reanudar (RF-026).
+const keyboard = new KeyboardInput(CONFIG.controls, { onPause: () => session.togglePause() });
 const hud = new RaceHud(document.body);
 const minimap = new RaceMinimap(document.body, CONFIG.ui.minimap);
 let minimapLayout = null; // trazado y transformación del minimapa de la carrera en curso
+// Se crea después del HUD y del minimapa para quedar por encima de ellos.
+const pauseMenu = new PauseMenu(document.body, CONFIG.ui.pause, {
+  onResume: () => session.resume(),
+  onRestart: () => session.restart(),
+  onAbandon: () => session.abandon(),
+});
 
 // El menú solo avisa; la máquina de estados decide (RNF-05).
 const mainMenu = new MainMenu(document.body, CONFIG.ui.menu, () => stateMachine.openSelection());
@@ -98,16 +116,26 @@ function showSelectionStep() {
   else summaryScreen.show(raceSetupSummary(CONFIG, session.pendingSetup));
 }
 
-// Igual que el menú: la pantalla de resultados solo avisa y la máquina de estados decide (RF-057, RF-008).
+// Igual que el menú: la pantalla de resultados solo avisa y la máquina de estados decide (RF-057, RF-058, RF-008).
 const resultsScreen = new ResultsScreen(document.body, CONFIG.ui.results, {
   onRepeat: () => stateMachine.repeatRace(),
+  onNewRace: () => stateMachine.chooseAnotherRace(),
   onMenu: () => stateMachine.backToMenu(),
 });
 
 // Solo muestra u oculta pantallas y crea o libera la escena; la lógica decide los estados (RNF-04, RNF-05).
 stateMachine.onChange((from, to) => {
-  if (to === GameState.PARRILLA) {
-    // También al repetir desde resultados: la sesión ya ha creado una carrera nueva (RF-057).
+  if (from === GameState.PAUSA) {
+    pauseMenu.hide();
+    keyboard.setPaused(false);
+    lastTime = null; // el primer fotograma no avanza: nada del tiempo en pausa llega a la simulación
+  }
+  if (to === GameState.PAUSA) {
+    keyboard.setPaused(true);
+    pauseMenu.show();
+  } else if (to === GameState.PARRILLA) {
+    // También al repetir desde resultados (RF-057) o reiniciar desde la pausa (RF-026): la sesión ya ha creado
+    // una carrera nueva y `buildRace` libera la escena anterior (RNF-04).
     selectionScreen.hide();
     trackSelectionScreen.hide();
     summaryScreen.hide();
@@ -127,6 +155,7 @@ stateMachine.onChange((from, to) => {
     const { race } = session;
     resultsScreen.show(resultsTexts(buildRaceResults(race), CONFIG.ui.results));
   } else if (to === GameState.MENU || to === GameState.SELECCION) {
+    // También al elegir otra carrera desde resultados (RF-058): se libera la escena de la anterior (RNF-04).
     keyboard.setEnabled(false);
     hud.hide();
     minimap.hide();
@@ -161,6 +190,8 @@ function frame(time) {
   } else if (stateMachine.state === GameState.SELECCION) {
     sceneRenderer.spinCarPreview(dt);
   }
+  // Fuera del `if`: sin carrera también calla el motor y se olvida la carrera descartada.
+  audio.update(soundCues.update(stateMachine.state, session.race));
   sceneRenderer.render();
   requestAnimationFrame(frame);
 }

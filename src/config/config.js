@@ -18,7 +18,7 @@ export const CONFIG = deepFreeze({
     steerRight: 'ArrowRight',
     accelerate: 'ArrowUp',
     brakeReverse: 'ArrowDown',
-    // Propuesta: pausa con Esc o P.
+    // Propuesta: pausa y reanudación con Esc o P (códigos `KeyboardEvent.code`).
     pause: ['Escape', 'KeyP'],
   },
 
@@ -48,9 +48,76 @@ export const CONFIG = deepFreeze({
     smoothingTime: 0.3, // s: constante del suavizado del valor mostrado (0 lo desactiva)
   },
 
+  // Tiempos estimados de quienes siguen en pista cuando termina el jugador (RF-055, RN-05,
+  // `logic/estimation.js`). El algoritmo y estos valores son propuestas iniciales, pendientes de calibrar (E8).
+  estimation: {
+    smoothingTime: 8, // s: constante de la media exponencial del ritmo reciente
+    minPace: 10, // m/s: ritmo mínimo con el que se proyecta (coche parado o destruido)
+    maxPace: 45, // m/s: ritmo máximo con el que se proyecta
+    minRemainingTime: 0.01, // s: lo mínimo que se le suma al cronómetro, para no igualar a una llegada real
+  },
+
   // Rendimiento: objetivo, no garantía (RNF-03).
   performance: {
     targetFps: 60,
+  },
+
+  // Sonido (RF-059): efectos sintetizados con la Web Audio API (sin ficheros de sonido ni música). Valores
+  // iniciales (propuestas), pendientes de calibrar en E8. Volúmenes de 0 a 1, frecuencias en Hz, tiempos en s.
+  audio: {
+    masterVolume: 0.7, // volumen general
+    // Pitido de cada número de la cuenta atrás y sonido de la salida (más agudo y largo). `wave` es la forma
+    // de onda del oscilador y `fade`, lo que tarda en entrar y en salir (menos de la mitad de `duration`).
+    countdown: { wave: 'square', frequency: 440, duration: 0.18, volume: 0.2, fade: 0.01 },
+    go: { wave: 'square', frequency: 880, duration: 0.6, volume: 0.25, fade: 0.02 },
+    // Motor del coche del jugador: cada rango va de parado (`idle`) a la velocidad máxima (`max`).
+    engine: {
+      wave: 'sawtooth',
+      subWave: 'square', // segundo oscilador, más grave
+      subRatio: 0.5, // su frecuencia respecto a la del principal
+      frequency: { idle: 55, max: 220 },
+      volume: { idle: 0.08, max: 0.18 },
+      cutoff: { idle: 400, max: 2000 }, // corte del filtro: más brillante cuanto más rápido
+      smoothing: 0.08, // constante de tiempo con la que el tono sigue a la velocidad
+    },
+    // Los derrapes, golpes y explosiones salen de un ruido generado al activar el sonido, de estos segundos,
+    // que se repite en bucle.
+    noiseDuration: 1,
+    // Derrape del coche del jugador. Empieza al girar con la dirección de al menos `minSteer` (de 0 a 1) a
+    // `minSpeed` m/s o más, o al deslizarse de costado a `minSlide` m/s (golpe de otro coche), y termina al
+    // bajar de la fracción `releaseRatio` de esos umbrales, para que no se corte y vuelva en cada paso.
+    skid: {
+      minSteer: 0.9,
+      minSpeed: 28,
+      minSlide: 5,
+      releaseRatio: 0.8,
+      frequency: 1700, // filtro de paso de banda: da el chirrido de los neumáticos
+      q: 6, // lo estrecha que es esa banda
+      volume: 0.22,
+      attack: 0.03, // constante de tiempo con la que entra
+      release: 0.12, // s que tarda en apagarse
+    },
+    // Golpes contra coches, límites y obstáculos. Leve o fuerte según `impact`. El volumen va de `min` (el
+    // golpe más flojo) a `max` (en el umbral de colisión; el fuerte siempre suena en `max`) y `cutoff` es el
+    // corte del filtro: cuanto más bajo, más grave.
+    hit: {
+      cooldown: 0.25, // s de carrera antes de que el mismo coche vuelva a sonar (roces seguidos)
+      mergeDistance: 6, // m: golpes del mismo paso a esta distancia o menos son un solo choque y suenan una vez
+      light: { cutoff: 1400, duration: 0.12, attack: 0.005, volume: { min: 0.12, max: 0.3 } },
+      strong: { cutoff: 500, duration: 0.4, attack: 0.005, volume: { min: 0.6, max: 0.6 } },
+    },
+    // Explosión de un coche destruido: ruido que se va apagando y un golpe grave que cae de tono.
+    explosion: {
+      duration: 1.4,
+      attack: 0.01,
+      volume: 0.8,
+      cutoff: { start: 2400, end: 80 },
+      thump: { wave: 'sine', frequency: { start: 90, end: 30 }, volume: 0.7 },
+    },
+    // Golpes y explosiones de los rivales: a todo volumen hasta `full` metros del coche del jugador y, desde
+    // ahí, cada vez menos, hasta no oírse a `silent` metros.
+    distance: { full: 10, silent: 180 },
+    maxCrashSounds: 8, // golpes y explosiones sonando a la vez; si no caben, quedan los que más se oyen
   },
 
   // Rendimiento del coche, compartido por todos los modelos y pilotos (RF-003, RN-07):
@@ -239,19 +306,28 @@ export const CONFIG = deepFreeze({
       confirmLabel: '¡A correr!',
       backLabel: 'Volver',
     },
-    // Pantalla de resultados al terminar la carrera (RF-056).
-    // En E3 solo aparecen quienes llegaron antes que el jugador, con su tiempo real; los que siguen en
-    // pista y sus estimaciones llegan con E7 (RF-054, RN-05). `{position}`, `{total}` se sustituyen.
+    // Pantalla de resultados al terminar la carrera (RF-054, RF-056). `{position}`, `{total}` se sustituyen.
     results: {
       title: 'Carrera terminada',
       timeLabel: 'Tu tiempo',
       repeatLabel: 'Repetir',
+      newRaceLabel: 'Elegir otra carrera', // va a la selección sin pasar por el menú (RF-058)
       menuLabel: 'Menú',
       playerWinsMessage: '¡Has ganado la carrera!', // aviso destacado si gana el jugador (RF-024)
       winnerLabel: 'Ganador',
       positionLabel: 'Tu puesto',
       positionFormat: '{position} de {total}',
-      arrivalsTitle: 'Llegaron antes que tú',
+      // Tabla de los diez (RF-054, RF-055). `estimatedLabel` acompaña a cada tiempo que no es real y
+      // `provisionalLabel`, a los puntos que dependen de uno (RN-05).
+      classification: {
+        title: 'Clasificación',
+        positionHeader: 'Puesto',
+        nameHeader: 'Piloto',
+        timeHeader: 'Tiempo',
+        estimatedLabel: 'estimado',
+        pointsHeader: 'Puntos',
+        provisionalLabel: 'provisional',
+      },
       // Desglose de la puntuación del jugador (RF-051, RN-06). `{label}` y `{count}` (veces que ha ocurrido)
       // se sustituyen en `countFormat`; `{points}`, en los formatos de bonificación y penalización. Un
       // componente a cero se muestra sin signo, y el total, igual que en el HUD.
@@ -266,6 +342,13 @@ export const CONFIG = deepFreeze({
         bonusFormat: '+{points}',
         penaltyFormat: '-{points}',
       },
+    },
+    // Menú de pausa (RF-026).
+    pause: {
+      title: 'Pausa',
+      resumeLabel: 'Reanudar',
+      restartLabel: 'Reiniciar',
+      abandonLabel: 'Abandonar',
     },
     // Señal de salida que sustituye al número al terminar la cuenta atrás.
     hud: {

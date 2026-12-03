@@ -147,15 +147,14 @@ body {
   align-items: center;
   justify-content: safe center; /* si no cabe, se alinea arriba y se puede desplazar entero */
   gap: 0.6rem;
-  overflow-y: auto; /* con diez participantes la lista puede no caber en ventanas bajas */
+  overflow-y: auto; /* con diez participantes la tabla puede no caber en ventanas bajas */
   background: rgba(0, 0, 0, 0.6);
   font-family: system-ui, sans-serif;
   color: #fff;
 }
 
 .results[hidden],
-.results__banner[hidden],
-.results__arrivals[hidden] {
+.results__banner[hidden] {
   display: none;
 }
 
@@ -204,8 +203,7 @@ body {
   gap: 1rem 4rem;
 }
 
-.results__score,
-.results__arrivals {
+.results__score {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -233,23 +231,74 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.results__item {
-  display: grid;
-  grid-template-columns: 2rem 12rem 6rem;
-  gap: 0.6rem;
+.results__classification {
+  border-collapse: collapse;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
 }
 
-.results__item span:last-child {
+.results__headings th {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.9rem;
+  font-weight: normal;
+  text-align: left;
+  border-bottom: 1px solid #fff;
+}
+
+/* Columnas: 1 puesto, 2 piloto, 3 tiempo, 4 marca «estimado», 5 puntos, 6 marca «provisional» */
+.results__row td {
+  padding: 0.05rem 0.6rem;
+  white-space: nowrap;
+}
+
+/* Puesto, tiempo y puntos alineados a la derecha, con su título; el nombre y las marcas, con ancho fijo
+   para que la tabla no baile */
+.results__headings th:first-child,
+.results__headings th:nth-child(3),
+.results__headings th:nth-child(5),
+.results__row td:first-child,
+.results__row td:nth-child(3),
+.results__row td:nth-child(5) {
   text-align: right;
+}
+
+.results__row td:nth-child(2) {
+  min-width: 11rem;
+}
+
+.results__row td:nth-child(4) {
+  min-width: 5rem;
+}
+
+.results__row td:nth-child(6) {
+  min-width: 6rem;
+}
+
+/* Tiempo estimado y puntos provisionales: en cursiva y de otro color, además de las palabras «estimado» y
+   «provisional» (RF-054, RF-055) */
+.results__row--estimated td:nth-child(n + 3) {
+  font-style: italic;
+  color: #8fd3ff;
+}
+
+/* La fila del jugador, resaltada */
+.results__row--player {
+  font-weight: bold;
+  color: #06121f;
+  background: #ffd166;
 }
 
 .results__actions {
   display: flex;
+  flex-wrap: wrap; /* en ventanas estrechas, las tres opciones pasan a varias filas */
+  justify-content: center;
   gap: 1.5rem;
   margin-top: 0.6rem;
 }
 
-.results__button {
+.results__button,
+.pause__button {
   padding: 0.7rem 2.5rem;
   font-size: 1.4rem;
   font-weight: bold;
@@ -260,11 +309,64 @@ body {
   cursor: pointer;
 }
 
+/* Ventanas bajas: se compacta para que la tabla y los botones quepan sin desplazarse */
+@media (max-height: 48rem) {
+  .results {
+    gap: 0.2rem;
+  }
+
+  .results__title,
+  .results__time {
+    font-size: 2rem;
+  }
+
+  .results__banner {
+    font-size: 1.5rem;
+  }
+
+  .results__button {
+    padding: 0.4rem 2rem;
+  }
+}
+
+/* Las tres opciones de la pausa, apiladas y del mismo ancho */
+.pause__button {
+  min-width: 16rem;
+}
+
 .results__button:hover,
-.results__button:focus-visible {
+.results__button:focus-visible,
+.pause__button:hover,
+.pause__button:focus-visible {
   background: #f77f00;
   outline: 3px solid #fff;
   outline-offset: 3px;
+}
+
+/* Menú de pausa: sobre la escena detenida, el HUD y el minimapa */
+.pause {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  background: rgba(0, 0, 0, 0.55);
+  font-family: system-ui, sans-serif;
+  color: #fff;
+}
+
+.pause[hidden] {
+  display: none;
+}
+
+.pause__title {
+  margin: 0;
+  font-size: 3rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
 }
 
 /* Selección de coche y de circuito y resumen: la escena 3D va de fondo; aquí van el título y las opciones */

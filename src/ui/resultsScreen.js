@@ -1,6 +1,6 @@
-// Pantalla de resultados (RF-056, RF-024, RF-027, RF-051). Solo interfaz: muestra los textos que recibe
-// (ganador, puesto y tiempo del jugador, desglose de sus puntos y llegadas anteriores) y avisa con
-// `onRepeat` y `onMenu`; no decide nada de la competición.
+// Pantalla de resultados (RF-054, RF-055, RF-056, RF-024, RF-027, RF-051). Solo interfaz: muestra los textos
+// que recibe (ganador, puesto y tiempo del jugador, desglose de sus puntos y clasificación de todos) y avisa
+// con `onRepeat`, `onNewRace` y `onMenu`; no decide nada de la competición.
 
 export class ResultsScreen {
   #root;
@@ -10,19 +10,17 @@ export class ResultsScreen {
   #time;
   #scoreRows;
   #scoreTotal;
-  #arrivalsSection;
-  #arrivals;
-  #repeatButton;
-  #menuButton;
-  #onRepeat;
-  #onMenu;
+  #classificationRows;
+  #repeatButton; // recibe el foco al mostrar la pantalla
+  #actions = []; // cada botón con su escucha, para quitarlos al destruir la pantalla
 
   /**
    * @param {HTMLElement} container elemento donde se inserta la pantalla
    * @param {object} resultsConfig sección `ui.results` de CONFIG
-   * @param {{onRepeat: () => void, onMenu: () => void}} callbacks acciones que el jugador puede elegir
+   * @param {{onRepeat: () => void, onNewRace: () => void, onMenu: () => void}} callbacks acciones que el
+   *   jugador puede elegir: repetir la carrera (RF-057), elegir otra (RF-058) o volver al menú (RF-008)
    */
-  constructor(container, resultsConfig, { onRepeat, onMenu }) {
+  constructor(container, resultsConfig, { onRepeat, onNewRace, onMenu }) {
     this.#root = document.createElement('div');
     this.#root.id = 'results-screen';
     this.#root.className = 'results';
@@ -62,31 +60,20 @@ export class ResultsScreen {
     this.#scoreTotal = totalLine.value;
     scoreSection.append(scoreTitle, this.#scoreRows, totalLine.line);
 
-    // Participantes que llegaron antes que el jugador, con su tiempo real (RF-027).
-    this.#arrivalsSection = document.createElement('div');
-    this.#arrivalsSection.className = 'results__arrivals';
-    const arrivalsTitle = document.createElement('div');
-    arrivalsTitle.className = 'results__label';
-    arrivalsTitle.textContent = resultsConfig.arrivalsTitle;
-    this.#arrivals = document.createElement('ol');
-    this.#arrivals.className = 'results__list';
-    this.#arrivalsSection.append(arrivalsTitle, this.#arrivals);
-
-    // Puntos y llegadas van uno al lado del otro, para que todo quepa en ventanas bajas.
+    // La tabla y los puntos van uno al lado del otro, para que todo quepa en ventanas bajas.
     const details = document.createElement('div');
     details.className = 'results__details';
-    details.append(scoreSection, this.#arrivalsSection);
+    details.append(this.#createClassification(resultsConfig.classification), scoreSection);
 
-    // Los <button> se activan con el ratón y con Intro/Espacio sin código extra.
+    // Los <button> se activan con el ratón y con Intro/Espacio sin código extra; con Tab se pasa de uno a otro.
     const actions = document.createElement('div');
     actions.className = 'results__actions';
-    this.#repeatButton = this.#createButton(resultsConfig.repeatLabel);
-    this.#menuButton = this.#createButton(resultsConfig.menuLabel);
-    this.#onRepeat = () => onRepeat();
-    this.#onMenu = () => onMenu();
-    this.#repeatButton.addEventListener('click', this.#onRepeat);
-    this.#menuButton.addEventListener('click', this.#onMenu);
-    actions.append(this.#repeatButton, this.#menuButton);
+    this.#repeatButton = this.#createButton(resultsConfig.repeatLabel, onRepeat);
+    actions.append(
+      this.#repeatButton,
+      this.#createButton(resultsConfig.newRaceLabel, onNewRace),
+      this.#createButton(resultsConfig.menuLabel, onMenu),
+    );
 
     this.#root.append(title, this.#banner, this.#winner.line, this.#position.line, timeLabel, this.#time, details, actions);
     container.append(this.#root);
@@ -105,30 +92,51 @@ export class ResultsScreen {
     return { line, value };
   }
 
-  // Fila de una lista: una celda por texto.
-  #createRow(className, texts) {
-    const item = document.createElement('li');
-    item.className = className;
+  // Fila de una lista o de una tabla: una celda por texto.
+  #createRow(rowTag, cellTag, className, texts) {
+    const row = document.createElement(rowTag);
+    row.className = className;
     for (const text of texts) {
-      const cell = document.createElement('span');
+      const cell = document.createElement(cellTag);
       cell.textContent = text;
-      item.append(cell);
+      row.append(cell);
     }
-    return item;
+    return row;
   }
 
-  #createButton(label) {
+  // Tabla de todos los participantes (RF-054): puesto, nombre, tiempo con la marca de «estimado» (RF-055) y
+  // puntos con la marca de «provisional».
+  #createClassification(texts) {
+    const table = document.createElement('table');
+    table.className = 'results__classification';
+    const caption = document.createElement('caption');
+    caption.className = 'results__label';
+    caption.textContent = texts.title;
+    const head = document.createElement('thead');
+    // Las columnas de las marcas no llevan título: así cada título queda alineado sobre sus valores.
+    const headings = [texts.positionHeader, texts.nameHeader, texts.timeHeader, '', texts.pointsHeader, ''];
+    head.append(this.#createRow('tr', 'th', 'results__headings', headings));
+    this.#classificationRows = document.createElement('tbody');
+    table.append(caption, head, this.#classificationRows);
+    return table;
+  }
+
+  #createButton(label, action) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'results__button';
     button.textContent = label;
+    const onClick = () => action();
+    button.addEventListener('click', onClick);
+    this.#actions.push({ button, onClick });
     return button;
   }
 
   /**
    * Muestra la pantalla con los textos ya preparados y da el foco a «Repetir».
    * @param {{playerWon: boolean, winnerName: string, winnerTime: string, positionText: string, timeText: string,
-   *   arrivals: Array<{positionText: string, name: string, timeText: string}>,
+   *   classification: Array<{positionText: string, name: string, timeText: string, estimatedText: string,
+   *     estimated: boolean, pointsText: string, provisionalText: string, isPlayer: boolean}>,
    *   score: {rows: Array<{label: string, valueText: string}>, totalText: string}}} view
    */
   show(view) {
@@ -137,15 +145,18 @@ export class ResultsScreen {
     this.#position.value.textContent = view.positionText;
     this.#time.textContent = view.timeText;
     this.#scoreRows.replaceChildren(
-      ...view.score.rows.map((row) => this.#createRow('results__score-row', [row.label, row.valueText])),
+      ...view.score.rows.map((row) => this.#createRow('li', 'span', 'results__score-row', [row.label, row.valueText])),
     );
     this.#scoreTotal.textContent = view.score.totalText;
-    this.#arrivals.replaceChildren(
-      ...view.arrivals.map((arrival) =>
-        this.#createRow('results__item', [arrival.positionText, arrival.name, arrival.timeText]),
-      ),
+    this.#classificationRows.replaceChildren(
+      ...view.classification.map((row) => {
+        const classes = ['results__row'];
+        if (row.isPlayer) classes.push('results__row--player');
+        if (row.estimated) classes.push('results__row--estimated');
+        const texts = [row.positionText, row.name, row.timeText, row.estimatedText, row.pointsText, row.provisionalText];
+        return this.#createRow('tr', 'td', classes.join(' '), texts);
+      }),
     );
-    this.#arrivalsSection.hidden = view.arrivals.length === 0;
     this.#root.hidden = false;
     this.#repeatButton.focus();
   }
@@ -156,8 +167,8 @@ export class ResultsScreen {
 
   /** Quita la pantalla y sus escuchas. */
   dispose() {
-    this.#repeatButton.removeEventListener('click', this.#onRepeat);
-    this.#menuButton.removeEventListener('click', this.#onMenu);
+    for (const { button, onClick } of this.#actions) button.removeEventListener('click', onClick);
+    this.#actions = [];
     this.#root.remove();
   }
 }

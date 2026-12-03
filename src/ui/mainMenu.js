@@ -1,4 +1,5 @@
 // Menú principal (RF-001). Solo interfaz: no decide nada del juego; avisa con `onStart`.
+import { ignoreRepeatedEnter } from './ignoreRepeatedEnter.js';
 
 export class MainMenu {
   #root;
@@ -14,6 +15,8 @@ export class MainMenu {
     this.#root = document.createElement('div');
     this.#root.id = 'main-menu';
     this.#root.className = 'menu';
+    // Se llega aquí también con Intro desde otra pantalla («Menú», «Abandonar», «Volver»).
+    this.#root.addEventListener('keydown', ignoreRepeatedEnter);
 
     const title = document.createElement('h1');
     title.className = 'menu__title';
@@ -44,6 +47,7 @@ export class MainMenu {
   /** Quita el menú y sus escuchas. */
   dispose() {
     this.#button.removeEventListener('click', this.#onClick);
+    this.#root.removeEventListener('keydown', ignoreRepeatedEnter);
     this.#root.remove();
   }
 }

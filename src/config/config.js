@@ -304,7 +304,19 @@ export const CONFIG = deepFreeze({
       hint: 'Prueba con la versión actual de Chrome, Edge o Firefox y comprueba que la aceleración por hardware '
         + 'está activada en sus ajustes. Después, vuelve a cargar la página.',
     },
-    // Pantalla de selección de coche (RF-002): primer paso, al que sigue el del circuito.
+    // Elección del modo de juego (RF-061): primer paso de la selección, antes del coche. `modes` tiene el nombre y
+    // la descripción de cada modo, por su identificador (`GameMode` de `logic/gameMode.js`).
+    modeSelection: {
+      title: 'Elige el modo',
+      confirmLabel: 'Siguiente',
+      backLabel: 'Volver',
+      groupLabel: 'Modos de juego',
+      modes: {
+        CIRCUITO: { name: 'Circuito', description: 'Carrera por vueltas contra nueve rivales.' },
+        CONTRARRELOJ: { name: 'Contrarreloj', description: 'Ruta de la salida a la meta, sin rivales.' },
+      },
+    },
+    // Pantalla de selección de coche (RF-002): segundo paso, al que sigue el del circuito o el de la ruta.
     selection: {
       title: 'Elige tu coche',
       confirmLabel: 'Siguiente',
@@ -326,12 +338,27 @@ export const CONFIG = deepFreeze({
       lapsGroupLabel: 'Número de vueltas',
       difficultyLabels: { veryEasy: 'Muy fácil', easy: 'Fácil', medium: 'Medio', hard: 'Difícil' },
     },
-    // Resumen de la selección (RF-007): tercer paso; al confirmar empieza la carrera. La dificultad se
-    // muestra con las etiquetas de `trackSelection.difficultyLabels`.
+    // Pantalla de selección de ruta del modo Contrarreloj (RF-062): en lugar del circuito, sin vueltas; al
+    // confirmar se pasa al resumen. La dificultad se muestra con `trackSelection.difficultyLabels`.
+    routeSelection: {
+      title: 'Elige tu ruta',
+      confirmLabel: 'Siguiente',
+      backLabel: 'Volver',
+      groupLabel: 'Rutas',
+      difficultyLabel: 'Dificultad',
+      lengthLabel: 'Longitud',
+      lengthUnit: 'm',
+      sectionsLabel: 'Tramos',
+    },
+    // Resumen de la selección (RF-007): último paso; al confirmar empieza la partida. La dificultad se
+    // muestra con las etiquetas de `trackSelection.difficultyLabels`. En Contrarreloj se muestra la ruta en lugar
+    // del circuito y no hay vueltas.
     summary: {
       title: 'Tu carrera',
+      modeLabel: 'Modo',
       carLabel: 'Coche',
       trackLabel: 'Circuito',
+      routeLabel: 'Ruta',
       difficultyLabel: 'Dificultad',
       lapsLabel: 'Vueltas',
       confirmLabel: '¡A correr!',
@@ -599,6 +626,118 @@ export const CONFIG = deepFreeze({
     ],
   },
 
+  // Modo Contrarreloj (E9, RF-061…RF-063, RN-11): rutas abiertas de punto a punto, sin vueltas ni rivales. La
+  // dificultad sale de la ruta (trazado, anchura y, en las issues siguientes, tiempos y tráfico), nunca del coche
+  // (RN-07, RN-11). Los nombres de las rutas son provisionales, como los de los circuitos.
+  timeTrial: {
+    defaultRouteId: 'bahia', // ruta preseleccionada al elegir el modo Contrarreloj
+    // Propuesta (sección 4 de los requisitos): tramos de cada ruta. La salida y la meta los limitan y entre ellos
+    // hay `sectionCount - 1` checkpoints visibles, a igual distancia (RF-063).
+    sectionCount: 5,
+    // Valores comunes a todas las rutas: se combinan con cada entrada de `routes` (y con `tracks.common`, del que
+    // se toman `obstacleTypes` y `minObstacleGap`).
+    common: {
+      samplesPerSegment: 12,
+      checkpointMargin: 6, // metros que cada puerta sobresale a cada lado de la calzada
+      startDistance: 12, // metros desde el principio de la ruta hasta el coche en la salida
+      finishRunoff: 80, // metros de carretera que quedan después de la meta
+      limitMargin: 35, // límite exterior: metros desde el borde de la calzada en sus puntos extremos
+    },
+    // Coordenadas [x, z] en metros; la salida es el primer punto y la meta está cerca del último. `difficulty` es
+    // el identificador de la etiqueta (`ui.trackSelection.difficultyLabels`). `obstacles` como en los circuitos,
+    // con `at` como fracción de la ruta desde su principio.
+    routes: [
+      {
+        id: 'bahia',
+        name: 'Bahía',
+        difficulty: 'veryEasy',
+        width: 20,
+        controlPoints: [
+          [0, -2300], [0, -2000], [80, -1700], [250, -1450], [300, -1150], [180, -850], [0, -600], [-80, -300],
+          [0, 0], [200, 250], [300, 550], [250, 850], [100, 1100], [50, 1400], [150, 1700], [350, 1900], [450, 2200],
+        ],
+        obstacles: [
+          { type: 'rock', at: 0.12, side: -1, gap: 8 },
+          { type: 'tyres', at: 0.27, side: 1, gap: 8, count: 10 },
+          { type: 'rock', at: 0.41, side: 1, gap: 7 },
+          { type: 'tyres', at: 0.55, side: -1, gap: 8, count: 10 },
+          { type: 'rock', at: 0.7, side: -1, gap: 7 },
+          { type: 'tyres', at: 0.86, side: 1, gap: 8, count: 10 },
+        ],
+      },
+      {
+        id: 'pinar',
+        name: 'Pinar',
+        difficulty: 'easy',
+        width: 16,
+        controlPoints: [
+          [-600, -1700], [-600, -1450], [-500, -1200], [-250, -1100], [0, -1150], [200, -1000], [200, -750],
+          [50, -550], [-150, -400], [-200, -150], [-50, 50], [200, 50], [400, 200], [450, 450], [350, 700],
+          [150, 850], [100, 1100], [250, 1300], [450, 1350],
+        ],
+        obstacles: [
+          { type: 'rock', at: 0.08, side: 1, gap: 6 },
+          { type: 'tyres', at: 0.19, side: -1, gap: 7, count: 8 },
+          { type: 'rock', at: 0.3, side: 1, gap: 6 },
+          { type: 'tyres', at: 0.42, side: 1, gap: 6, count: 8 },
+          { type: 'rock', at: 0.53, side: -1, gap: 6 },
+          { type: 'tyres', at: 0.64, side: -1, gap: 6, count: 8 },
+          { type: 'rock', at: 0.76, side: 1, gap: 6 },
+          { type: 'tyres', at: 0.88, side: -1, gap: 6, count: 8 },
+        ],
+      },
+      {
+        id: 'acantilado',
+        name: 'Acantilado',
+        difficulty: 'medium',
+        width: 14,
+        controlPoints: [
+          [600, -1100], [600, -900], [500, -700], [300, -700], [150, -800], [0, -700], [0, -500], [150, -350],
+          [350, -300], [400, -100], [250, 50], [50, 0], [-150, 50], [-250, 250], [-150, 450], [50, 450], [200, 600],
+          [150, 800], [0, 900],
+        ],
+        obstacles: [
+          { type: 'rock', at: 0.06, side: -1, gap: 5 },
+          { type: 'tyres', at: 0.14, side: -1, gap: 6, count: 8 },
+          { type: 'tyres', at: 0.24, side: 1, gap: 5, count: 8 },
+          { type: 'rock', at: 0.33, side: -1, gap: 5 },
+          { type: 'tyres', at: 0.42, side: -1, gap: 5, count: 10 },
+          { type: 'rock', at: 0.5, side: 1, gap: 5 },
+          { type: 'tyres', at: 0.59, side: -1, gap: 5, count: 8 },
+          { type: 'rock', at: 0.68, side: 1, gap: 5 },
+          { type: 'tyres', at: 0.78, side: 1, gap: 5, count: 10 },
+          { type: 'rock', at: 0.9, side: -1, gap: 5 },
+        ],
+      },
+      {
+        id: 'cumbre',
+        name: 'Cumbre',
+        difficulty: 'hard',
+        width: 12,
+        controlPoints: [
+          [-500, -900], [-500, -750], [-420, -650], [-300, -690], [-220, -780], [-100, -760], [-90, -640],
+          [-200, -560], [-260, -440], [-160, -350], [-40, -390], [60, -470], [180, -430], [190, -300], [80, -220],
+          [-20, -100], [20, 20], [150, 20], [260, -60], [380, -20], [390, 110], [270, 170], [150, 230], [120, 360],
+          [240, 440], [360, 410], [450, 500],
+        ],
+        obstacles: [
+          { type: 'rock', at: 0.05, side: 1, gap: 4.5 },
+          { type: 'tyres', at: 0.11, side: -1, gap: 4.5, count: 8 },
+          { type: 'rock', at: 0.18, side: 1, gap: 4.5 },
+          { type: 'tyres', at: 0.25, side: 1, gap: 4.5, count: 8 },
+          { type: 'rock', at: 0.33, side: -1, gap: 4.5 },
+          { type: 'tyres', at: 0.41, side: -1, gap: 4.5, count: 8 },
+          { type: 'rock', at: 0.49, side: 1, gap: 4.5 },
+          { type: 'tyres', at: 0.57, side: 1, gap: 4.5, count: 8 },
+          { type: 'rock', at: 0.65, side: -1, gap: 4.5 },
+          { type: 'tyres', at: 0.73, side: -1, gap: 4.5, count: 8 },
+          { type: 'rock', at: 0.81, side: 1, gap: 4.5 },
+          { type: 'tyres', at: 0.9, side: 1, gap: 4.5, count: 8 },
+        ],
+      },
+    ],
+  },
+
   // Parrilla de salida: posiciones por detrás de la meta, en filas de dos coches (RF-019).
   grid: {
     // Hueco del jugador en la parrilla (0 = pole, 9 = último). Propuesta: sale el último, para tener
@@ -660,7 +799,9 @@ export const CONFIG = deepFreeze({
     camera: { fov: 60, near: 0.1, far: 1000, position: [0, 8, 14], lookAt: [0, 0, 0] },
     // Cámara de seguimiento (RF-009): detrás y por encima del coche, mirando hacia delante.
     chaseCamera: { distance: 9, height: 4, lookAhead: 6, lookHeight: 1 },
-    ground: { size: 1200, color: 0x3a7d44 },
+    // Suelo: un cuadrado centrado en el origen de `size` metros de lado como mínimo; si el escenario es mayor (las
+    // rutas de contrarreloj), crece hasta cubrir su límite exterior más `margin` metros.
+    ground: { size: 1200, margin: 100, color: 0x3a7d44 },
     // Alturas (metros sobre el plano y = 0) de las capas del suelo, de menor a mayor. La
     // separación entre ellas evita que parpadeen al solaparse (z-fighting).
     layers: { ground: -0.1, border: 0, road: 0.05, finishLine: 0.1 },
@@ -675,6 +816,19 @@ export const CONFIG = deepFreeze({
         lightShade: 255, // tono de las casillas claras (0-255)
         darkShade: 20, // tono de las casillas oscuras (0-255)
       },
+    },
+    // Puertas visibles de las rutas de contrarreloj (RF-063): una franja pintada de lado a lado de la calzada y un
+    // arco encima (dos postes y una pancarta). Los checkpoints van de `checkpointColor` y la meta, con las casillas
+    // de `road.finishLine` en la franja y en la pancarta. Medidas en metros. En los circuitos los checkpoints no se
+    // ven (RF-022).
+    routeGates: {
+      checkpointColor: 0xff7f11,
+      postColor: 0xf2f2f2,
+      stripeDepth: 1.5, // fondo de la franja pintada de un checkpoint
+      postWidth: 0.6,
+      postHeight: 6, // alto de los postes; la pancarta queda en lo alto
+      bannerHeight: 1.4,
+      bannerThickness: 0.3,
     },
     // Aspecto de los obstáculos por tipo (su radio es `tracks.common.obstacleTypes`) y del límite exterior.
     obstacles: {

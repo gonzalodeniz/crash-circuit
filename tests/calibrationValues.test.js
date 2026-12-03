@@ -44,6 +44,8 @@ const REQUIRED_PATHS = [
   'race.aiDrivers', // rótulos provisionales de pilotos, coches y circuitos
   'cars.models',
   'tracks.circuits',
+  'timeTrial.sectionCount', // tramos por ruta del modo Contrarreloj (E9, propuesta)
+  'timeTrial.routes', // rótulos provisionales de las rutas (E9)
 ];
 
 function valueAt(path) {
@@ -136,7 +138,7 @@ const NAMED_PATHS = [
   'scoring.fastLapMinImprovement', 'scoring.accidentPenalty', 'impact.strongSpeed', 'destruction.lockDuration',
   'respawn.protectionDuration', 'performance.targetFps', 'performance.logicBudgetShare',
   'leaderGap.smoothingTime', 'estimation.smoothingTime', 'estimation.minPace', 'estimation.maxPace',
-  'estimation.minRemainingTime',
+  'estimation.minRemainingTime', 'timeTrial.sectionCount',
 ];
 
 /** Las formas que no pueden aparecer en el código del juego, con un nombre legible cada una. */

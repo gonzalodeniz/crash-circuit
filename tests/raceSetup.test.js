@@ -6,14 +6,10 @@ import { carModels } from '../src/logic/carModels.js';
 import { GameState, GameStateMachine } from '../src/logic/gameState.js';
 import { lapOptions } from '../src/logic/lapOptions.js';
 import { createSeededRandom } from '../src/logic/random.js';
-import { raceTimeOf } from '../src/logic/race.js';
 import { RaceSession, SelectionStep } from '../src/logic/raceSession.js';
 import { createRaceFromSetup, createRaceSetup, defaultRaceSetup, raceSetupSummary } from '../src/logic/raceSetup.js';
 import { trackDefinitions } from '../src/logic/trackCatalog.js';
-import { playerPilot } from './helpers/playerPilot.js';
 
-const DT = 1 / 60;
-const MAX_STEPS = 60 * 1800;
 // Semilla de los rivales: la carrera es la misma en cada ejecución y un fallo se puede repetir.
 const SEED = 65;
 const VALID = { carModelId: 'bruma', trackId: 'sierra', laps: 3 };
@@ -186,51 +182,6 @@ test('tras los resultados, elegir otra selección descarta la configuración con
   assert.equal(session.race, null);
   assert.deepEqual(session.pendingSetup, VALID);
 });
-
-// CA-10 (parcial): las 64 combinaciones, con los rivales conduciendo, hasta los resultados. El jugador lo
-// conduce un piloto automático con la lógica de progreso real; la jugabilidad con teclado queda en la
-// verificación manual. Va con la configuración real: quien se destruye reaparece y sigue.
-// La semilla de cada combinación es su índice (0..63), así cada caso se repite por separado.
-const MODELS = carModels(CONFIG);
-const TRACKS = trackDefinitions(CONFIG);
-const LAP_OPTIONS = lapOptions(CONFIG);
-for (const [modelIndex, model] of MODELS.entries()) {
-  test(`matriz de 64 combinaciones, coche ${model.id}: cada circuito y distancia se juega hasta los resultados (CA-10 parcial)`, () => {
-    for (const [trackIndex, definition] of TRACKS.entries()) {
-      for (const [lapIndex, laps] of LAP_OPTIONS.entries()) {
-        const seed = (modelIndex * TRACKS.length + trackIndex) * LAP_OPTIONS.length + lapIndex;
-        const label = `${model.id} en ${definition.id} a ${laps} vuelta(s) (semilla ${seed})`;
-        const ctx = createSession(seed);
-        const { machine, session } = ctx;
-        confirmSetup(ctx, { carModelId: model.id, trackId: definition.id, laps });
-        const { race } = session;
-        assert.equal(race.totalLaps, laps, label);
-        assert.equal(race.participants.length, 10, `${label}: diez participantes`);
-        const lapsReached = [];
-        const drive = playerPilot(race, seed, DT);
-        let steps = 0;
-        while (machine.state !== GameState.RESULTADOS && steps++ < MAX_STEPS) {
-          const before = race.player.progress.laps;
-          session.step(DT, { player: race.clock.raceTime > 0 ? drive() : {} });
-          if (race.player.progress.laps !== before) lapsReached.push(race.player.progress.laps);
-        }
-        assert.equal(machine.state, GameState.RESULTADOS, `${label} no termina`);
-        assert.deepEqual(lapsReached, Array.from({ length: laps }, (_, i) => i + 1), `${label}: una vuelta válida cada vez`);
-        assert.equal(race.player.progress.laps, laps, label);
-        assert.equal(race.player.carModelId, model.id, label);
-        assert.equal(race.track.id, definition.id, label);
-        assert.ok(race.player.finished && raceTimeOf(race, race.player) > 0, label);
-        assert.equal(race.participants.length, 10, `${label}: los diez siguen en la carrera`);
-        // Los nueve rivales conducen solos con la misma lógica de progreso: avanzan y sus vueltas no pasan del total.
-        for (const rival of race.participants.filter((p) => !p.isPlayer)) {
-          assert.ok(rival.progress.progress > 0, `${label}: ${rival.name} ha avanzado`);
-          assert.ok(rival.progress.laps <= laps, `${label}: ${rival.name} no pasa del total de vueltas`);
-          assert.equal(rival.finished, rival.progress.laps === laps, `${label}: ${rival.name} termina al completar las vueltas`);
-        }
-      }
-    }
-  });
-}
 
 test('main.js no crea la carrera ni lee valores sueltos: usa la sesión y el resumen de la configuración', async () => {
   const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');

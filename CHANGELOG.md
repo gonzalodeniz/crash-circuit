@@ -5,6 +5,7 @@ Resumen de las issues terminadas, agrupadas por entrega del roadmap (de la más 
 ## E8 — Producto completo (versión 1.0)
 
 - **#133 E8 · Jugar cualquiera de las 64 combinaciones de coche, circuito y vueltas hasta los resultados** (PR #142, 2026-12-03): nuevas pruebas automáticas juegan las 64 combinaciones de coche, circuito y vueltas con los diez participantes, choques, destrucción y puntuación. Todas llegan a los resultados y desde ahí se puede repetir o elegir otra carrera. No falló ninguna, así que el juego no cambia. Requisitos: RF-002, RF-004, RF-006, RF-007. Reglas de negocio: RN-01, RN-02, RN-03. Casos de aceptación: CA-10, CA-01.
+- **#134 E8 · Al recargar o cerrar el juego no queda guardado nada de las partidas** (PR #143, 2026-12-03): se ha revisado la versión completa y el juego sigue sin guardar nada ni enviar datos a ningún sitio. Al recargar vuelves al menú sin resultados ni puntos anteriores. Una nueva prueba automática lo vigila a partir de ahora; el juego no cambia. Requisitos: RNF-07, RF-060. Casos de aceptación: CA-09.
 
 ## E7 — Experiencia arcade completa
 

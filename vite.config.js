@@ -14,6 +14,12 @@ export const CONTENT_SECURITY_POLICY = [
   "form-action 'none'",
 ].join('; ');
 
+// Navegadores para los que se compila el build (RNF-01). La matriz de referencia (Chrome, Edge y Firefox de
+// escritorio, versiones estables actuales) está en docs/technical/ARQUITECTURA.md, «Navegadores». Estas son las
+// versiones mínimas: la sintaxis más nueva se traduce para ellas y el build falla si alguna no se puede traducir.
+// Equivalen al conjunto «Baseline widely available» que Vite 7 usa por defecto, sin Safari (fuera de alcance).
+export const BROWSER_TARGETS = ['chrome107', 'edge107', 'firefox104'];
+
 // Inserta la CSP en el <head> solo en `vite build`: el servidor de desarrollo necesita un
 // WebSocket para la recarga en caliente y scripts en línea que la política bloquearía.
 export function contentSecurityPolicyPlugin() {
@@ -36,6 +42,7 @@ export default defineConfig({
   // Rutas relativas para poder alojar la carpeta dist/ en cualquier servidor de ficheros estáticos.
   base: './',
   build: {
+    target: BROWSER_TARGETS,
     outDir: '../dist',
     emptyOutDir: true,
   },

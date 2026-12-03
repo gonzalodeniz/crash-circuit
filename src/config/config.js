@@ -297,6 +297,13 @@ export const CONFIG = deepFreeze({
       title: 'Crash Circuit',
       startLabel: 'Empezar',
     },
+    // Aviso que sustituye al juego si el navegador no puede mostrar gráficos 3D (RNF-01, `ui/webglNotice.js`).
+    webglNotice: {
+      title: 'No se puede jugar en este navegador',
+      message: 'Crash Circuit necesita un navegador de escritorio con los gráficos 3D (WebGL) activados.',
+      hint: 'Prueba con la versión actual de Chrome, Edge o Firefox y comprueba que la aceleración por hardware '
+        + 'está activada en sus ajustes. Después, vuelve a cargar la página.',
+    },
     // Pantalla de selección de coche (RF-002): primer paso, al que sigue el del circuito.
     selection: {
       title: 'Elige tu coche',

@@ -125,8 +125,8 @@ test('la pantalla de resultados ofrece «Repetir», «Elegir otra carrera» y «
   });
 });
 
-test('main.js conecta «Elegir otra carrera» con la máquina de estados y el texto sale de la configuración', async () => {
-  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+test('game.js conecta «Elegir otra carrera» con la máquina de estados y el texto sale de la configuración', async () => {
+  const main = await readFile(new URL('../src/game.js', import.meta.url), 'utf8');
   assert.match(main, /onNewRace: \(\) => stateMachine\.chooseAnotherRace\(\)/);
   const screen = await readFile(new URL('../src/ui/resultsScreen.js', import.meta.url), 'utf8');
   assert.ok(!screen.includes(`'${RESULTS.newRaceLabel}'`));

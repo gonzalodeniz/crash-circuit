@@ -182,8 +182,8 @@ test('dispose deja de escuchar la máquina de estados y descarta la carrera', ()
   assert.equal(session.race, null);
 });
 
-test('main.js no decide transiciones ni crea o descarta la carrera: lo hace la sesión', async () => {
-  const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+test('game.js no decide transiciones ni crea o descarta la carrera: lo hace la sesión', async () => {
+  const source = await readFile(new URL('../src/game.js', import.meta.url), 'utf8');
   assert.doesNotMatch(source, /beginCountdown|startGo|finishRace|createRace|stepRace/);
   assert.match(source, /new RaceSession\(/);
 });

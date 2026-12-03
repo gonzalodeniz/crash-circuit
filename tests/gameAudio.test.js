@@ -373,8 +373,8 @@ test('reiniciar, abandonar, cambiar de circuito y los resultados detienen y libe
   assert.deepEqual(connected(context), []);
 });
 
-test('main.js activa el sonido con una interacción y lo conecta con el estado y la lógica', async () => {
-  const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+test('game.js activa el sonido con una interacción y lo conecta con el estado y la lógica', async () => {
+  const source = await readFile(new URL('../src/game.js', import.meta.url), 'utf8');
   assert.match(source, /'pointerdown', 'keydown'[^\n]*audio\.unlock\(\)/);
   assert.match(source, /audio\.handleStateChange\(to\)/);
   assert.match(source, /audio\.update\(soundCues\.update\(stateMachine\.state, session\.race\)\)/);

@@ -219,7 +219,7 @@ test('en pausa no se emiten avisos y al reanudar no vuelven los de antes (RF-026
   session.pause();
   for (let i = 0; i < 200; i++) assert.deepEqual(frame().events, []);
   session.resume();
-  // El primer fotograma tras reanudar no avanza (como en `main.js`).
+  // El primer fotograma tras reanudar no avanza (como en `game.js`).
   assert.deepEqual(frame(0).events, []);
   assert.equal(ofType(frame().events, SoundCue.EXPLOSION).length, 0);
 });

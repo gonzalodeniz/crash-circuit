@@ -143,8 +143,8 @@ test('cualquier coche en cualquier circuito lleva a una carrera jugable hasta lo
   }
 });
 
-test('main.js no decide el paso de la selección ni cambia de estado por su cuenta', async () => {
-  const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+test('game.js no decide el paso de la selección ni cambia de estado por su cuenta', async () => {
+  const source = await readFile(new URL('../src/game.js', import.meta.url), 'utf8');
   assert.match(source, /session\.confirmSelection\(\)/);
   assert.match(source, /session\.backSelection\(\)/);
   assert.doesNotMatch(source, /stateMachine\.(startRace|cancelSelection)\(/);

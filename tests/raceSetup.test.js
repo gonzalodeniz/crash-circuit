@@ -183,8 +183,8 @@ test('tras los resultados, elegir otra selección descarta la configuración con
   assert.deepEqual(session.pendingSetup, VALID);
 });
 
-test('main.js no crea la carrera ni lee valores sueltos: usa la sesión y el resumen de la configuración', async () => {
-  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+test('game.js no crea la carrera ni lee valores sueltos: usa la sesión y el resumen de la configuración', async () => {
+  const main = await readFile(new URL('../src/game.js', import.meta.url), 'utf8');
   assert.doesNotMatch(main, /createRace/);
   assert.match(main, /raceSetupSummary\(CONFIG, session\.pendingSetup\)/);
   const session = await readFile(new URL('../src/logic/raceSession.js', import.meta.url), 'utf8');
@@ -195,7 +195,7 @@ test('main.js no crea la carrera ni lee valores sueltos: usa la sesión y el res
 test('la pantalla de resumen no importa la lógica ni Three.js, y la configuración elegida no se persiste (RF-060)', async () => {
   const ui = await readFile(new URL('../src/ui/summaryScreen.js', import.meta.url), 'utf8');
   assert.doesNotMatch(ui, /from\s+['"][^'"]*(logic\/|three)/);
-  for (const file of ['logic/raceSetup.js', 'logic/raceSession.js', 'ui/summaryScreen.js', 'main.js']) {
+  for (const file of ['logic/raceSetup.js', 'logic/raceSession.js', 'ui/summaryScreen.js', 'main.js', 'game.js']) {
     const source = await readFile(new URL(`../src/${file}`, import.meta.url), 'utf8');
     assert.doesNotMatch(source, /localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|XMLHttpRequest/, file);
   }

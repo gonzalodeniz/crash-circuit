@@ -125,11 +125,11 @@ test('el resto de configuración de la selección no cambia con las vueltas: el 
   assert.equal(tracks.size, 1);
 });
 
-test('la pantalla de selección ofrece las vueltas de la configuración y main.js no las fija', async () => {
-  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+test('la pantalla de selección ofrece las vueltas de la configuración y game.js no las fija', async () => {
+  const main = await readFile(new URL('../src/game.js', import.meta.url), 'utf8');
   assert.match(main, /lapOptions\(CONFIG\)/);
   assert.match(main, /session\.selectLaps\(/);
-  assert.doesNotMatch(main, /\b(1|3|5|10)\s*,\s*(3|5|10)\b/, 'main.js no lista las vueltas');
+  assert.doesNotMatch(main, /\b(1|3|5|10)\s*,\s*(3|5|10)\b/, 'game.js no lista las vueltas');
   for (const file of ['optionSelectionScreen.js', 'trackSelectionScreen.js']) {
     const ui = await readFile(new URL(`../src/ui/${file}`, import.meta.url), 'utf8');
     assert.doesNotMatch(ui, /from\s+['"][^'"]*(logic\/|three)/, file);

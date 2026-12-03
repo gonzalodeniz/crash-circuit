@@ -1,6 +1,6 @@
-// El juego conectado como en `main.js`, para las pruebas de extremo a extremo: sesión, menús, pausa,
+// El juego conectado como en `game.js`, para las pruebas de extremo a extremo: sesión, menús, pausa,
 // resultados, HUD, minimapa, teclado, sonido y escena reales, con un DOM, una ventana, un audio y un
-// renderizador falsos. Cada fotograma hace lo mismo que `frame` de `main.js`, también dibujar (el renderizador
+// renderizador falsos. Cada fotograma hace lo mismo que `frame` de `game.js`, también dibujar (el renderizador
 // falso lleva la cuenta de la memoria de la GPU) y dejar pasar el tiempo del audio (así terminan los sonidos).
 // Hay que llamarlo dentro de `withFakeDocument` y `withFakeWindow`. No es una prueba (no termina en `.test.js`).
 import assert from 'node:assert/strict';
@@ -31,7 +31,7 @@ const MAX_STEPS = 60 * 900;
 const RESULTS = CONFIG.ui.results;
 
 /**
- * @param {object} container elemento falso donde se insertan las pantallas (el `document.body` de `main.js`)
+ * @param {object} container elemento falso donde se insertan las pantallas (el `document.body` de `game.js`)
  * @param {{seed: number, onFrame?: () => void}} options `seed`: semilla de la fuente de azar de los rivales y
  *   del piloto del jugador; `onFrame`: se llama al final de cada fotograma
  */
@@ -130,7 +130,7 @@ export function openGame(container, { seed, onFrame = () => {} }) {
     window.dispatch('keyup', { code, preventDefault() {} });
   };
 
-  /** Un fotograma, como `frame` de `main.js`, de `DT` segundos. */
+  /** Un fotograma, como `frame` de `game.js`, de `DT` segundos. */
   const step = (input = NONE) => {
     session.step(DT, { player: input });
     const { race } = session;

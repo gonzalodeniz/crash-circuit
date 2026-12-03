@@ -51,7 +51,7 @@ export class SceneRenderer {
   #removeResizeListener;
 
   /**
-   * El renderizador y la ventana llegan por parámetro (los crea `main.js`) para que la escena se pueda
+   * El renderizador y la ventana llegan por parámetro (el renderizador lo crea `main.js` y la ventana, `game.js`) para que la escena se pueda
    * construir y probar en Node, con un renderizador falso, sin WebGL ni DOM.
    * @param {object} renderer renderizador de Three.js (`WebGLRenderer`) o uno con `setPixelRatio`, `setSize`, `render` y `dispose`
    * @param {{width: () => number, height: () => number, pixelRatio: () => number, onResize: (listener: () => void) => () => void}} viewport

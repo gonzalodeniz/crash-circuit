@@ -52,7 +52,7 @@ function scenarioSession(config = CONFIG) {
   const { race } = session;
   const drive = createAutopilot(race, CONFIG, createSeededRandom(SCENARIO.seed));
   const schedule = createCrashSchedule(race, config);
-  // Como `frame` de `main.js`: primero las entradas del jugador y después el paso, con las destrucciones.
+  // Como `frame` de `game.js`: primero las entradas del jugador y después el paso, con las destrucciones.
   const step = (dt = DT) => {
     const input = drive(dt);
     return schedule.step(() => session.step(dt, { player: input }));
@@ -177,7 +177,7 @@ test('a 30, 60 y 144 FPS las destrucciones simultáneas llegan a su hora de carr
 });
 
 /**
- * El escenario con el juego conectado como en `main.js` (sesión, interfaz, sonido y escena reales sobre dobles
+ * El escenario con el juego conectado como en `game.js` (sesión, interfaz, sonido y escena reales sobre dobles
  * sin navegador) hasta `seconds` de carrera; `onFrame(game, race)` se llama tras cada fotograma.
  */
 function playConnectedScenario(config, seconds, onFrame) {
@@ -311,7 +311,7 @@ test('el modo de medición arranca el escenario, conduce, provoca las destruccio
     const reference = scenarioSession();
     assert.deepStrictEqual(race, reference.race, 'la carrera del escenario');
 
-    // Un fotograma como `frame` de `main.js`, a 60 FPS; el escenario sin el modo de medición avanza a la par.
+    // Un fotograma como `frame` de `game.js`, a 60 FPS; el escenario sin el modo de medición avanza a la par.
     const frame = 1000 / 60;
     let time = 0;
     const playFrame = () => {
@@ -361,9 +361,9 @@ test('el panel resume lo medido en líneas legibles, con coma decimal y el presu
   assert.equal(lines[4], `Lógica: media 0,06 ms, máximo 0,31 ms (presupuesto ${goals.budgetMs.toFixed(2).replace('.', ',')} ms)`);
 });
 
-test('el jugador del build publicado no ve ningún indicador: main.js solo crea el modo de medición en desarrollo y el build lo deja fuera', async () => {
-  const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(source, /^const perf = import\.meta\.env\.DEV \? createPerfMode\(window\.location\.search, CONFIG, document\.body\) : null;$/m);
+test('el jugador del build publicado no ve ningún indicador: game.js solo crea el modo de medición en desarrollo y el build lo deja fuera', async () => {
+  const source = await readFile(new URL('../src/game.js', import.meta.url), 'utf8');
+  assert.match(source, /^  const perf = import\.meta\.env\.DEV \? createPerfMode\(window\.location\.search, CONFIG, document\.body\) : null;$/m);
   const devImports = [...source.matchAll(/^import \{([^}]*)\} from '\.\/dev\/[^']*';$/gm)].map((match) => match[1].trim());
   assert.deepEqual(devImports, ['createPerfMode'], 'de dev/ solo se importa el modo de medición');
 

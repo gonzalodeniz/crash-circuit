@@ -1,7 +1,7 @@
 // Criterio de entrega de E7, de extremo a extremo y con semilla fija: toda la experiencia, desde la selección
 // hasta los resultados y nuevas partidas, funciona sin interrupciones y sin arrastrar nada de una carrera a la
 // siguiente (RF-008, RF-026, RF-054, RF-055, RF-057, RF-058, RF-059, CA-06, CA-08). Sesión, menús, resultados,
-// sonido y escena reales, con un DOM, un audio y un renderizador falsos, conectados como en `main.js`
+// sonido y escena reales, con un DOM, un audio y un renderizador falsos, conectados como en `game.js`
 // (`tests/helpers/connectedGame.js`).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

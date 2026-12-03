@@ -401,7 +401,7 @@ La disposición, la unidad, el formato y el aspecto de estos datos, y la forma d
 
 Arriba a la derecha hay un mapa pequeño que flota sobre la escena. Muestra el circuito entero y dónde está cada uno de los diez coches.
 
-- Tu coche es el punto amarillo con borde blanco. Es más grande que los demás y se dibuja por encima.
+- Tu coche es el punto amarillo con borde oscuro. Es más grande que los demás y se dibuja por encima.
 - Los nueve rivales son puntos azul claro, todos iguales. No llevan nombre ni puesto.
 - Los puntos se mueven a la vez que los coches. Si te sales de la calzada, tu punto también se sale del trazado.
 - El mapa no gira con tu coche: el circuito se ve siempre con la misma orientación.
@@ -409,7 +409,7 @@ Arriba a la derecha hay un mapa pequeño que flota sobre la escena. Muestra el c
 - Cuando varios coches van muy juntos, por ejemplo en la parrilla, los puntos se tapan entre sí y puede que no distingas los diez.
 - No se dibujan la línea de meta, el muro ni los obstáculos.
 - Se ve desde la parrilla, durante la cuenta atrás y la carrera. Desaparece al salir los resultados.
-- Cambia de tamaño según la ventana. En ventanas muy pequeñas, el «¡YA!» de la salida puede quedar un instante tapado en parte por el mapa.
+- Cambia de tamaño según la ventana. Se ha comprobado en 1280×720, 1366×768, 1440×900, 1920×1080, 2560×1440 y 2560×1080: siempre queda arriba a la derecha, con el circuito entero y sin tapar los datos. En ventanas más pequeñas que 1280×720 no está garantizado.
 
 El tamaño, los colores y la orientación pueden cambiar tras probar el juego.
 
@@ -482,7 +482,15 @@ La pantalla de resultados muestra:
 - **Tus puntos:** el total y de dónde sale (ver «Tus puntos en los resultados»).
 - **Clasificación:** una tabla con los diez pilotos (ver «Clasificación de los diez»).
 
-Si la ventana es baja y no cabe todo, puedes desplazar la pantalla.
+Si la ventana es baja y no cabe todo, puedes desplazar la pantalla. Con los tamaños de ventana de escritorio habituales (desde 1280×720, en formatos 16:9, 16:10 y 21:9) caben las diez filas y los tres botones sin desplazar.
+
+### Legibilidad en pantallas de escritorio
+
+- Los textos de los datos de carrera, la pausa, los resultados y los botones tienen fondo oscuro y buen contraste, también cuando detrás hay zonas claras de la escena.
+- La cuenta atrás y «¡YA!» llevan su propio fondo oscuro. Si pausas durante «¡YA!», la señal se oculta mientras dura la pausa y vuelve al reanudar, si le quedaba tiempo.
+- El botón seleccionado, o con el ratón encima, es naranja con texto oscuro.
+- En pantallas de más de 1080 píxeles de alto (por ejemplo, 2560×1440), la letra crece para no quedar pequeña. En ventanas más bajas no cambia.
+- Los colores y tamaños son iniciales y pueden cambiar tras probar el juego.
 
 ### Clasificación de los diez
 

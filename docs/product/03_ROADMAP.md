@@ -25,6 +25,7 @@
 | **E6** | **Información de carrera y puntuación** | Consultar posición, velocidad, tiempos, vueltas, puntos y minimapa. |
 | **E7** | **Experiencia arcade completa** | Pausar, reanudar, reiniciar o abandonar; escuchar efectos y revisar resultados completos. |
 | **E8** | **Producto completo (v1.0)** | Disfrutar de todas las funcionalidades con una experiencia estable, equilibrada y pulida. |
+| **E9** | **Contrarreloj y estilo arcade** | Elegir entre circuito o contrarreloj por rutas abiertas, esquivar tráfico y correr en un mundo arcade soleado. |
 
 ## E1 — MVP: primera carrera
 
@@ -152,12 +153,31 @@
 
 **Criterio de entrega:** están disponibles y funcionan todas las características acordadas, sin errores bloqueantes en los recorridos principales del juego.
 
+## E9 — Contrarreloj y estilo arcade
+
+**Requisitos:** RF-007 (modificado), RF-061, RF-062, RF-063, RF-064, RF-065, RF-066, RF-067, RF-068, RF-069, RF-070, RF-071, RF-072, RF-073, RF-074, RF-075, RF-076, RF-077, RN-08, RN-09, RN-10, RN-11, RN-12, RNF-10, RNF-11, CA-11, CA-12, CA-13, CA-14, CA-15, CA-16
+
+**Objetivo:** ofrecer un segundo modo de juego contra el reloj y renovar la estética del juego con un estilo arcade soleado.
+
+**El jugador podrá:**
+- Elegir entre el modo Circuito y el modo Contrarreloj.
+- Recorrer 4 rutas abiertas, de muy fácil a difícil, divididas en tramos.
+- Ganar tiempo en cada checkpoint y llegar a la meta antes de que el reloj llegue a cero.
+- Esquivar el tráfico de la carretera.
+- Disfrutar de un mundo soleado y costero, con más sensación de velocidad, en ambos modos.
+
+**Criterio de entrega:** ambos modos se pueden jugar de principio a fin con el estilo nuevo; las 64 combinaciones de circuito siguen funcionando y las 16 de contrarreloj también.
+
+**Todavía no incluye:** bifurcaciones de ruta, música ni rivales IA en contrarreloj.
+
 ## Evolución de la experiencia
 
-**E1 — Carrera individual** → **E2 — Selección de contenido** → **E3 — Rivales** → **E4 — Colisiones** → **E5 — Destrucción** → **E6 — Marcadores y minimapa** → **E7 — Experiencia completa** → **E8 — Versión 1.0**
+**E1 — Carrera individual** → **E2 — Selección de contenido** → **E3 — Rivales** → **E4 — Colisiones** → **E5 — Destrucción** → **E6 — Marcadores y minimapa** → **E7 — Experiencia completa** → **E8 — Versión 1.0** → **E9 — Contrarreloj y estilo arcade**
 
 ## Alcance cerrado de la versión 1.0
 
 La versión completa incluye 4 vehículos, 4 circuitos, carreras de 1/3/5/10 vueltas, 9 pilotos rivales, conducción arcade, colisiones, destrucción y reaparición a los 3 segundos, sistema de puntos, minimapa, controles de carrera, resultados y efectos sonoros. Está destinada a navegadores de escritorio y no guarda datos entre sesiones.
+
+E9 amplía ese alcance con un modo contrarreloj de 4 rutas abiertas con tráfico y un estilo visual arcade soleado para todo el juego.
 
 Quedan fuera del alcance actual el multijugador en línea, las cuentas de usuario, la progresión persistente, las compras, la música y el soporte específico para móviles.

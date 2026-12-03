@@ -374,7 +374,7 @@ test('con la partida en pausa ni el bloqueo ni la protección avanzan (RF-038, R
   const machine = new GameStateMachine();
   const session = new RaceSession(machine, CONFIG, { random: createSeededRandom(1) });
   machine.openSelection();
-  for (let i = 0; i < 3; i++) session.confirmSelection();
+  for (let i = 0; i < 4; i++) session.confirmSelection(); // modo Circuito (preseleccionado, RF-061), coche, circuito y resumen
   while (machine.state !== GameState.EN_CARRERA) session.step(DT, {});
   const { player } = session.race;
   wreck(player);

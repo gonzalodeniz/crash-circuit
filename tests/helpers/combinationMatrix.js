@@ -19,6 +19,7 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../../src/config/config.js';
 import { carModels } from '../../src/logic/carModels.js';
 import { GameState, GameStateMachine } from '../../src/logic/gameState.js';
+import { GameMode } from '../../src/logic/gameMode.js';
 import { lapOptions } from '../../src/logic/lapOptions.js';
 import { raceTimeOf } from '../../src/logic/race.js';
 import { buildRaceResults, resultsTexts } from '../../src/logic/raceResults.js';
@@ -42,7 +43,8 @@ export function combinations(config = CONFIG) {
   for (const model of carModels(config)) {
     for (const definition of trackDefinitions(config)) {
       for (const laps of lapOptions(config)) {
-        list.push(Object.freeze({ seed: list.length, setup: Object.freeze({ carModelId: model.id, trackId: definition.id, laps }) }));
+        const setup = Object.freeze({ mode: GameMode.CIRCUITO, carModelId: model.id, trackId: definition.id, laps });
+        list.push(Object.freeze({ seed: list.length, setup }));
       }
     }
   }
@@ -53,8 +55,11 @@ function labelOf({ seed, setup }) {
   return `${setup.carModelId} en ${setup.trackId} a ${setup.laps} vuelta(s) (semilla ${seed})`;
 }
 
-/** Recorre la selección completa: coche, circuito con vueltas, resumen y confirmación. */
-function confirmSetup(session, { carModelId, trackId, laps }) {
+/** Recorre la selección completa: modo Circuito, coche, circuito con vueltas, resumen y confirmación. */
+function confirmSetup(session, { mode, carModelId, trackId, laps }) {
+  assert.equal(session.selectionStep, SelectionStep.MODE);
+  session.selectMode(mode);
+  session.confirmSelection();
   session.selectCarModel(carModelId);
   session.confirmSelection();
   session.selectTrack(trackId);
@@ -222,7 +227,7 @@ export function registerCombinationTests(modelIndex) {
       assert.equal(machine.chooseAnotherRace(), GameState.SELECCION, label);
       assert.equal(session.race, null, label);
       assert.equal(session.confirmedSetup, null, label);
-      assert.equal(session.selectionStep, SelectionStep.CAR, label);
+      assert.equal(session.selectionStep, SelectionStep.MODE, label);
       assert.deepEqual(session.pendingSetup, setup, `${label}: conserva lo elegido`);
       confirmSetup(session, other);
       assert.equal(machine.state, GameState.PARRILLA, label);

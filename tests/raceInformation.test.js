@@ -149,6 +149,7 @@ test('E6: el HUD sigue a la carrera en cada paso y el desglose final cuadra con 
   machine.openSelection();
   session.selectTrack('sierra'); // el circuito medio
   session.selectLaps(LAPS);
+  session.confirmSelection(); // modo Circuito, preseleccionado (RF-061)
   session.confirmSelection(); // coche
   session.confirmSelection(); // circuito y vueltas
   session.confirmSelection(); // resumen

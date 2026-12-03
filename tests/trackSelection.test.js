@@ -21,10 +21,12 @@ function createSession() {
   return { machine, session };
 }
 
-test('la selección empieza por el coche, sigue por el circuito, termina en el resumen y al confirmarlo empieza la carrera', () => {
+test('tras el modo, la selección sigue por el coche y el circuito, termina en el resumen y al confirmarlo empieza la carrera', () => {
   const { machine, session } = createSession();
   assert.equal(session.selectedTrackId, CONFIG.tracks.defaultId);
   machine.openSelection();
+  assert.equal(session.selectionStep, SelectionStep.MODE);
+  session.confirmSelection(); // modo Circuito, preseleccionado (RF-061)
   assert.equal(session.selectionStep, SelectionStep.CAR);
   session.confirmSelection();
   assert.equal(machine.state, GameState.SELECCION);
@@ -40,9 +42,10 @@ test('la selección empieza por el coche, sigue por el circuito, termina en el r
   assert.equal(session.race.track.id, 'abismo');
 });
 
-test('volver atrás lleva del resumen al circuito, de este al coche y del coche al menú, sin crear carrera', () => {
+test('volver atrás lleva del resumen al circuito, de este al coche, del coche al modo y de ahí al menú, sin crear carrera', () => {
   const { machine, session } = createSession();
   machine.openSelection();
+  session.confirmSelection(); // modo Circuito, preseleccionado (RF-061)
   session.confirmSelection();
   session.confirmSelection();
   assert.equal(session.selectionStep, SelectionStep.SUMMARY);
@@ -53,11 +56,14 @@ test('volver atrás lleva del resumen al circuito, de este al coche y del coche 
   assert.equal(machine.state, GameState.SELECCION);
   assert.equal(session.selectionStep, SelectionStep.CAR);
   session.backSelection();
+  assert.equal(machine.state, GameState.SELECCION);
+  assert.equal(session.selectionStep, SelectionStep.MODE);
+  session.backSelection();
   assert.equal(machine.state, GameState.MENU);
   assert.equal(session.race, null);
-  // La selección vuelve a empezar por el coche.
+  // La selección vuelve a empezar por el modo.
   machine.openSelection();
-  assert.equal(session.selectionStep, SelectionStep.CAR);
+  assert.equal(session.selectionStep, SelectionStep.MODE);
 });
 
 test('solo se puede elegir circuito y avanzar en la selección durante SELECCION; uno desconocido se rechaza (RF-004)', () => {
@@ -77,6 +83,7 @@ test('cada circuito elegido es el de la carrera, se conserva al repetir y se pue
   for (const definition of trackDefinitions(CONFIG)) {
     const { machine, session } = createSession();
     machine.openSelection();
+    session.confirmSelection(); // modo Circuito, preseleccionado (RF-061)
     session.confirmSelection();
     session.selectTrack(definition.id);
     session.confirmSelection();
@@ -96,7 +103,7 @@ test('cada circuito elegido es el de la carrera, se conserva al repetir y se pue
     machine.backToMenu();
     machine.openSelection();
     assert.equal(session.selectedTrackId, CONFIG.tracks.defaultId);
-    assert.equal(session.selectionStep, SelectionStep.CAR);
+    assert.equal(session.selectionStep, SelectionStep.MODE);
   }
 });
 
@@ -125,6 +132,7 @@ test('cualquier coche en cualquier circuito lleva a una carrera jugable hasta lo
     for (const definition of trackDefinitions(CONFIG)) {
       const { machine, session } = createSession();
       machine.openSelection();
+      session.confirmSelection(); // modo Circuito, preseleccionado (RF-061)
       session.selectCarModel(model.id);
       session.confirmSelection();
       session.selectTrack(definition.id);

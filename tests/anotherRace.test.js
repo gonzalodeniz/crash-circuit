@@ -55,10 +55,11 @@ test('«Elegir otra carrera» lleva a la selección sin estado competitivo y con
   assert.equal(machine.chooseAnotherRace(), GameState.SELECCION);
   assert.equal(session.race, null);
   assert.equal(session.confirmedSetup, null);
-  assert.equal(session.selectionStep, SelectionStep.CAR);
+  assert.equal(session.selectionStep, SelectionStep.MODE);
   assert.deepEqual(session.pendingSetup, setup);
   assert.deepEqual(session.step(DT, { player: NONE }), { started: false, finished: [], playerFinished: false });
 
+  session.confirmSelection(); // modo Circuito, el elegido antes
   session.confirmSelection();
   session.confirmSelection();
   session.confirmSelection();

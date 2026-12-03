@@ -192,7 +192,7 @@ test('con la partida en pausa el temporizador no avanza (RF-038, CA-06 parcial)'
   const machine = new GameStateMachine();
   const session = new RaceSession(machine, CONFIG, { random: createSeededRandom(1) });
   machine.openSelection();
-  for (let i = 0; i < 3; i++) session.confirmSelection();
+  for (let i = 0; i < 4; i++) session.confirmSelection(); // modo Circuito (preseleccionado, RF-061), coche, circuito y resumen
   while (machine.state !== GameState.EN_CARRERA) session.step(DT, {});
   const { race } = session;
   const { player } = race;
@@ -318,7 +318,7 @@ test('al repetir la carrera nadie sale destruido', () => {
   const machine = new GameStateMachine();
   const session = new RaceSession(machine, CONFIG, { random: createSeededRandom(1) });
   machine.openSelection();
-  for (let i = 0; i < 3; i++) session.confirmSelection();
+  for (let i = 0; i < 4; i++) session.confirmSelection(); // modo Circuito (preseleccionado, RF-061), coche, circuito y resumen
   while (machine.state !== GameState.EN_CARRERA) session.step(DT, {});
   Object.assign(session.race.player, { status: DESTRUIDO, wreck: createWreck(CONFIG.destruction) });
   machine.finishRace();

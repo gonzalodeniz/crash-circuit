@@ -2,6 +2,10 @@
 // Convenciones: plano XZ con Y hacia arriba. `heading` (rumbo) es el ángulo tal que el
 // sentido de avance es (sin heading, cos heading), igual que `rotation.y` en Three.js.
 // El sentido de la carrera es el de índices crecientes de la línea central.
+// Hay dos clases de trazado: el circuito cerrado (`buildTrack`, `closed: true`), cuya línea central enlaza el
+// último punto con el primero, y la ruta abierta de contrarreloj (`buildRoute`, `closed: false`, RF-062), que va
+// de la salida a la meta sin volver. Las funciones de consulta valen para los dos: en una ruta las distancias no
+// dan la vuelta, sino que se quedan entre el principio y el final.
 
 /** Vector unitario de avance para un rumbo. */
 export function forwardOf(heading) {
@@ -11,6 +15,16 @@ export function forwardOf(heading) {
 /** Vector unitario hacia la derecha del piloto (Y hacia arriba) para un rumbo. */
 export function rightOf(heading) {
   return { x: -Math.cos(heading), z: Math.sin(heading) };
+}
+
+/** Indica si el trazado es una ruta abierta (de contrarreloj) en lugar de un circuito cerrado. */
+export function isOpenTrack(track) {
+  return track.closed === false;
+}
+
+/** Número de tramos de la línea central: en un circuito, uno por punto (el último cierra); en una ruta, uno menos. */
+function segmentCount(track) {
+  return isOpenTrack(track) ? track.points.length - 1 : track.points.length;
 }
 
 // Catmull-Rom uniforme cerrada: devuelve `samplesPerSegment` puntos por cada tramo entre
@@ -35,6 +49,54 @@ function sampleClosedCatmullRom(controlPoints, samplesPerSegment) {
   return points;
 }
 
+// Catmull-Rom uniforme abierta: `samplesPerSegment` puntos por tramo entre puntos de control y, al final, el
+// último punto de control. En los extremos se repite el punto de control, así la curva empieza y acaba en ellos.
+function sampleOpenCatmullRom(controlPoints, samplesPerSegment) {
+  const count = controlPoints.length;
+  const points = [];
+  for (let i = 0; i < count - 1; i++) {
+    const p0 = controlPoints[Math.max(i - 1, 0)];
+    const p1 = controlPoints[i];
+    const p2 = controlPoints[i + 1];
+    const p3 = controlPoints[Math.min(i + 2, count - 1)];
+    for (let step = 0; step < samplesPerSegment; step++) {
+      const t = step / samplesPerSegment;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const blend = (a, b, c, d) =>
+        0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+      points.push({ x: blend(p0[0], p1[0], p2[0], p3[0]), z: blend(p0[1], p1[1], p2[1], p3[1]) });
+    }
+  }
+  const last = controlPoints[count - 1];
+  points.push({ x: last[0], z: last[1] });
+  return points;
+}
+
+/**
+ * Distancias acumuladas (`starts[i]`, al llegar al punto i), rumbos (`headings[i]`, el del tramo i -> i+1) y
+ * longitud de una línea central. En una ruta abierta el último punto no tiene tramo propio y repite el rumbo
+ * del anterior.
+ */
+function measureCenterline(points, closed) {
+  const count = points.length;
+  const starts = [];
+  const headings = [];
+  let length = 0;
+  for (let i = 0; i < count; i++) {
+    starts.push(length);
+    if (!closed && i === count - 1) {
+      headings.push(headings[i - 1]);
+      break;
+    }
+    const a = points[i];
+    const b = points[(i + 1) % count];
+    headings.push(Math.atan2(b.x - a.x, b.z - a.z));
+    length += Math.hypot(b.x - a.x, b.z - a.z);
+  }
+  return { starts, headings, length };
+}
+
 /**
  * Construye el trazado a partir de su definición (un circuito de `tracks.circuits` de CONFIG, con los
  * valores de `tracks.common`; véase `requireTrackDefinition`).
@@ -46,22 +108,10 @@ export function buildTrack(definition) {
   if (controlPoints.length < 3) throw new Error('Un circuito cerrado necesita al menos 3 puntos de control');
   if (!(checkpointCount >= 1)) throw new Error('Un circuito necesita al menos 1 checkpoint (RF-022)');
   const points = sampleClosedCatmullRom(controlPoints, samplesPerSegment);
-  const count = points.length;
-
-  // `starts[i]` es la distancia recorrida al llegar al punto i; `headings[i]`, el rumbo del tramo i -> i+1.
-  const starts = [];
-  const headings = [];
-  let length = 0;
-  for (let i = 0; i < count; i++) {
-    const a = points[i];
-    const b = points[(i + 1) % count];
-    starts.push(length);
-    headings.push(Math.atan2(b.x - a.x, b.z - a.z));
-    length += Math.hypot(b.x - a.x, b.z - a.z);
-  }
+  const { starts, headings, length } = measureCenterline(points, true);
 
   const finish = { x: points[0].x, z: points[0].z, heading: headings[0] };
-  const track = { id, name, width, points, starts, headings, length, finish };
+  const track = { id, name, width, closed: true, points, starts, headings, length, finish };
 
   // Puertas de cruce: la meta (distancia 0) y los checkpoints invisibles, en el orden de la carrera.
   // Todas cruzan la calzada en perpendicular a la línea central y sobresalen `checkpointMargin`.
@@ -74,6 +124,38 @@ export function buildTrack(definition) {
   track.checkpoints.forEach(Object.freeze);
   Object.freeze(track.checkpoints);
   Object.freeze(track.finish);
+  return Object.freeze(track);
+}
+
+/**
+ * Construye una ruta abierta de contrarreloj (RF-062, RF-063) a partir de su definición (una ruta de
+ * `timeTrial.routes` de CONFIG, con los valores de `timeTrial.common`; véase `requireRouteDefinition`).
+ * La línea central va del primer punto de control al último sin cerrarse. El coche sale a `startDistance`
+ * metros del principio (`route.start`, con el rumbo de la ruta) y la meta (`route.finish`) está a
+ * `finishRunoff` metros del final, para que quede carretera después de cruzarla. Entre la salida y la meta hay
+ * `sectionCount` tramos del mismo largo, separados por `sectionCount - 1` checkpoints visibles
+ * (`route.checkpoints`): la meta cierra el último tramo. Las puertas tienen la misma forma que las de un circuito.
+ */
+export function buildRoute(definition) {
+  const {
+    id, name, width, controlPoints, samplesPerSegment, sectionCount, checkpointMargin, startDistance, finishRunoff,
+  } = definition;
+  if (controlPoints.length < 2) throw new Error('Una ruta necesita al menos 2 puntos de control');
+  if (!(sectionCount >= 1)) throw new Error('Una ruta necesita al menos 1 tramo (RF-063)');
+  const points = sampleOpenCatmullRom(controlPoints, samplesPerSegment);
+  const { starts, headings, length } = measureCenterline(points, false);
+  const finishDistance = length - finishRunoff;
+  if (!(startDistance >= 0 && finishDistance > startDistance)) throw new Error(`Ruta demasiado corta: ${id}`);
+
+  const track = { id, name, width, closed: false, points, starts, headings, length };
+  const halfWidth = width / 2 + checkpointMargin;
+  const gateAt = (distance) => ({ distance, ...pointAtDistance(track, distance), halfWidth });
+  const sectionLength = (finishDistance - startDistance) / sectionCount;
+  track.start = Object.freeze({ distance: startDistance, ...pointAtDistance(track, startDistance) });
+  track.finish = Object.freeze(gateAt(finishDistance));
+  track.checkpoints = Object.freeze(
+    Array.from({ length: sectionCount - 1 }, (_, i) => Object.freeze({ index: i, ...gateAt(startDistance + sectionLength * (i + 1)) })),
+  );
   return Object.freeze(track);
 }
 
@@ -96,8 +178,12 @@ export function crossesGateForward(gate, from, to) {
   return Math.abs(crossX * right.x + crossZ * right.z) <= gate.halfWidth;
 }
 
-/** Normaliza una distancia al intervalo [0, length) del circuito cerrado. */
+/**
+ * Normaliza una distancia al intervalo [0, length) del circuito cerrado. En una ruta abierta no da la vuelta: la
+ * deja entre el principio y el final, [0, length].
+ */
 export function wrapDistance(track, distance) {
+  if (isOpenTrack(track)) return Math.min(Math.max(distance, 0), track.length);
   return ((distance % track.length) + track.length) % track.length;
 }
 
@@ -107,6 +193,8 @@ export function wrapDistance(track, distance) {
  * o delante (positiva), y para el desplazamiento más corto entre dos posiciones.
  */
 export function signedDistance(track, distance) {
+  // En una ruta no hay vuelta: la distancia ya es la del recorrido, con su signo.
+  if (isOpenTrack(track)) return distance;
   const wrapped = wrapDistance(track, distance);
   return wrapped > track.length / 2 ? wrapped - track.length : wrapped;
 }
@@ -115,7 +203,7 @@ export function signedDistance(track, distance) {
 function segmentIndexAt(track, s) {
   // Búsqueda binaria del tramo que contiene s.
   let low = 0;
-  let high = track.points.length - 1;
+  let high = segmentCount(track) - 1;
   while (low < high) {
     const mid = (low + high + 1) >> 1;
     if (track.starts[mid] <= s) low = mid;
@@ -138,11 +226,11 @@ export function pointAtDistance(track, distance) {
 // Punto más cercano de la línea central entre `count` tramos consecutivos desde `first` (cíclico).
 function nearestAmong(track, x, z, first, count) {
   let best = { distance: Infinity, along: 0 };
-  const total = track.points.length;
+  const total = segmentCount(track);
   for (let k = 0; k < count; k++) {
     const i = (first + k) % total;
     const a = track.points[i];
-    const b = track.points[(i + 1) % total];
+    const b = track.points[(i + 1) % track.points.length];
     const dx = b.x - a.x;
     const dz = b.z - a.z;
     const segmentLength2 = dx * dx + dz * dz;
@@ -162,11 +250,13 @@ function nearestAmong(track, x, z, first, count) {
  * @param {{along: number, span: number}} [hint]
  */
 export function nearestOnCenterline(track, x, z, hint) {
-  const total = track.points.length;
+  const total = segmentCount(track);
   if (hint && 2 * hint.span < track.length) {
     const first = segmentIndexAt(track, wrapDistance(track, hint.along - hint.span));
     const last = segmentIndexAt(track, wrapDistance(track, hint.along + hint.span));
-    const local = nearestAmong(track, x, z, first, ((last - first + total) % total) + 1);
+    // En una ruta los tramos no dan la vuelta: `first` nunca queda después de `last`.
+    const count = isOpenTrack(track) ? last - first + 1 : ((last - first + total) % total) + 1;
+    const local = nearestAmong(track, x, z, first, count);
     if (local.distance <= track.width) return local;
   }
   return nearestAmong(track, x, z, 0, total);

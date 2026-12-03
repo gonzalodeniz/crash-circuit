@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { CONFIG } from '../src/config/config.js';
 import { carModels } from '../src/logic/carModels.js';
 import { GameState, GameStateMachine } from '../src/logic/gameState.js';
+import { GameMode } from '../src/logic/gameMode.js';
 import { lapOptions } from '../src/logic/lapOptions.js';
 import { createSeededRandom } from '../src/logic/random.js';
 import { RaceSession, SelectionStep } from '../src/logic/raceSession.js';
@@ -12,16 +13,17 @@ import { trackDefinitions } from '../src/logic/trackCatalog.js';
 
 // Semilla de los rivales: la carrera es la misma en cada ejecución y un fallo se puede repetir.
 const SEED = 65;
-const VALID = { carModelId: 'bruma', trackId: 'sierra', laps: 3 };
+const VALID = { mode: GameMode.CIRCUITO, carModelId: 'bruma', trackId: 'sierra', laps: 3 };
 
 function createSession(seed = SEED, config = CONFIG) {
   const machine = new GameStateMachine();
   return { machine, session: new RaceSession(machine, config, { random: createSeededRandom(seed) }) };
 }
 
-/** Recorre la selección completa: coche, circuito con vueltas, resumen y confirmación. */
+/** Recorre la selección completa: modo Circuito, coche, circuito con vueltas, resumen y confirmación. */
 function confirmSetup({ machine, session }, { carModelId, trackId, laps }) {
   machine.openSelection();
+  session.confirmSelection(); // modo Circuito, preseleccionado (RF-061)
   session.selectCarModel(carModelId);
   session.confirmSelection();
   session.selectTrack(trackId);
@@ -36,6 +38,7 @@ test('la configuración confirmada guarda coche, circuito y vueltas, y no se pue
   assert.deepEqual(setup, VALID);
   assert.ok(Object.isFrozen(setup));
   assert.deepEqual(defaultRaceSetup(CONFIG), {
+    mode: GameMode.CIRCUITO,
     carModelId: CONFIG.cars.defaultModelId,
     trackId: CONFIG.tracks.defaultId,
     laps: CONFIG.race.defaultLaps,
@@ -90,6 +93,7 @@ test('el resumen muestra coche, circuito, dificultad y vueltas elegidos, y no cr
   session.selectCarModel('jade');
   session.selectTrack('abismo');
   session.selectLaps(5);
+  session.confirmSelection(); // modo Circuito, preseleccionado (RF-061)
   session.confirmSelection();
   session.confirmSelection();
   assert.equal(machine.state, GameState.SELECCION);
@@ -97,6 +101,7 @@ test('el resumen muestra coche, circuito, dificultad y vueltas elegidos, y no cr
   assert.equal(session.confirmedSetup, null);
   const abismo = trackDefinitions(CONFIG).find((definition) => definition.id === 'abismo');
   assert.deepEqual(raceSetupSummary(CONFIG, session.pendingSetup), {
+    mode: GameMode.CIRCUITO,
     carName: 'Jade',
     trackName: abismo.name,
     difficulty: abismo.difficulty,
@@ -108,6 +113,7 @@ test('el resumen muestra coche, circuito, dificultad y vueltas elegidos, y no cr
 test('desde el resumen se puede volver, cambiar coche, circuito o vueltas y confirmar con los nuevos valores', () => {
   const { machine, session } = createSession();
   machine.openSelection();
+  session.confirmSelection(); // modo Circuito, preseleccionado (RF-061)
   session.selectCarModel('trueno');
   session.confirmSelection();
   session.selectTrack('llanura');
@@ -122,7 +128,7 @@ test('desde el resumen se puede volver, cambiar coche, circuito o vueltas y conf
   session.confirmSelection();
   assert.deepEqual(raceSetupSummary(CONFIG, session.pendingSetup).carName, 'Jade');
   session.confirmSelection();
-  assert.deepEqual(session.confirmedSetup, { carModelId: 'jade', trackId: 'llanura', laps: 10 });
+  assert.deepEqual(session.confirmedSetup, { mode: GameMode.CIRCUITO, carModelId: 'jade', trackId: 'llanura', laps: 10 });
   assert.equal(session.race.totalLaps, 10);
 });
 
@@ -156,13 +162,14 @@ test('al volver al menú una nueva selección parte de los valores por defecto y
   assert.equal(session.race, null);
   assert.equal(session.confirmedSetup, null);
   machine.openSelection();
-  assert.equal(session.selectionStep, SelectionStep.CAR);
+  assert.equal(session.selectionStep, SelectionStep.MODE);
   assert.deepEqual(session.pendingSetup, defaultRaceSetup(CONFIG));
   // Cancelar la selección desde el primer paso también descarta lo elegido.
   session.selectCarModel('jade');
   session.backSelection();
   machine.openSelection();
   assert.deepEqual(session.pendingSetup, defaultRaceSetup(CONFIG));
+  session.confirmSelection(); // modo Circuito, preseleccionado (RF-061)
   session.confirmSelection();
   session.confirmSelection();
   session.confirmSelection();

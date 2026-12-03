@@ -11,6 +11,7 @@ import { GameState } from '../src/logic/gameState.js';
 import { ParticipantStatus } from '../src/logic/race.js';
 import { GO_SIGNAL, countdownSignal } from '../src/logic/raceClock.js';
 import { crashable, crashIntoRocks, DT } from './helpers/accidents.js';
+import { GameMode } from '../src/logic/gameMode.js';
 import { openGame } from './helpers/connectedGame.js';
 import { findByClass, withFakeDocument, withFakeWindow } from './helpers/fakeDocument.js';
 
@@ -18,10 +19,10 @@ const SEED = 3;
 const RESULTS = CONFIG.ui.results;
 const PAUSE = CONFIG.ui.pause;
 const { EN_CARRERA, DESTRUIDO } = ParticipantStatus;
-const FIRST = Object.freeze({ carModelId: CONFIG.cars.models[1].id, trackId: 'ribera', laps: 1 });
+const FIRST = Object.freeze({ mode: GameMode.CIRCUITO, carModelId: CONFIG.cars.models[1].id, trackId: 'ribera', laps: 1 });
 // Con semilla fija, en este circuito y con tres vueltas un rival gana antes que el jugador y otros siguen en pista cuando
 // él acaba (CA-07 y CA-08 en la misma carrera); `checkResults` lo comprueba.
-const SECOND = Object.freeze({ carModelId: CONFIG.cars.models[3].id, trackId: 'llanura', laps: 3 });
+const SECOND = Object.freeze({ mode: GameMode.CIRCUITO, carModelId: CONFIG.cars.models[3].id, trackId: 'llanura', laps: 3 });
 const CRASH_AT = 1.5; // s de carrera en que se estrellan los coches
 const NO_GPU = Object.freeze({ geometries: 0, materials: 0, textures: 0, instancedMeshes: 0 });
 

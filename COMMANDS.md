@@ -18,7 +18,7 @@ _Pendiente: no hay linter configurado._
 
 ## Test
 
-- `npm test`: ejecuta las pruebas automáticas de `tests/` con el ejecutor integrado de Node, sin navegador. Verificado (742 pruebas, unos 115 s con dos núcleos; la matriz de las 64 combinaciones, `tests/combinationMatrixCar*.test.js`, ocupa unos 60 s). Una parte suelta: `node --test tests/combinationMatrixCar1.test.js`. Verificado.
+- `npm test`: ejecuta las pruebas automáticas de `tests/` con el ejecutor integrado de Node, sin navegador. Verificado (751 pruebas, unos 130 s con dos núcleos; la matriz de las 64 combinaciones, `tests/combinationMatrixCar*.test.js`, ocupa unos 60 s). Una parte suelta: `node --test tests/combinationMatrixCar1.test.js`. Verificado.
 
 ## Ejecución local
 

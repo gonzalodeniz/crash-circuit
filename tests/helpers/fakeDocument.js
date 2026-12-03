@@ -1,13 +1,36 @@
 // DOM mínimo para probar las pantallas sin navegador: solo lo que usan `ResultsScreen`, `MainMenu`,
-// `PauseMenu` y `SummaryScreen`. No es una prueba (no termina en `.test.js`).
+// `PauseMenu`, `SummaryScreen`, `RaceHud`, `RaceMinimap` y `KeyboardInput`. No es una prueba (no termina en
+// `.test.js`).
 
-export function fakeElement(tagName = 'div') {
+/** Algo que recibe escuchas (`window`, `document` o un elemento) y cuenta cuántas tiene. */
+function fakeEventTarget() {
   const listeners = new Map(); // tipo de evento -> escuchas
   return {
+    addEventListener(type, handler) {
+      listeners.set(type, [...(listeners.get(type) ?? []), handler]);
+    },
+    removeEventListener(type, handler) {
+      listeners.set(type, (listeners.get(type) ?? []).filter((other) => other !== handler));
+    },
+    /** Avisa a los escuchas, como haría el navegador. */
+    dispatch(type, event = {}) {
+      for (const handler of listeners.get(type) ?? []) handler(event);
+    },
+    /** Escuchas registradas ahora, de todos los tipos. (Es un método: el operador `...` no copia getters.) */
+    listenerCount() {
+      return [...listeners.values()].reduce((total, handlers) => total + handlers.length, 0);
+    },
+  };
+}
+
+export function fakeElement(tagName = 'div') {
+  return {
+    ...fakeEventTarget(),
     tagName,
     children: [],
     textContent: '',
     className: '',
+    style: { setProperty() {} },
     append(...nodes) {
       this.children.push(...nodes);
     },
@@ -15,16 +38,6 @@ export function fakeElement(tagName = 'div') {
       this.children = nodes;
     },
     setAttribute() {},
-    addEventListener(type, handler) {
-      listeners.set(type, [...(listeners.get(type) ?? []), handler]);
-    },
-    removeEventListener(type, handler) {
-      listeners.set(type, (listeners.get(type) ?? []).filter((other) => other !== handler));
-    },
-    /** Avisa a los escuchas del elemento, como haría el navegador. */
-    dispatch(type, event = {}) {
-      for (const handler of listeners.get(type) ?? []) handler(event);
-    },
     focus() {},
     remove() {},
   };
@@ -42,11 +55,28 @@ export function allElements(node) {
 /** Ejecuta `run` con un `document` falso y deja el global como estaba. */
 export function withFakeDocument(run) {
   const previous = globalThis.document;
-  globalThis.document = { createElement: fakeElement };
+  globalThis.document = {
+    ...fakeEventTarget(),
+    hidden: false,
+    createElement: fakeElement,
+    createElementNS: (namespace, tagName) => fakeElement(tagName),
+  };
   try {
     return run(fakeElement());
   } finally {
     if (previous === undefined) delete globalThis.document;
     else globalThis.document = previous;
+  }
+}
+
+/** Ejecuta `run` con un `window` falso, que recibe y cuenta escuchas, y deja el global como estaba. */
+export function withFakeWindow(run) {
+  const previous = globalThis.window;
+  globalThis.window = fakeEventTarget();
+  try {
+    return run(globalThis.window);
+  } finally {
+    if (previous === undefined) delete globalThis.window;
+    else globalThis.window = previous;
   }
 }

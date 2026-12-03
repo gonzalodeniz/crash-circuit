@@ -291,6 +291,20 @@ test('la explosión es un solo sonido, con ruido y un golpe grave, que se libera
   assert.deepEqual(connected(context), []);
 });
 
+test('con el reloj del audio en marcha, los golpes y explosiones terminados se desconectan solos y no se acumulan (RNF-04)', () => {
+  const { audio, context } = unlocked();
+  const longest = Math.max(AUDIO.explosion.duration, AUDIO.hit.strong.duration, AUDIO.hit.light.duration);
+  audio.update(cruising(0.5));
+  const engineNodes = connected(context).length;
+  // Cien choques, cada uno cuando ya ha terminado el anterior, como en muchas carreras con destrucciones.
+  for (let i = 0; i < 100; i++) {
+    audio.update({ events: [hit(ImpactSeverity.STRONG, 1), explosion(), hit(ImpactSeverity.LIGHT, 0.5, 30)], engine: { speedRatio: 0.5 } });
+    assert.ok(connected(context).length > engineNodes, 'suenan');
+    context.advance(longest + DT);
+    assert.equal(connected(context).length, engineNodes, `choque ${i + 1}: solo queda el motor`);
+  }
+});
+
 test('cuanto más lejos, menos volumen; fuera de alcance no suena', () => {
   const { full, silent } = AUDIO.distance;
   assert.equal(distanceGain(0, AUDIO.distance), 1);

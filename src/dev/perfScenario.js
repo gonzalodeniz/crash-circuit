@@ -5,6 +5,7 @@
 import { aiDrive, aiLevel, createAiDriver, createAiRecovery } from '../logic/aiDriver.js';
 import { ParticipantStatus } from '../logic/race.js';
 import { ClockPhase } from '../logic/raceClock.js';
+import { GameMode } from '../logic/gameMode.js';
 import { forwardOf } from '../logic/track.js';
 import { requireTrackDefinition, trackDefinitions } from '../logic/trackCatalog.js';
 
@@ -19,23 +20,28 @@ export function logicStepBudgetMs({ targetFps, logicBudgetShare }) {
   return (1000 / targetFps) * logicBudgetShare;
 }
 
-/** Coche, circuito y vueltas del escenario: el modelo por defecto en el circuito de la dificultad indicada. */
+/**
+ * Modo, coche, circuito y vueltas del escenario: modo Circuito con el modelo por defecto en el circuito de la
+ * dificultad indicada.
+ */
 export function perfScenarioSetup(config) {
   const { difficulty, laps } = config.performance.scenario;
   const track = trackDefinitions(config).find((definition) => definition.difficulty === difficulty);
   if (!track) throw new Error(`No hay ningún circuito de dificultad ${difficulty}`);
-  return { carModelId: config.cars.defaultModelId, trackId: track.id, laps };
+  return { mode: GameMode.CIRCUITO, carModelId: config.cars.defaultModelId, trackId: track.id, laps };
 }
 
 /**
  * Lleva la partida del menú a la parrilla del escenario por los mismos pasos de la selección que el jugador
- * (coche, circuito con vueltas y resumen).
+ * (modo, coche, circuito con vueltas y resumen).
  * @param {object} session `RaceSession`
  * @param {object} stateMachine `GameStateMachine`, en `MENU`
  */
 export function startPerfScenario(session, stateMachine, config) {
   const setup = perfScenarioSetup(config);
   stateMachine.openSelection();
+  session.selectMode(setup.mode);
+  session.confirmSelection();
   session.selectCarModel(setup.carModelId);
   session.confirmSelection();
   session.selectTrack(setup.trackId);

@@ -54,6 +54,7 @@ test('cada número de vueltas elegido es el total de la carrera y se conserva al
     const { machine, session } = createSession();
     machine.openSelection();
     session.selectLaps(laps);
+    session.confirmSelection(); // modo Circuito, preseleccionado (RF-061)
     session.confirmSelection();
     session.confirmSelection();
     session.confirmSelection();

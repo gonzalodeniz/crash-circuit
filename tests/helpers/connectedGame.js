@@ -8,7 +8,8 @@ import { GameAudio } from '../../src/audio/gameAudio.js';
 import { CONFIG } from '../../src/config/config.js';
 import { computeChaseCamera } from '../../src/logic/chaseCamera.js';
 import { GameState, GameStateMachine } from '../../src/logic/gameState.js';
-import { buildHudData, hudTexts } from '../../src/logic/hudData.js';
+import { GameMode } from '../../src/logic/gameMode.js';
+import { raceHudTexts } from '../../src/logic/hudData.js';
 import { buildMinimapLayout, minimapMarkers } from '../../src/logic/minimap.js';
 import { buildRaceResults, resultsTexts } from '../../src/logic/raceResults.js';
 import { RaceSession, SelectionStep } from '../../src/logic/raceSession.js';
@@ -96,9 +97,15 @@ export function openGame(container, { seed, onFrame = () => {} }) {
       assert.equal(raceGroups(scene).length, 1, 'una sola escena de carrera');
       resources = trackDisposals(resourcesOf(raceGroups(scene)[0]));
       assert.ok(resources.size > 0 && noneDisposed(resources));
-      minimapLayout = buildMinimapLayout(session.race, CONFIG.ui.minimap);
-      minimap.setLayout(minimapLayout);
-      minimap.show();
+      // Como en game.js: el minimapa de la contrarreloj llega después y en ese modo no se muestra.
+      if (session.race.mode === GameMode.CIRCUITO) {
+        minimapLayout = buildMinimapLayout(session.race, CONFIG.ui.minimap);
+        minimap.setLayout(minimapLayout);
+        minimap.show();
+      } else {
+        minimapLayout = null;
+        minimap.hide();
+      }
       keyboard.setEnabled(true);
       hud.show();
     } else {
@@ -137,8 +144,8 @@ export function openGame(container, { seed, onFrame = () => {} }) {
     session.step(DT, { player: input });
     const { race } = session;
     if (race) {
-      hud.update(hudTexts(buildHudData(race, CONFIG.race.countdown), CONFIG.ui.hud));
-      minimap.update(minimapMarkers(race, minimapLayout.transform));
+      hud.update(raceHudTexts(race, CONFIG));
+      if (minimapLayout) minimap.update(minimapMarkers(race, minimapLayout.transform));
       for (const participant of race.participants) sceneRenderer.updateCar(participant);
       sceneRenderer.setCamera(computeChaseCamera(race.player, CONFIG.render.chaseCamera));
     } else if (machine.state === GameState.SELECCION) {
@@ -168,16 +175,25 @@ export function openGame(container, { seed, onFrame = () => {} }) {
     assert.deepStrictEqual(session.race, createRaceFromSetup(CONFIG, setup, createSeededRandom(raceSeed)));
   };
 
-  /** Recorre la selección (coche, circuito con vueltas y resumen) y empieza la carrera. */
+  /**
+   * Recorre la selección (modo, coche, circuito con vueltas o ruta y resumen) y empieza la partida. `setup` es una
+   * configuración confirmada (con su `mode`).
+   */
   const startFromSelection = (raceSeed, setup) => {
     assert.equal(machine.state, GameState.SELECCION);
-    assert.equal(session.selectionStep, SelectionStep.CAR);
+    assert.equal(session.selectionStep, SelectionStep.MODE);
+    session.selectMode(setup.mode);
+    session.confirmSelection();
     session.selectCarModel(setup.carModelId);
     sceneRenderer.showCarPreview(CONFIG.race.car, session.selectedCarModelId);
     step();
     session.confirmSelection();
-    session.selectTrack(setup.trackId);
-    session.selectLaps(setup.laps);
+    if (setup.mode === GameMode.CONTRARRELOJ) {
+      session.selectRoute(setup.routeId);
+    } else {
+      session.selectTrack(setup.trackId);
+      session.selectLaps(setup.laps);
+    }
     session.confirmSelection();
     expectNewRace(raceSeed, setup, () => session.confirmSelection());
   };

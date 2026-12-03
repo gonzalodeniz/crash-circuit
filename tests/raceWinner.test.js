@@ -220,6 +220,7 @@ test('CA-01: con un coche, un circuito y una vuelta: cuenta atrás, salida de lo
   session.selectCarModel(CONFIG.cars.models[0].id);
   session.selectTrack(CONFIG.tracks.defaultId);
   session.selectLaps(1);
+  session.confirmSelection(); // modo (Circuito, el de por defecto)
   session.confirmSelection(); // coche
   session.confirmSelection(); // circuito y vueltas
   session.confirmSelection(); // resumen

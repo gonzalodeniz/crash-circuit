@@ -8,13 +8,14 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config/config.js';
 import { GameState } from '../src/logic/gameState.js';
 import { defaultRaceSetup } from '../src/logic/raceSetup.js';
+import { GameMode } from '../src/logic/gameMode.js';
 import { openGame } from './helpers/connectedGame.js';
 import { withFakeDocument, withFakeWindow } from './helpers/fakeDocument.js';
 
 const SEED = 3;
 const RESULTS = CONFIG.ui.results;
-const FIRST = Object.freeze({ carModelId: CONFIG.cars.models[1].id, trackId: 'ribera', laps: 1 });
-const SECOND = Object.freeze({ carModelId: CONFIG.cars.models[3].id, trackId: 'sierra', laps: 3 });
+const FIRST = Object.freeze({ mode: GameMode.CIRCUITO, carModelId: CONFIG.cars.models[1].id, trackId: 'ribera', laps: 1 });
+const SECOND = Object.freeze({ mode: GameMode.CIRCUITO, carModelId: CONFIG.cars.models[3].id, trackId: 'sierra', laps: 3 });
 
 test('menú, carreras, pausa, repetir, reiniciar, abandonar y elegir otra carrera, sin arrastrar nada (E7)', () => {
   withFakeWindow(() => withFakeDocument((container) => {

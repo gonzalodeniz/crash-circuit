@@ -8,6 +8,7 @@ import { GameState, GameStateMachine } from '../src/logic/gameState.js';
 import { ParticipantStatus, stepRace } from '../src/logic/race.js';
 import { countdownSignal } from '../src/logic/raceClock.js';
 import { RaceSession, SelectionStep } from '../src/logic/raceSession.js';
+import { GameMode } from '../src/logic/gameMode.js';
 import { createRaceFromSetup, defaultRaceSetup } from '../src/logic/raceSetup.js';
 import { createSeededRandom } from '../src/logic/random.js';
 import { DT, LOCK_STEPS, NONE, wreck } from './helpers/accidents.js';
@@ -16,7 +17,7 @@ import { playerPilot } from './helpers/playerPilot.js';
 const SEED = 11;
 const MAX_STEPS = 60 * 600;
 // Ningún valor es el preseleccionado: reiniciar tiene que conservarlos y abandonar, olvidarlos.
-const SETUP = Object.freeze({ carModelId: CONFIG.cars.models[2].id, trackId: 'sierra', laps: 3 });
+const SETUP = Object.freeze({ mode: GameMode.CIRCUITO, carModelId: CONFIG.cars.models[2].id, trackId: 'sierra', laps: 3 });
 
 function createSession() {
   const machine = new GameStateMachine();
@@ -129,11 +130,11 @@ test('abandonar desde la pausa vuelve al menú sin resultados ni estado de la ca
   assert.equal(machine.state, GameState.MENU);
   assert.equal(session.race, null);
   assert.equal(session.confirmedSetup, null);
-  assert.equal(session.selectionStep, SelectionStep.CAR);
+  assert.equal(session.selectionStep, SelectionStep.MODE);
   // Como al volver al menú desde los resultados, la selección parte de las opciones preseleccionadas.
   const defaults = defaultRaceSetup(CONFIG);
   assert.deepStrictEqual(
-    { carModelId: session.selectedCarModelId, trackId: session.selectedTrackId, laps: session.selectedLaps },
+    { mode: session.selectedMode, carModelId: session.selectedCarModelId, trackId: session.selectedTrackId, laps: session.selectedLaps },
     { ...defaults },
   );
   assert.equal(states.includes(GameState.RESULTADOS), false, 'una carrera abandonada no tiene resultados');

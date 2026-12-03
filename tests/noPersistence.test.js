@@ -114,6 +114,7 @@ function sessionSnapshot(machine, session) {
     race: session.race,
     confirmedSetup: session.confirmedSetup,
     selectionStep: session.selectionStep,
+    mode: session.selectedMode,
     carModelId: session.selectedCarModelId,
     trackId: session.selectedTrackId,
     laps: session.selectedLaps,
@@ -162,9 +163,9 @@ test('una sesión nueva (recargar la página) empieza en MENU sin nada de la par
   assert.equal(snapshot.state, GameState.MENU);
   assert.equal(snapshot.race, null, 'sin carrera ni resultados');
   assert.equal(snapshot.confirmedSetup, null, 'sin configuración confirmada');
-  assert.equal(snapshot.selectionStep, SelectionStep.CAR);
+  assert.equal(snapshot.selectionStep, SelectionStep.MODE);
   assert.deepEqual(
-    { carModelId: snapshot.carModelId, trackId: snapshot.trackId, laps: snapshot.laps },
+    { mode: snapshot.mode, carModelId: snapshot.carModelId, trackId: snapshot.trackId, laps: snapshot.laps },
     { ...defaults },
     'las opciones son las preseleccionadas, no las de la partida anterior',
   );

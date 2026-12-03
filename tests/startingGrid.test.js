@@ -181,6 +181,7 @@ test('en la sesión, la salida cambia a los diez a la vez, los rivales no se mue
   const machine = new GameStateMachine();
   const session = new RaceSession(machine, CONFIG, { random: createSeededRandom(SEED) });
   machine.openSelection();
+  session.confirmSelection(); // modo Circuito, preseleccionado (RF-061)
   session.confirmSelection();
   session.confirmSelection();
   session.confirmSelection();
@@ -208,6 +209,7 @@ test('repetir o empezar otra carrera monta de nuevo la parrilla con los diez par
   const machine = new GameStateMachine();
   const session = new RaceSession(machine, CONFIG, { random: createSeededRandom(SEED) });
   machine.openSelection();
+  session.confirmSelection(); // modo Circuito, preseleccionado (RF-061)
   session.confirmSelection();
   session.confirmSelection();
   session.confirmSelection();

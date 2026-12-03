@@ -1,12 +1,15 @@
 // Sesión de carrera: orquesta el flujo de la partida sobre la máquina de estados. Lógica pura (RNF-05).
-// Guarda el coche, el circuito y las vueltas elegidos, los pasos de la selección y la configuración
-// confirmada de la que sale la carrera. Decide cuándo se crea y se descarta la carrera, cuándo empieza la
+// Guarda el modo, el coche, el circuito y las vueltas o la ruta elegidos, los pasos de la selección y la
+// configuración confirmada de la que sale la partida (una carrera en modo Circuito o una contrarreloj). Decide cuándo se crea y se descarta la carrera, cuándo empieza la
 // cuenta atrás, cuándo se da la salida, cuándo se puede pausar, reiniciar o abandonar y cuándo se abren los
 // resultados. Quien la use (game.js) solo traduce eventos y dibuja.
 import { GameState } from './gameState.js';
 import { stepRace } from './race.js';
+import { stepTimeTrial } from './timeTrial.js';
+import { GameMode, requireGameMode } from './gameMode.js';
 import { requireCarModel } from './carModels.js';
 import { requireTrackDefinition } from './trackCatalog.js';
+import { requireRouteDefinition } from './routeCatalog.js';
 import { requireLapOption } from './lapOptions.js';
 import { createRaceFromSetup, createRaceSetup, defaultRaceSetup } from './raceSetup.js';
 
@@ -15,8 +18,11 @@ import { createRaceFromSetup, createRaceSetup, defaultRaceSetup } from './raceSe
 // RESULTADOS sigue avanzando: el coche del jugador rueda por inercia tras terminar (RN-03, RF-025).
 const SIMULATED_STATES = new Set([GameState.CUENTA_ATRAS, GameState.EN_CARRERA, GameState.RESULTADOS]);
 
-/** Pasos de la selección, en orden: el coche, el circuito con las vueltas y el resumen (RF-002, RF-004, RF-007). */
-export const SelectionStep = Object.freeze({ CAR: 'CAR', TRACK: 'TRACK', SUMMARY: 'SUMMARY' });
+/**
+ * Pasos de la selección, en orden: el modo (RF-061), el coche, el circuito con las vueltas (modo Circuito) o la
+ * ruta (modo Contrarreloj, RF-062) y el resumen (RF-002, RF-004, RF-007).
+ */
+export const SelectionStep = Object.freeze({ MODE: 'MODE', CAR: 'CAR', TRACK: 'TRACK', ROUTE: 'ROUTE', SUMMARY: 'SUMMARY' });
 
 const NO_PROGRESS = Object.freeze({ started: false, finished: Object.freeze([]), playerFinished: false });
 
@@ -25,11 +31,13 @@ export class RaceSession {
   #config;
   #random;
   #race = null;
+  #selectedMode;
   #selectedCarModelId;
   #selectedTrackId;
   #selectedLaps;
+  #selectedRouteId;
   #confirmedSetup = null;
-  #selectionStep = SelectionStep.CAR;
+  #selectionStep = SelectionStep.MODE;
   #unsubscribe;
 
   /**
@@ -51,14 +59,47 @@ export class RaceSession {
   // Vuelve a las opciones preseleccionadas de CONFIG.
   #resetChoices() {
     const defaults = defaultRaceSetup(this.#config);
+    this.#selectedMode = defaults.mode;
     this.#selectedCarModelId = defaults.carModelId;
     this.#selectedTrackId = defaults.trackId;
     this.#selectedLaps = defaults.laps;
+    this.#selectedRouteId = this.#config.timeTrial.defaultRouteId;
   }
 
-  /** Carrera en curso, o `null` si no hay ninguna (menú o selección). */
+  /**
+   * Partida en curso, o `null` si no hay ninguna (menú o selección): una carrera (`race.js`) en modo Circuito o
+   * una contrarreloj (`timeTrial.js`), que comparten la forma que leen el dibujo y el sonido (`race.mode` dice cuál).
+   */
   get race() {
     return this.#race;
+  }
+
+  /** Modo de juego elegido para la próxima partida (`GameMode`; solo en memoria, se reinicia al recargar). */
+  get selectedMode() {
+    return this.#selectedMode;
+  }
+
+  /** Elige el modo de juego; solo durante la selección (RF-061). El resto de lo elegido se conserva. */
+  selectMode(mode) {
+    this.#requireSelection('elegir el modo');
+    this.#selectedMode = requireGameMode(mode);
+  }
+
+  /** Ruta elegida para la próxima contrarreloj (solo en memoria; se reinicia al recargar). */
+  get selectedRouteId() {
+    return this.#selectedRouteId;
+  }
+
+  /** Elige la ruta de la contrarreloj; solo durante la selección (RF-062). */
+  selectRoute(id) {
+    this.#requireSelection('elegir ruta');
+    this.#selectedRouteId = requireRouteDefinition(this.#config, id).id;
+  }
+
+  #requireSelection(action) {
+    if (this.#stateMachine.state !== GameState.SELECCION) {
+      throw new Error(`Solo se puede ${action} en ${GameState.SELECCION}`);
+    }
   }
 
   /** Modelo de coche elegido para la próxima carrera (solo en memoria; se reinicia al recargar). */
@@ -93,14 +134,16 @@ export class RaceSession {
   }
 
   /**
-   * Configuración que se confirmaría ahora (coche, circuito y vueltas elegidos), para el resumen de la
-   * selección (RF-007). Lanza un error si falta algún valor o no está en el catálogo.
+   * Configuración que se confirmaría ahora (el modo y, según él, coche, circuito y vueltas o coche y ruta), para
+   * el resumen de la selección (RF-007). Lanza un error si falta algún valor o no está en el catálogo.
    */
   get pendingSetup() {
     return createRaceSetup(this.#config, {
+      mode: this.#selectedMode,
       carModelId: this.#selectedCarModelId,
       trackId: this.#selectedTrackId,
       laps: this.#selectedLaps,
+      routeId: this.#selectedRouteId,
     });
   }
 
@@ -125,26 +168,32 @@ export class RaceSession {
     this.#selectedTrackId = requireTrackDefinition(this.#config, id).id;
   }
 
+  // Paso del recorrido del modo elegido: el circuito con sus vueltas o la ruta.
+  #courseStep() {
+    return this.#selectedMode === GameMode.CONTRARRELOJ ? SelectionStep.ROUTE : SelectionStep.TRACK;
+  }
+
   /**
-   * Confirma el paso en curso de la selección: del coche se pasa al circuito con sus vueltas, de ahí al
-   * resumen y, al confirmar el resumen, empieza la carrera (`SELECCION -> PARRILLA`, RF-007).
+   * Confirma el paso en curso de la selección: del modo se pasa al coche, del coche al circuito con sus vueltas
+   * (o a la ruta, en Contrarreloj), de ahí al resumen y, al confirmar el resumen, empieza la partida
+   * (`SELECCION -> PARRILLA`, RF-007).
    */
   confirmSelection() {
-    if (this.#stateMachine.state !== GameState.SELECCION) {
-      throw new Error(`Solo se puede confirmar la selección en ${GameState.SELECCION}`);
-    }
-    if (this.#selectionStep === SelectionStep.CAR) this.#selectionStep = SelectionStep.TRACK;
-    else if (this.#selectionStep === SelectionStep.TRACK) this.#selectionStep = SelectionStep.SUMMARY;
+    this.#requireSelection('confirmar la selección');
+    const step = this.#selectionStep;
+    if (step === SelectionStep.MODE) this.#selectionStep = SelectionStep.CAR;
+    else if (step === SelectionStep.CAR) this.#selectionStep = this.#courseStep();
+    else if (step === SelectionStep.TRACK || step === SelectionStep.ROUTE) this.#selectionStep = SelectionStep.SUMMARY;
     else this.#stateMachine.startRace();
   }
 
-  /** Vuelve al paso anterior de la selección; desde el primero, al menú (`SELECCION -> MENU`). */
+  /** Vuelve al paso anterior de la selección; desde el primero (el modo), al menú (`SELECCION -> MENU`). */
   backSelection() {
-    if (this.#stateMachine.state !== GameState.SELECCION) {
-      throw new Error(`Solo se puede volver atrás en ${GameState.SELECCION}`);
-    }
-    if (this.#selectionStep === SelectionStep.SUMMARY) this.#selectionStep = SelectionStep.TRACK;
-    else if (this.#selectionStep === SelectionStep.TRACK) this.#selectionStep = SelectionStep.CAR;
+    this.#requireSelection('volver atrás');
+    const step = this.#selectionStep;
+    if (step === SelectionStep.SUMMARY) this.#selectionStep = this.#courseStep();
+    else if (step === SelectionStep.TRACK || step === SelectionStep.ROUTE) this.#selectionStep = SelectionStep.CAR;
+    else if (step === SelectionStep.CAR) this.#selectionStep = SelectionStep.MODE;
     else this.#stateMachine.cancelSelection();
   }
 
@@ -157,7 +206,7 @@ export class RaceSession {
     } else if (to === GameState.MENU || to === GameState.SELECCION) {
       this.#race = null;
       this.#confirmedSetup = null;
-      this.#selectionStep = SelectionStep.CAR; // la selección siempre empieza por el coche
+      this.#selectionStep = SelectionStep.MODE; // la selección siempre empieza por el modo (RF-061)
       // Una selección nueva desde el menú parte de las opciones por defecto; la de «otra carrera»
       // desde los resultados conserva las últimas elegidas.
       if (to === GameState.MENU) this.#resetChoices();
@@ -229,7 +278,8 @@ export class RaceSession {
     if (!SIMULATED_STATES.has(this.#stateMachine.state)) return NO_PROGRESS;
 
     const race = this.#race;
-    const { started, finished } = stepRace(race, inputs, dt, this.#config);
+    const advance = race.mode === GameMode.CONTRARRELOJ ? stepTimeTrial : stepRace;
+    const { started, finished } = advance(race, inputs, dt, this.#config);
     if (started) this.#stateMachine.startGo();
     const playerFinished = finished.includes(race.player.id);
     if (playerFinished) this.#stateMachine.finishRace();

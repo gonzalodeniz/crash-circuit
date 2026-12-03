@@ -2,6 +2,16 @@
 
 Este manual explica cómo jugar a Crash Circuit. Se ampliará a medida que se terminen las entregas.
 
+## Antes de empezar
+
+Para jugar necesitas un ordenador de escritorio con teclado y la versión actual de Google Chrome, Microsoft Edge o Mozilla Firefox. El navegador debe tener los gráficos 3D (WebGL) activados. No funciona en Safari, móviles ni tabletas.
+
+Si el navegador no puede mostrar gráficos 3D, el juego no arranca. En lugar del menú ves el aviso «No se puede jugar en este navegador», que explica qué hace falta. Para solucionarlo:
+
+1. Usa la versión actual de Chrome, Edge o Firefox.
+2. Comprueba en los ajustes del navegador que la aceleración por hardware está activada.
+3. Vuelve a cargar la página.
+
 ## Menú principal
 
 Al abrir el juego ves el título «Crash Circuit» y el botón «Empezar». El botón ya está seleccionado al cargar.
@@ -304,7 +314,7 @@ Durante la carrera, incluida la cuenta atrás, ves seis datos y el mapa del circ
 | Dato | Dónde | Ejemplo |
 |---|---|---|
 | Tu posición entre los diez | Arriba a la izquierda | Pos 3/10 |
-| Tus puntos (ver «Puntos») | Debajo de la posición | Puntos 55 |
+| Tus puntos (ver «Puntos») | Debajo de la posición | Puntos 55 (provisional) |
 | Tu diferencia de tiempo con el líder | Debajo de los puntos | Líder +1,2 s |
 | La vuelta en la que vas y el total (ver «Vueltas») | Debajo de la diferencia con el líder | Vuelta 1/3 |
 | El tiempo de carrera (ver «Salida y cronómetro») | Debajo de la vuelta | 00:12.34 |
@@ -327,7 +337,7 @@ El marcador «Puntos» suma los puntos de tu puesto y los puntos extra por adela
 
 - En la parrilla y durante la cuenta atrás marca «Puntos 0».
 - Con la señal de salida empiezan a contar los de tu puesto. Como sales último, partes con 5.
-- Durante la carrera, los puntos del puesto son provisionales: suben cuando ganas puestos y bajan cuando los pierdes. No se acumulan puesto tras puesto.
+- Durante la carrera, el marcador añade «(provisional)» (por ejemplo, «Puntos 55 (provisional)»), porque los puntos del puesto pueden cambiar hasta el final: suben cuando ganas puestos y bajan cuando los pierdes. No se acumulan puesto tras puesto.
 - Cada destrucción resta 10 puntos, una sola vez, aunque el choque dure o recibas varios golpes a la vez. Después reapareces y sigues corriendo (ver «Coche destruido»).
 - El total puede ser negativo. Por ejemplo, si vas último, sin puntos extra, y te destruyes, verás «Puntos -5».
 - Al cruzar tu meta final, tu puntuación queda cerrada: los puntos de tu puesto de llegada, más los extra por adelantar y por mejorar tu vuelta, menos las penalizaciones. Los golpes posteriores no restan.
@@ -391,7 +401,7 @@ La disposición, la unidad, el formato y el aspecto de estos datos, y la forma d
 
 Arriba a la derecha hay un mapa pequeño que flota sobre la escena. Muestra el circuito entero y dónde está cada uno de los diez coches.
 
-- Tu coche es el punto amarillo con borde blanco. Es más grande que los demás y se dibuja por encima.
+- Tu coche es el punto amarillo con borde oscuro. Es más grande que los demás y se dibuja por encima.
 - Los nueve rivales son puntos azul claro, todos iguales. No llevan nombre ni puesto.
 - Los puntos se mueven a la vez que los coches. Si te sales de la calzada, tu punto también se sale del trazado.
 - El mapa no gira con tu coche: el circuito se ve siempre con la misma orientación.
@@ -399,7 +409,7 @@ Arriba a la derecha hay un mapa pequeño que flota sobre la escena. Muestra el c
 - Cuando varios coches van muy juntos, por ejemplo en la parrilla, los puntos se tapan entre sí y puede que no distingas los diez.
 - No se dibujan la línea de meta, el muro ni los obstáculos.
 - Se ve desde la parrilla, durante la cuenta atrás y la carrera. Desaparece al salir los resultados.
-- Cambia de tamaño según la ventana. En ventanas muy pequeñas, el «¡YA!» de la salida puede quedar un instante tapado en parte por el mapa.
+- Cambia de tamaño según la ventana. Se ha comprobado en 1280×720, 1366×768, 1440×900, 1920×1080, 2560×1440 y 2560×1080: siempre queda arriba a la derecha, con el circuito entero y sin tapar los datos. En ventanas más pequeñas que 1280×720 no está garantizado.
 
 El tamaño, los colores y la orientación pueden cambiar tras probar el juego.
 
@@ -467,19 +477,28 @@ La pantalla de resultados muestra:
 
 - **Ganador:** el nombre del primer piloto en terminar y su tiempo. Aparece siempre, también si ganas tú.
 - Si has ganado tú, un aviso destacado: «¡Has ganado la carrera!».
-- **Tu puesto:** tu posición sobre diez, por ejemplo «4 de 10».
+- **Tu puesto:** tu posición sobre diez, escrita igual que en el HUD pero sin la palabra «Pos», por ejemplo «4/10».
 - **Tu tiempo.**
 - **Tus puntos:** el total y de dónde sale (ver «Tus puntos en los resultados»).
 - **Clasificación:** una tabla con los diez pilotos (ver «Clasificación de los diez»).
+- **Cómo leer la tabla:** una leyenda breve, junto al desglose de tus puntos, que explica las marcas «≈ estimado» y «* provisional» (ver «Clasificación de los diez»).
 
-Si la ventana es baja y no cabe todo, puedes desplazar la pantalla.
+Si la ventana es baja y no cabe todo, puedes desplazar la pantalla. Con los tamaños de ventana de escritorio habituales (desde 1280×720, en formatos 16:9, 16:10 y 21:9) caben las diez filas y los tres botones sin desplazar.
+
+### Legibilidad en pantallas de escritorio
+
+- Los textos de los datos de carrera, la pausa, los resultados y los botones tienen fondo oscuro y buen contraste, también cuando detrás hay zonas claras de la escena.
+- La cuenta atrás y «¡YA!» llevan su propio fondo oscuro. Si pausas durante «¡YA!», la señal se oculta mientras dura la pausa y vuelve al reanudar, si le quedaba tiempo.
+- El botón seleccionado, o con el ratón encima, es naranja con texto oscuro.
+- En pantallas de más de 1080 píxeles de alto (por ejemplo, 2560×1440), la letra crece para no quedar pequeña. En ventanas más bajas no cambia.
+- Los colores y tamaños son iniciales y pueden cambiar tras probar el juego.
 
 ### Clasificación de los diez
 
 La tabla muestra el puesto, el nombre, el tiempo y los puntos de cada piloto. Tu fila está resaltada en amarillo.
 
 - **Tiempo real:** es el de quienes ya habían cruzado la meta cuando terminaste, tú incluido. Van primero, por orden de llegada. Estos tiempos nunca se modifican.
-- **Tiempo estimado:** es el de los rivales que seguían en pista. Se ve en cursiva, en azul claro y con la palabra «estimado» al lado. Van detrás de los tiempos reales, del más rápido al más lento.
+- **Tiempo estimado:** es el de los rivales que seguían en pista. Lleva la marca «≈ estimado» al lado, además de verse en cursiva y en azul claro, así que no se confunde con uno real. Los tiempos reales no llevan ninguna marca. Van detrás de los tiempos reales, del más rápido al más lento.
 - La estimación se calcula con lo que le faltaba a cada rival y el ritmo que llevaba en los últimos momentos. Un rival parado o destruido recibe un tiempo estimado más alto de lo que le daría su ritmo normal.
 - Un tiempo estimado no es un resultado real: si el rival hubiera terminado, su tiempo y su puesto podrían haber sido otros. Siempre es mayor que el tuyo.
 - Si terminas el último, los diez tiempos son reales.
@@ -487,11 +506,15 @@ La tabla muestra el puesto, el nombre, el tiempo y los puntos de cada piloto. Tu
 **Puntos de cada piloto:**
 
 - La columna «Puntos» suma los puntos del puesto que ocupa en la tabla y los extra, y resta las penalizaciones. Las reglas son las mismas para los diez (ver «Puntos»).
-- Los puntos de quienes tienen tiempo estimado llevan la palabra «provisional», en cursiva y en azul claro. Su puesto es una estimación, así que sus puntos no son definitivos.
+- Los puntos de quienes tienen tiempo estimado llevan la marca «* provisional», además de la cursiva y el azul claro. Su puesto es una estimación, así que sus puntos no son definitivos.
 - A esos rivales solo se les estima el puesto. Sus puntos extra y penalizaciones son los que tenían cuando terminaste; no se calcula lo que podrían haber ganado o perdido después.
 - Los puntos de quienes ya habían llegado, tú incluido, no son provisionales.
 - Tus puntos en la tabla son los mismos que el total de «Tus puntos».
 - De los rivales solo se ve el total, no de dónde sale.
+
+**Leyenda «Cómo leer la tabla»:** está siempre a la vista, bajo el desglose de tus puntos. Tiene una línea por cada marca que aparece en la tabla: «≈ estimado» (tiempo no real) y «* provisional» (puntos que pueden cambiar). Si todos los tiempos son reales, dice: «Todos los tiempos son reales y los puntos, definitivos.».
+
+Todos los tiempos se escriben como minutos, segundos y centésimas (00:12.34). Las bonificaciones llevan «+», las penalizaciones llevan «-» y el cero se escribe «0».
 
 La forma de calcular las estimaciones es inicial y puede cambiar tras probar el juego.
 

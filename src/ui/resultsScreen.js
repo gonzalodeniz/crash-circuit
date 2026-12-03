@@ -2,6 +2,8 @@
 // que recibe (ganador, puesto y tiempo del jugador, desglose de sus puntos y clasificación de todos) y avisa
 // con `onRepeat`, `onNewRace` y `onMenu`; no decide nada de la competición.
 
+const LEGEND_LINES = 2; // «estimado» y «provisional»
+
 export class ResultsScreen {
   #root;
   #banner;
@@ -10,6 +12,7 @@ export class ResultsScreen {
   #time;
   #scoreRows;
   #scoreTotal;
+  #legendLines;
   #classificationRows;
   #repeatButton; // recibe el foco al mostrar la pantalla
   #actions = []; // cada botón con su escucha, para quitarlos al destruir la pantalla
@@ -58,7 +61,18 @@ export class ResultsScreen {
     const totalLine = this.#createSummaryLine(resultsConfig.score.totalLabel);
     totalLine.line.className = 'results__line results__total';
     this.#scoreTotal = totalLine.value;
-    scoreSection.append(scoreTitle, this.#scoreRows, totalLine.line);
+    // Leyenda de «estimado» y «provisional», bajo los puntos para que se vea sin desplazar la pantalla.
+    const legend = document.createElement('div');
+    legend.className = 'results__legend';
+    const legendTitle = document.createElement('div');
+    legendTitle.className = 'results__legend-title';
+    legendTitle.textContent = resultsConfig.legend.title;
+    this.#legendLines = document.createElement('ul');
+    this.#legendLines.className = 'results__legend-list';
+    // Elementos fijos, reutilizados en cada carrera (RNF-04): hay como mucho una línea por marca.
+    for (let i = 0; i < LEGEND_LINES; i++) this.#legendLines.append(document.createElement('li'));
+    legend.append(legendTitle, this.#legendLines);
+    scoreSection.append(scoreTitle, this.#scoreRows, totalLine.line, legend);
 
     // La tabla y los puntos van uno al lado del otro, para que todo quepa en ventanas bajas.
     const details = document.createElement('div');
@@ -105,7 +119,7 @@ export class ResultsScreen {
   }
 
   // Tabla de todos los participantes (RF-054): puesto, nombre, tiempo con la marca de «estimado» (RF-055) y
-  // puntos con la marca de «provisional».
+  // puntos con la marca de «provisional»; cada marca lleva un símbolo además de la palabra.
   #createClassification(texts) {
     const table = document.createElement('table');
     table.className = 'results__classification';
@@ -135,8 +149,9 @@ export class ResultsScreen {
   /**
    * Muestra la pantalla con los textos ya preparados y da el foco a «Repetir».
    * @param {{playerWon: boolean, winnerName: string, winnerTime: string, positionText: string, timeText: string,
-   *   classification: Array<{positionText: string, name: string, timeText: string, estimatedText: string,
-   *     estimated: boolean, pointsText: string, provisionalText: string, isPlayer: boolean}>,
+   *   classification: Array<{positionText: string, name: string, timeText: string, estimatedMarkText: string,
+   *     estimated: boolean, pointsText: string, provisionalMarkText: string, isPlayer: boolean}>,
+   *   legend: {title: string, lines: string[]},
    *   score: {rows: Array<{label: string, valueText: string}>, totalText: string}}} view
    */
   show(view) {
@@ -148,12 +163,16 @@ export class ResultsScreen {
       ...view.score.rows.map((row) => this.#createRow('li', 'span', 'results__score-row', [row.label, row.valueText])),
     );
     this.#scoreTotal.textContent = view.score.totalText;
+    [...this.#legendLines.children].forEach((item, index) => {
+      item.textContent = view.legend.lines[index] ?? '';
+      item.hidden = index >= view.legend.lines.length;
+    });
     this.#classificationRows.replaceChildren(
       ...view.classification.map((row) => {
         const classes = ['results__row'];
         if (row.isPlayer) classes.push('results__row--player');
         if (row.estimated) classes.push('results__row--estimated');
-        const texts = [row.positionText, row.name, row.timeText, row.estimatedText, row.pointsText, row.provisionalText];
+        const texts = [row.positionText, row.name, row.timeText, row.estimatedMarkText, row.pointsText, row.provisionalMarkText];
         return this.#createRow('tr', 'td', classes.join(' '), texts);
       }),
     );

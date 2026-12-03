@@ -80,6 +80,10 @@ export function createFakeAudioContext({ blocked = false } = {}) {
     get playing() {
       return nodes.filter((node) => node.started && !node.stopped && node.connected);
     },
+    /** Nodos vivos: conectados o sonando (incluye el volumen general, que vive con el contexto). */
+    get live() {
+      return nodes.filter((node) => node.connected || (node.started && !node.stopped));
+    },
     createOscillator() {
       return add(fakeNode('oscillator', { type: 'sine', frequency: fakeParam(440), ...fakeSource() }));
     },
@@ -95,6 +99,19 @@ export function createFakeAudioContext({ blocked = false } = {}) {
     },
     createBiquadFilter() {
       return add(fakeNode('filter', { type: 'allpass', frequency: fakeParam(350), Q: fakeParam(1) }));
+    },
+    /**
+     * Deja pasar `seconds` de audio, como el reloj del navegador: solo con el contexto en marcha. Las fuentes
+     * cuyo final programado (`stop(when)`) ya ha llegado se paran y avisan con `onended`.
+     */
+    advance(seconds) {
+      if (this.state !== 'running') return;
+      this.currentTime += seconds;
+      for (const node of [...nodes]) {
+        if (!node.started || node.stopped || node.stopAt === null || node.stopAt > this.currentTime) continue;
+        node.stopped = true;
+        node.onended?.();
+      }
     },
     resume() {
       if (blocked) return new Promise(() => {});

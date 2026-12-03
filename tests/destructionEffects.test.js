@@ -12,22 +12,13 @@ import { createSeededRandom } from '../src/logic/random.js';
 import { createRaceFromSetup } from '../src/logic/raceSetup.js';
 import { pointAtDistance } from '../src/logic/track.js';
 import { effectShare } from '../src/render/destructionEffects.js';
-import { SceneRenderer } from '../src/render/sceneRenderer.js';
+import { createdBetween, createHarness, creationMark } from './helpers/sceneHarness.js';
 
 const DT = 1 / 60;
 const EFFECT = CONFIG.render.destructionEffect;
 const KINDS = ['fragments', 'sparks', 'smoke'];
 const NONE = { accelerate: false, brake: false, left: false, right: false };
 const playerIndex = CONFIG.grid.playerSlotIndex;
-
-function createHarness(renderConfig = CONFIG.render) {
-  let scene = null;
-  const renderer = { setPixelRatio() {}, setSize() {}, render(rendered) { scene = rendered; }, dispose() {} };
-  const viewport = { width: () => 800, height: () => 600, pixelRatio: () => 1, onResize: () => () => {} };
-  const sceneRenderer = new SceneRenderer(renderer, viewport, renderConfig, CONFIG.cars.models);
-  sceneRenderer.render(); // da acceso a la escena
-  return { sceneRenderer, scene };
-}
 
 const withEffect = (changes) => ({ ...CONFIG.render, destructionEffect: { ...EFFECT, ...changes } });
 
@@ -57,7 +48,7 @@ function crash(race, participant) {
   assert.equal(participant.status, ParticipantStatus.DESTRUIDO, participant.id);
 }
 
-/** Lo que hace `main.js` en cada fotograma. */
+/** Lo que hace `game.js` en cada fotograma. */
 function frame(sceneRenderer, race) {
   for (const participant of race.participants) sceneRenderer.updateCar(participant);
   sceneRenderer.render();
@@ -183,7 +174,7 @@ test('si la simulación no avanza (pausa), el efecto se queda quieto', () => {
 });
 
 test('la duración del efecto sale de la configuración y nunca pasa de la reaparición', () => {
-  const { sceneRenderer, scene } = createHarness(withEffect({ duration: 0.5 }));
+  const { sceneRenderer, scene } = createHarness({ renderConfig: withEffect({ duration: 0.5 }) });
   const race = startedRace();
   sceneRenderer.buildRace(race);
   crash(race, race.player);
@@ -201,7 +192,7 @@ test('cada destrucción respeta su máximo y todas juntas, el máximo total, rep
     sparks: { ...EFFECT.sparks, perWreck: 5, maxTotal: 12 },
     smoke: { ...EFFECT.smoke, perWreck: 3, maxTotal: 10 },
   };
-  const { sceneRenderer, scene } = createHarness(withEffect(limits));
+  const { sceneRenderer, scene } = createHarness({ renderConfig: withEffect(limits) });
   const race = startedRace();
   sceneRenderer.buildRace(race);
   let wrecks = 0;
@@ -239,10 +230,13 @@ test('destruir coches no crea objetos, geometrías ni materiales nuevos: la rese
   frame(sceneRenderer, race);
   const before = snapshot();
   assert.equal(before.length, KINDS.length, 'una llamada de dibujo por clase');
+  const mark = creationMark();
   for (const participant of race.participants.slice(0, 4)) crash(race, participant);
   frame(sceneRenderer, race);
   assert.equal(mesh(scene, 'smoke').count, 4 * effectShare(EFFECT.smoke, 4));
   assert.deepEqual(snapshot(), before);
+  // Ningún objeto nuevo de Three.js, tampoco fuera de la escena (RNF-04).
+  assert.deepEqual(createdBetween(mark, creationMark()), { geometries: 0, materials: 0, textures: 0, objects: 0 });
 });
 
 test('repetir, cambiar de circuito y salir de la carrera liberan el efecto y no dejan restos (RNF-04)', () => {

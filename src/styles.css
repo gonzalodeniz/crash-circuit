@@ -1,3 +1,32 @@
+/* Colores de los textos y sus fondos (RNF-08). Todos los colores del HUD, la pausa, los resultados y los
+   botones salen de aquí; los del minimapa están en `ui.minimap` de la configuración. `tests/contrast.test.js`
+   calcula el contraste de cada pareja de texto y fondo (4,5:1, o 3:1 en textos grandes); los fondos
+   semitransparentes se comprueban sobre la escena más clara y la más oscura. Un color nuevo necesita su
+   pareja en esa prueba. */
+:root {
+  --text: #fff;
+  --text-shadow: rgba(0, 0, 0, 0.8);
+  --hud-bg: rgba(0, 0, 0, 0.6); /* fondo de cada dato del HUD y de la señal de salida */
+  --menu-overlay: rgba(0, 0, 0, 0.55);
+  --pause-overlay: rgba(0, 0, 0, 0.55);
+  --results-overlay: rgba(0, 0, 0, 0.75);
+  --results-banner: #ffd166;
+  --results-estimated: #8fd3ff; /* tiempos estimados y puntos provisionales */
+  --results-player-text: #06121f;
+  --results-player-bg: #ffd166;
+  --button-text: #fff;
+  --button-bg: #d62828;
+  --button-border: #fff;
+  --button-active-text: #06121f; /* con el ratón encima o con el foco */
+  --button-active-bg: #f77f00;
+}
+
+/* La letra crece con la ventana en pantallas grandes (unos 16 px hasta 1080 px de alto, más a partir de
+   ahí) y nunca baja del tamaño que elige el jugador en su navegador (RNF-08). Todo lo demás se mide en rem. */
+html {
+  font-size: clamp(100%, 1.5vmin, 150%);
+}
+
 html,
 body {
   margin: 0;
@@ -21,9 +50,9 @@ body {
   align-items: center;
   justify-content: center;
   gap: 2rem;
-  background: rgba(0, 0, 0, 0.55);
+  background: var(--menu-overlay);
   font-family: system-ui, sans-serif;
-  color: #fff;
+  color: var(--text);
 }
 
 .menu[hidden] {
@@ -35,25 +64,57 @@ body {
   font-size: 4rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  text-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 0 12px var(--text-shadow);
 }
 
 .menu__start {
   padding: 0.8rem 3rem;
   font-size: 1.6rem;
   font-weight: bold;
-  color: #fff;
-  background: #d62828;
-  border: 3px solid #fff;
+  color: var(--button-text);
+  background: var(--button-bg);
+  border: 3px solid var(--button-border);
   border-radius: 0.5rem;
   cursor: pointer;
 }
 
 .menu__start:hover,
 .menu__start:focus-visible {
-  background: #f77f00;
-  outline: 3px solid #fff;
+  color: var(--button-active-text);
+  background: var(--button-active-bg);
+  outline: 3px solid var(--button-border);
   outline-offset: 3px;
+}
+
+/* Aviso de navegador sin gráficos 3D (WebGL): ocupa la ventana en lugar del juego */
+.webgl-notice {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  box-sizing: border-box;
+  background: #1b1b1b;
+  font-family: system-ui, sans-serif;
+  color: #fff;
+  text-align: center;
+}
+
+.webgl-notice__title {
+  margin: 0;
+  font-size: 2.4rem;
+  color: #f77f00;
+}
+
+.webgl-notice__message,
+.webgl-notice__hint {
+  margin: 0;
+  max-width: 40rem;
+  font-size: 1.3rem;
+  line-height: 1.5;
 }
 
 /* HUD de la carrera: cuenta atrás, posición, puntos, diferencia con el líder, vuelta, cronómetro y
@@ -63,21 +124,33 @@ body {
   inset: 0;
   pointer-events: none;
   font-family: system-ui, sans-serif;
-  color: #fff;
-  text-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
+  color: var(--text);
+  text-shadow: 0 0 8px var(--text-shadow);
 }
 
 .hud[hidden] {
   display: none;
 }
 
+/* Señal de la cuenta atrás: centrada y con fondo, para leerse también sobre el cielo. Sin señal (texto
+   vacío) o con la pausa abierta, no se ve. */
 .hud__signal {
   position: absolute;
   top: 30%;
-  width: 100%;
-  text-align: center;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 0.3em;
   font-size: 9rem;
   font-weight: bold;
+  line-height: 1.2;
+  white-space: nowrap;
+  background: var(--hud-bg);
+  border-radius: 0.15em;
+}
+
+.hud__signal:empty,
+.hud__signal[hidden] {
+  display: none;
 }
 
 /* Los tamaños siguen a la ventana para leerse igual en pantallas grandes y pequeñas (RNF-08). */
@@ -101,7 +174,7 @@ body {
 .hud__speed {
   padding: 0.3rem 0.8rem;
   white-space: nowrap;
-  background: rgba(0, 0, 0, 0.6); /* contraste suficiente también sobre fondos claros */
+  background: var(--hud-bg); /* contraste suficiente también sobre fondos claros */
   border-radius: 0.4rem;
 }
 
@@ -148,9 +221,9 @@ body {
   justify-content: safe center; /* si no cabe, se alinea arriba y se puede desplazar entero */
   gap: 0.6rem;
   overflow-y: auto; /* con diez participantes la tabla puede no caber en ventanas bajas */
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--results-overlay);
   font-family: system-ui, sans-serif;
-  color: #fff;
+  color: var(--text);
 }
 
 .results[hidden],
@@ -163,7 +236,7 @@ body {
   font-size: 2.8rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  text-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 0 12px var(--text-shadow);
 }
 
 .results__label {
@@ -179,8 +252,8 @@ body {
 .results__banner {
   font-size: 2rem;
   font-weight: bold;
-  color: #ffd166;
-  text-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
+  color: var(--results-banner);
+  text-shadow: 0 0 12px var(--text-shadow);
 }
 
 .results__line {
@@ -219,6 +292,31 @@ body {
   text-align: right;
 }
 
+.results__legend {
+  max-width: 21rem;
+  margin-top: 0.8rem;
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.results__legend-title {
+  font-weight: bold;
+}
+
+.results__legend-list {
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.results__legend-list li[hidden] {
+  display: none;
+}
+
+.results__legend-list li + li {
+  margin-top: 0.2rem;
+}
+
 .results__total {
   margin-top: 0.3rem;
 }
@@ -243,7 +341,7 @@ body {
   font-size: 0.9rem;
   font-weight: normal;
   text-align: left;
-  border-bottom: 1px solid #fff;
+  border-bottom: 1px solid var(--text);
 }
 
 /* Columnas: 1 puesto, 2 piloto, 3 tiempo, 4 marca «estimado», 5 puntos, 6 marca «provisional» */
@@ -268,25 +366,25 @@ body {
 }
 
 .results__row td:nth-child(4) {
-  min-width: 5rem;
+  min-width: 6rem;
 }
 
 .results__row td:nth-child(6) {
-  min-width: 6rem;
+  min-width: 7rem;
 }
 
 /* Tiempo estimado y puntos provisionales: en cursiva y de otro color, además de las palabras «estimado» y
    «provisional» (RF-054, RF-055) */
 .results__row--estimated td:nth-child(n + 3) {
   font-style: italic;
-  color: #8fd3ff;
+  color: var(--results-estimated);
 }
 
 /* La fila del jugador, resaltada */
 .results__row--player {
   font-weight: bold;
-  color: #06121f;
-  background: #ffd166;
+  color: var(--results-player-text);
+  background: var(--results-player-bg);
 }
 
 .results__actions {
@@ -302,9 +400,9 @@ body {
   padding: 0.7rem 2.5rem;
   font-size: 1.4rem;
   font-weight: bold;
-  color: #fff;
-  background: #d62828;
-  border: 3px solid #fff;
+  color: var(--button-text);
+  background: var(--button-bg);
+  border: 3px solid var(--button-border);
   border-radius: 0.5rem;
   cursor: pointer;
 }
@@ -338,8 +436,9 @@ body {
 .results__button:focus-visible,
 .pause__button:hover,
 .pause__button:focus-visible {
-  background: #f77f00;
-  outline: 3px solid #fff;
+  color: var(--button-active-text);
+  background: var(--button-active-bg);
+  outline: 3px solid var(--button-border);
   outline-offset: 3px;
 }
 
@@ -352,9 +451,9 @@ body {
   align-items: center;
   justify-content: center;
   gap: 1.5rem;
-  background: rgba(0, 0, 0, 0.55);
+  background: var(--pause-overlay);
   font-family: system-ui, sans-serif;
-  color: #fff;
+  color: var(--text);
 }
 
 .pause[hidden] {
@@ -366,7 +465,7 @@ body {
   font-size: 3rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  text-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 0 12px var(--text-shadow);
 }
 
 /* Selección de coche y de circuito y resumen: la escena 3D va de fondo; aquí van el título y las opciones */
@@ -381,7 +480,7 @@ body {
   box-sizing: border-box;
   pointer-events: none; /* deja ver la escena; solo los controles reciben el ratón */
   font-family: system-ui, sans-serif;
-  color: #fff;
+  color: var(--text);
 }
 
 .selection[hidden] {
@@ -393,7 +492,7 @@ body {
   font-size: 3rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  text-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 0 12px var(--text-shadow);
 }
 
 .selection__body {
@@ -408,7 +507,7 @@ body {
   font-size: 1.6rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  text-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 0 12px var(--text-shadow);
 }
 
 .selection__options,
@@ -430,7 +529,7 @@ body {
   font: inherit;
   font-size: 1.3rem;
   font-weight: bold;
-  color: #fff;
+  color: var(--text);
   background: rgba(0, 0, 0, 0.6);
   border: 3px solid transparent;
   border-radius: 0.6rem;
@@ -492,16 +591,17 @@ body {
   padding: 0.7rem 2.5rem;
   font-size: 1.4rem;
   font-weight: bold;
-  color: #fff;
-  background: #d62828;
-  border: 3px solid #fff;
+  color: var(--button-text);
+  background: var(--button-bg);
+  border: 3px solid var(--button-border);
   border-radius: 0.5rem;
   cursor: pointer;
 }
 
 .selection__button:hover,
 .selection__button:focus-visible {
-  background: #f77f00;
-  outline: 3px solid #fff;
+  color: var(--button-active-text);
+  background: var(--button-active-bg);
+  outline: 3px solid var(--button-border);
   outline-offset: 3px;
 }

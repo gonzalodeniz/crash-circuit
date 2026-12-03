@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { CONFIG } from '../src/config/config.js';
 import { GameState, GameStateMachine } from '../src/logic/gameState.js';
 import { buildHudData, groundSpeed, hudTexts } from '../src/logic/hudData.js';
@@ -249,4 +250,41 @@ test('el HUD de la interfaz pinta tal cual los textos que recibe (RNF-05)', () =
     if (previous === undefined) delete globalThis.document;
     else globalThis.document = previous;
   }
+});
+
+test('con la pausa abierta la señal de salida no se ve, para no quedar debajo del menú (RNF-08)', () => {
+  const element = () => ({
+    children: [],
+    textContent: '',
+    append(...nodes) {
+      this.children.push(...nodes);
+    },
+    setAttribute() {},
+  });
+  const previous = globalThis.document;
+  globalThis.document = { createElement: element };
+  try {
+    const container = element();
+    const hud = new RaceHud(container);
+    const all = (node) => [node, ...node.children.flatMap(all)];
+    const signal = all(container).find((node) => node.className === 'hud__signal');
+    hud.update({ ...texts(openRace()), signal: HUD.goLabel });
+    hud.setPaused(true);
+    assert.equal(signal.hidden, true);
+    assert.equal(signal.textContent, HUD.goLabel, 'la señal no se pierde: sigue al reanudar si le queda tiempo');
+    hud.setPaused(false);
+    assert.equal(signal.hidden, false);
+    const others = all(container).filter((node) => node.className?.startsWith('hud__') && node !== signal);
+    assert.ok(others.every((node) => !node.hidden), 'el resto del HUD sigue a la vista bajo la pausa');
+  } finally {
+    if (previous === undefined) delete globalThis.document;
+    else globalThis.document = previous;
+  }
+
+  // `game.js` oculta la señal al entrar en la pausa y la devuelve al salir (reanudar, reiniciar o abandonar).
+  const game = readFileSync(new URL('../src/game.js', import.meta.url), 'utf8');
+  const pauseIn = game.slice(game.indexOf('if (to === GameState.PAUSA)'), game.indexOf('pauseMenu.show()'));
+  const pauseOut = game.slice(game.indexOf('if (from === GameState.PAUSA)'), game.indexOf('if (to === GameState.PAUSA)'));
+  assert.match(pauseIn, /hud\.setPaused\(true\)/);
+  assert.match(pauseOut, /hud\.setPaused\(false\)/);
 });

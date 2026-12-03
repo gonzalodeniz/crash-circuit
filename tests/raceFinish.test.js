@@ -100,10 +100,10 @@ test('repetir y volver al menú solo se permiten desde los resultados', () => {
   assert.equal(machine.state, GameState.MENU);
 });
 
-test('la pantalla de resultados no importa la lógica y main.js no persiste nada (RF-060)', async () => {
+test('la pantalla de resultados no importa la lógica y main.js y game.js no persisten nada (RF-060)', async () => {
   const ui = await readFile(new URL('../src/ui/resultsScreen.js', import.meta.url), 'utf8');
   assert.doesNotMatch(ui, /from\s+['"][^'"]*logic\//);
-  for (const file of ['main.js', 'ui/resultsScreen.js']) {
+  for (const file of ['main.js', 'game.js', 'ui/resultsScreen.js']) {
     const source = await readFile(new URL(`../src/${file}`, import.meta.url), 'utf8');
     assert.doesNotMatch(source, /localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|XMLHttpRequest/);
   }

@@ -60,6 +60,30 @@ export const CONFIG = deepFreeze({
   // Rendimiento: objetivo, no garantía (RNF-03).
   performance: {
     targetFps: 60,
+    // Propuesta: fracción del tiempo de un fotograma (1 / `targetFps`) que puede gastar un paso de la lógica de
+    // la carrera; el resto queda para dibujar y para el sonido. Con 60 FPS y 0,25, unos 4,2 ms. Es el
+    // presupuesto que comprueba `tests/performance.test.js` (`logicStepBudgetMs` de `dev/perfScenario.js`).
+    logicBudgetShare: 0.25,
+    // Escenario de medición (solo en desarrollo: `npm run dev` y `?medicion` en la dirección; el build publicado
+    // no lo incluye). Carrera en el circuito de dificultad `difficulty` con los diez participantes, el jugador
+    // conducido por un piloto automático y, cada `crashInterval` s de carrera desde `firstCrashAt`, los
+    // `simultaneousCrashes` coches más cercanos al jugador (él incluido) destruidos a la vez. `seed` fija el
+    // azar de los rivales y del piloto. `crash` es cómo se provoca cada destrucción: una roca de `rockRadius`
+    // metros aparece a `rockGap` metros del morro durante un solo paso y el coche llega a ella a `extraSpeed` m/s
+    // por encima del umbral de golpe fuerte (`impact.strongSpeed`). El panel de medición se actualiza cada
+    // `refreshInterval` s con lo medido en los últimos `sampleWindow` s.
+    scenario: {
+      urlParam: 'medicion',
+      difficulty: 'hard',
+      laps: 5,
+      seed: 136,
+      firstCrashAt: 3,
+      crashInterval: 6,
+      simultaneousCrashes: 3,
+      crash: { rockRadius: 1, rockGap: 0.1, extraSpeed: 10 },
+      refreshInterval: 0.5,
+      sampleWindow: 2,
+    },
   },
 
   // Sonido (RF-059): efectos sintetizados con la Web Audio API (sin ficheros de sonido ni música). Valores
@@ -273,6 +297,13 @@ export const CONFIG = deepFreeze({
       title: 'Crash Circuit',
       startLabel: 'Empezar',
     },
+    // Aviso que sustituye al juego si el navegador no puede mostrar gráficos 3D (RNF-01, `ui/webglNotice.js`).
+    webglNotice: {
+      title: 'No se puede jugar en este navegador',
+      message: 'Crash Circuit necesita un navegador de escritorio con los gráficos 3D (WebGL) activados.',
+      hint: 'Prueba con la versión actual de Chrome, Edge o Firefox y comprueba que la aceleración por hardware '
+        + 'está activada en sus ajustes. Después, vuelve a cargar la página.',
+    },
     // Pantalla de selección de coche (RF-002): primer paso, al que sigue el del circuito.
     selection: {
       title: 'Elige tu coche',
@@ -316,17 +347,30 @@ export const CONFIG = deepFreeze({
       playerWinsMessage: '¡Has ganado la carrera!', // aviso destacado si gana el jugador (RF-024)
       winnerLabel: 'Ganador',
       positionLabel: 'Tu puesto',
-      positionFormat: '{position} de {total}',
+      // Misma forma que en el HUD (`ui.hud.positionFormat`): «puesto/total», sin la palabra «Pos».
+      positionFormat: '{position}/{total}',
       // Tabla de los diez (RF-054, RF-055). `estimatedLabel` acompaña a cada tiempo que no es real y
-      // `provisionalLabel`, a los puntos que dependen de uno (RN-05).
+      // `provisionalLabel`, a los puntos que dependen de uno (RN-05). Cada palabra va con un símbolo
+      // (`estimatedSymbol`, `provisionalSymbol`) para que no dependan solo del color ni de la cursiva.
       classification: {
         title: 'Clasificación',
         positionHeader: 'Puesto',
         nameHeader: 'Piloto',
         timeHeader: 'Tiempo',
         estimatedLabel: 'estimado',
+        estimatedSymbol: '≈',
         pointsHeader: 'Puntos',
         provisionalLabel: 'provisional',
+        provisionalSymbol: '*',
+      },
+      // Leyenda junto a la tabla: explica cada marca con su símbolo (`{symbol} {label}: {text}`), solo las que
+      // aparecen en la tabla; si todos los tiempos son reales, muestra `allRealText`.
+      legend: {
+        title: 'Cómo leer la tabla',
+        format: '{mark}: {text}',
+        estimatedText: 'tiempo calculado de un rival que seguía en pista. No es un tiempo real.',
+        provisionalText: 'puntos de un puesto estimado. Pueden no ser los definitivos.',
+        allRealText: 'Todos los tiempos son reales y los puntos, definitivos.',
       },
       // Desglose de la puntuación del jugador (RF-051, RN-06). `{label}` y `{count}` (veces que ha ocurrido)
       // se sustituyen en `countFormat`; `{points}`, en los formatos de bonificación y penalización. Un
@@ -355,7 +399,9 @@ export const CONFIG = deepFreeze({
       goLabel: '¡YA!',
       lapLabel: 'Vuelta', // contador «Vuelta X/Y» (RF-044)
       positionFormat: 'Pos {position}/{total}', // posición en la clasificación en vivo (RF-043)
-      pointsFormat: 'Puntos {points}', // puntuación del jugador (RF-047); puede ser negativa
+      // Puntuación del jugador (RF-047); puede ser negativa. Es provisional hasta cruzar la meta: sube y baja con
+      // el puesto, así que el HUD lo avisa.
+      pointsFormat: 'Puntos {points} (provisional)',
       // Velocidad del jugador (RF-046), redondeada a entero. Propuesta: km/h. `factor` convierte los m/s
       // de la simulación a la unidad que se muestra.
       speed: { unit: 'km/h', factor: 3.6, format: '{speed} {unit}' },
@@ -374,12 +420,16 @@ export const CONFIG = deepFreeze({
       screenSize: 'clamp(10rem, 32vmin, 22rem)',
       top: '1rem',
       right: '1.5rem',
-      background: 'rgba(0, 0, 0, 0.65)',
+      // Colores (RNF-08): `tests/contrast.test.js` comprueba un contraste de 3:1 entre la calzada y el fondo,
+      // entre cada marcador y el fondo y entre el borde de cada marcador y la calzada, con el fondo
+      // semitransparente sobre la escena más clara y la más oscura.
+      background: 'rgba(0, 0, 0, 0.75)',
       // Calzada: a escala, pero nunca más fina que `minWidth` unidades en los circuitos grandes.
       road: { color: '#a4a8b5', minWidth: 5 },
       // Marcadores (radio y borde en unidades del dibujo): el del jugador es mayor, de otro color y va encima.
+      // Los dos llevan borde oscuro para destacar sobre la calzada, que es clara.
       rival: { color: '#4cc9f0', radius: 4, outlineColor: '#06121f', outlineWidth: 1 },
-      player: { color: '#ffd400', radius: 7, outlineColor: '#ffffff', outlineWidth: 2.5 },
+      player: { color: '#ffd400', radius: 7, outlineColor: '#06121f', outlineWidth: 2 },
     },
   },
 

@@ -9,15 +9,20 @@ import {
   DataTexture,
   DirectionalLight,
   DodecahedronGeometry,
+  Euler,
   Group,
+  InstancedMesh,
+  Matrix4,
   Mesh,
   MeshStandardMaterial,
   NearestFilter,
   PerspectiveCamera,
   PlaneGeometry,
+  Quaternion,
   RGBAFormat,
   Scene,
   SRGBColorSpace,
+  Vector3,
 } from 'three';
 import { rightOf } from '../logic/track.js';
 import { ParticipantStatus } from '../logic/race.js';
@@ -46,7 +51,7 @@ export class SceneRenderer {
   #removeResizeListener;
 
   /**
-   * El renderizador y la ventana llegan por parámetro (los crea `main.js`) para que la escena se pueda
+   * El renderizador y la ventana llegan por parámetro (el renderizador lo crea `main.js` y la ventana, `game.js`) para que la escena se pueda
    * construir y probar en Node, con un renderizador falso, sin WebGL ni DOM.
    * @param {object} renderer renderizador de Three.js (`WebGLRenderer`) o uno con `setPixelRatio`, `setSize`, `render` y `dispose`
    * @param {{width: () => number, height: () => number, pixelRatio: () => number, onResize: (listener: () => void) => () => void}} viewport
@@ -187,7 +192,9 @@ export class SceneRenderer {
     this.#raceGroup.add(mesh);
   }
 
-  // Límite exterior y obstáculos (RF-015), tal y como los da la lógica; comparten geometrías y materiales.
+  // Límite exterior y obstáculos (RF-015), tal y como los da la lógica. Los obstáculos se dibujan con mallas
+  // instanciadas, una por material (rocas y cada color de neumáticos): las llamadas de dibujo no crecen con el
+  // número de obstáculos del circuito (RNF-03).
   #addScenery({ bounds, obstacles }) {
     const group = new Group();
     group.name = 'scenery';
@@ -195,30 +202,50 @@ export class SceneRenderer {
 
     const { tyres, rock } = this.#config.obstacles;
     const layerHeight = tyres.height / tyres.layers;
-    const layerGeometry = this.#disposable(
-      new CylinderGeometry(1, 1, layerHeight * (1 - tyres.layerGapRatio), tyres.segments),
-    );
-    const tyreMaterials = tyres.colors.map((color) => this.#disposable(new MeshStandardMaterial({ color })));
-    const rockGeometry = this.#disposable(new DodecahedronGeometry(1));
-    const rockMaterial = this.#disposable(new MeshStandardMaterial({ color: rock.color, flatShading: true }));
-
+    const rocks = [];
+    const tyreLayers = tyres.colors.map(() => []);
     obstacles.forEach((obstacle, index) => {
       if (obstacle.type === 'rock') {
-        const mesh = new Mesh(rockGeometry, rockMaterial);
-        mesh.scale.set(obstacle.radius, obstacle.radius * rock.heightRatio, obstacle.radius);
-        mesh.position.set(obstacle.x, (obstacle.radius * rock.heightRatio) / 2, obstacle.z);
-        mesh.rotation.y = index; // giro distinto en cada roca para que no parezcan iguales
-        group.add(mesh);
+        const height = obstacle.radius * rock.heightRatio;
+        // Giro distinto en cada roca para que no parezcan iguales.
+        rocks.push({ x: obstacle.x, y: height / 2, z: obstacle.z, turn: index, scale: [obstacle.radius, height, obstacle.radius] });
         return;
       }
       for (let layer = 0; layer < tyres.layers; layer++) {
-        const mesh = new Mesh(layerGeometry, tyreMaterials[index % tyreMaterials.length]);
-        mesh.scale.set(obstacle.radius, 1, obstacle.radius);
-        mesh.position.set(obstacle.x, layerHeight * (layer + 0.5), obstacle.z);
-        group.add(mesh);
+        tyreLayers[index % tyres.colors.length].push({
+          x: obstacle.x, y: layerHeight * (layer + 0.5), z: obstacle.z, turn: 0, scale: [obstacle.radius, 1, obstacle.radius],
+        });
       }
     });
+
+    const layerGeometry = new CylinderGeometry(1, 1, layerHeight * (1 - tyres.layerGapRatio), tyres.segments);
+    this.#addInstances(group, 'tyres', layerGeometry, tyres.colors.map((color) => new MeshStandardMaterial({ color })), tyreLayers);
+    const rockMaterial = new MeshStandardMaterial({ color: rock.color, flatShading: true });
+    this.#addInstances(group, 'rocks', new DodecahedronGeometry(1), [rockMaterial], [rocks]);
     this.#raceGroup.add(group);
+  }
+
+  // Una malla instanciada por material, con una instancia por pieza (`{x, y, z, turn, scale}`). Los materiales
+  // sin piezas no se dibujan. Todo se libera con la carrera.
+  #addInstances(group, name, geometry, materials, piecesByMaterial) {
+    this.#disposable(geometry);
+    const matrix = new Matrix4();
+    const rotation = new Quaternion();
+    const euler = new Euler();
+    const position = new Vector3();
+    const scale = new Vector3();
+    materials.forEach((material, m) => {
+      this.#disposable(material);
+      const pieces = piecesByMaterial[m];
+      if (pieces.length === 0) return;
+      const mesh = this.#disposable(new InstancedMesh(geometry, material, pieces.length));
+      mesh.name = name;
+      pieces.forEach(({ x, y, z, turn, scale: [sx, sy, sz] }, i) => {
+        rotation.setFromEuler(euler.set(0, turn, 0));
+        mesh.setMatrixAt(i, matrix.compose(position.set(x, y, z), rotation, scale.set(sx, sy, sz)));
+      });
+      group.add(mesh);
+    });
   }
 
   // Muro exterior: cuatro tramos con la cara interior justo en el límite.

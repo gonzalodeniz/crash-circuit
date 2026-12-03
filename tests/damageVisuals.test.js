@@ -4,6 +4,7 @@ import { CONFIG } from '../src/config/config.js';
 import { createDamage, stepDamage } from '../src/logic/impact.js';
 import { createCarMesh } from '../src/render/carMesh.js';
 import { createDamageVisuals } from '../src/render/damageVisuals.js';
+import { createdBetween, creationMark } from './helpers/sceneHarness.js';
 
 // Three.js construye geometrías y materiales sin WebGL, así que lo que se muestra se comprueba en Node.
 // Cómo se ve se comprueba jugando.
@@ -20,7 +21,7 @@ function build(model = CONFIG.cars.models[0]) {
   const shown = () => ({
     light: part('marks-light').visible,
     strong: part('marks-strong').visible,
-    sparks: part('sparks').visible ? part('sparks').children.filter((spark) => spark.visible).length : 0,
+    sparks: part('sparks').visible ? part('sparks').count : 0,
     smoke: part('smoke').visible,
     color: car.body.material.color.getHex(),
   });
@@ -87,4 +88,28 @@ test('el coche destruido se ve casi negro, aunque el daño no haya cambiado, y s
   assert.ok(brightness(wrecked) < brightness(damaged) / 2, `${wrecked.toString(16)} frente a ${damaged.toString(16)}`);
   visuals.update(createDamage(), false);
   assert.equal(shown().color, model.appearance.bodyColor);
+});
+
+test('cada clase de pieza del daño es una sola malla instanciada: un coche dañado añade como mucho cuatro llamadas de dibujo (RNF-03)', () => {
+  const { visuals } = build();
+  const meshes = [];
+  visuals.group.traverse((object) => {
+    if (object.isMesh) meshes.push(object);
+  });
+  assert.deepEqual(meshes.map((mesh) => mesh.name).sort(), ['marks-light', 'marks-strong', 'smoke', 'sparks']);
+  assert.ok(meshes.every((mesh) => mesh.isInstancedMesh && visuals.disposables.includes(mesh)), 'instanciadas y liberables');
+  const { marks, smoke } = CONFIG.render.damage;
+  const part = (name) => visuals.group.getObjectByName(name);
+  assert.equal(part('marks-light').count, marks.light.length);
+  assert.equal(part('marks-strong').count, marks.strong.length);
+  assert.equal(part('smoke').count, smoke.count);
+});
+
+test('mostrar y animar el daño en cada fotograma no crea objetos, geometrías ni materiales', () => {
+  const { visuals } = build();
+  const before = creationMark();
+  for (let damage = STRONG; damage.effect !== null; damage = stepDamage(damage, 0, DT, IMPACT)) visuals.update(damage);
+  visuals.update(LIGHT);
+  visuals.update(STRONG, true);
+  assert.deepEqual(createdBetween(before, creationMark()), { geometries: 0, materials: 0, textures: 0, objects: 0 });
 });

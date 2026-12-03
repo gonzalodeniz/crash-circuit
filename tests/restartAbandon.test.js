@@ -199,8 +199,8 @@ test('solo se puede reiniciar o abandonar desde la pausa', () => {
   rejected(GameState.RESULTADOS);
 });
 
-test('main.js conecta las opciones de la pausa con la sesión, que decide', async () => {
-  const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+test('game.js conecta las opciones de la pausa con la sesión, que decide', async () => {
+  const source = await readFile(new URL('../src/game.js', import.meta.url), 'utf8');
   assert.match(source, /onRestart: \(\) => session\.restart\(\)/);
   assert.match(source, /onAbandon: \(\) => session\.abandon\(\)/);
 });

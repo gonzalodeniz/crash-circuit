@@ -1,200 +1,21 @@
-// Punto de entrada: conecta la lógica del juego con el renderizado.
+// Punto de entrada: arranca el juego solo si el navegador puede mostrar gráficos 3D (RNF-01). Si no puede, el
+// jugador ve un aviso que lo explica en lugar de una pantalla en blanco, y el juego no arranca.
 import { WebGLRenderer } from 'three';
 import { CONFIG } from './config/config.js';
-import { GameState, GameStateMachine } from './logic/gameState.js';
-import { buildHudData, hudTexts } from './logic/hudData.js';
-import { buildRaceResults, resultsTexts } from './logic/raceResults.js';
-import { RaceSession, SelectionStep } from './logic/raceSession.js';
-import { trackSummaries } from './logic/trackCatalog.js';
-import { lapOptions } from './logic/lapOptions.js';
-import { raceSetupSummary } from './logic/raceSetup.js';
-import { computeChaseCamera } from './logic/chaseCamera.js';
-import { inputFromKeys } from './logic/driving.js';
-import { buildMinimapLayout, minimapMarkers } from './logic/minimap.js';
-import { RaceSoundCues } from './logic/raceSoundCues.js';
-import { GameAudio } from './audio/gameAudio.js';
-import { createCarSelectionScreen } from './ui/carSelectionScreen.js';
-import { KeyboardInput } from './ui/keyboardInput.js';
-import { MainMenu } from './ui/mainMenu.js';
-import { PauseMenu } from './ui/pauseMenu.js';
-import { RaceHud } from './ui/raceHud.js';
-import { RaceMinimap } from './ui/raceMinimap.js';
-import { ResultsScreen } from './ui/resultsScreen.js';
-import { SummaryScreen } from './ui/summaryScreen.js';
-import { createTrackSelectionScreen } from './ui/trackSelectionScreen.js';
-import { SceneRenderer } from './render/sceneRenderer.js';
+import { startGame } from './game.js';
+import { showWebglNotice } from './ui/webglNotice.js';
 
-const canvas = document.getElementById('game-canvas');
-const stateMachine = new GameStateMachine();
-// La ventana y el renderizador WebGL se crean aquí; `SceneRenderer` no toca el DOM (así se prueba sin navegador).
-const viewport = {
-  width: () => window.innerWidth,
-  height: () => window.innerHeight,
-  pixelRatio: () => window.devicePixelRatio,
-  onResize: (listener) => {
-    window.addEventListener('resize', listener);
-    return () => window.removeEventListener('resize', listener);
-  },
-};
-const sceneRenderer = new SceneRenderer(
-  new WebGLRenderer({ canvas, antialias: true }),
-  viewport,
-  CONFIG.render,
-  CONFIG.cars.models,
-);
-// Debe crearse antes que los demás oyentes: crea y descarta la carrera y encadena los estados (RNF-05).
-const session = new RaceSession(stateMachine, CONFIG);
-let lastTime = null;
-// Sonido: la lógica dice qué se oye (`soundCues`) y `audio` lo reproduce (RF-059, RNF-05).
-const soundCues = new RaceSoundCues(CONFIG);
-const audio = new GameAudio(CONFIG.audio);
-// El navegador solo deja sonar tras una interacción del jugador (RNF-09). En captura, para activarlo antes de
-// que la tecla o el clic hagan su efecto.
-for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, () => audio.unlock(), { capture: true });
-document.addEventListener('visibilitychange', () => audio.setHidden(document.hidden));
-stateMachine.onChange((from, to) => audio.handleStateChange(to));
-// La tecla de pausa solo avisa; la sesión decide si se puede pausar o reanudar (RF-026).
-const keyboard = new KeyboardInput(CONFIG.controls, { onPause: () => session.togglePause() });
-const hud = new RaceHud(document.body);
-const minimap = new RaceMinimap(document.body, CONFIG.ui.minimap);
-let minimapLayout = null; // trazado y transformación del minimapa de la carrera en curso
-// Se crea después del HUD y del minimapa para quedar por encima de ellos.
-const pauseMenu = new PauseMenu(document.body, CONFIG.ui.pause, {
-  onResume: () => session.resume(),
-  onRestart: () => session.restart(),
-  onAbandon: () => session.abandon(),
-});
-
-// El menú solo avisa; la máquina de estados decide (RNF-05).
-const mainMenu = new MainMenu(document.body, CONFIG.ui.menu, () => stateMachine.openSelection());
-
-// La selección tiene tres pasos: coche, circuito con vueltas y resumen (RF-002, RF-004, RF-007). Las pantallas solo avisan; la sesión
-// guarda lo elegido y decide el paso siguiente, y la máquina de estados decide los estados.
-const onConfirm = () => {
-  session.confirmSelection();
-  showSelectionStep();
-};
-const onBack = () => {
-  session.backSelection();
-  showSelectionStep();
-};
-const selectionScreen = createCarSelectionScreen(document.body, CONFIG.ui.selection, CONFIG.cars.models, {
-  onSelect: (id) => {
-    session.selectCarModel(id);
-    selectionScreen.setSelected(session.selectedCarModelId);
-    sceneRenderer.showCarPreview(CONFIG.race.car, session.selectedCarModelId);
-  },
-  onConfirm,
-  onBack,
-});
-const trackSelectionScreen = createTrackSelectionScreen(document.body, CONFIG.ui.trackSelection, trackSummaries(CONFIG), lapOptions(CONFIG), {
-  onSelect: (id) => {
-    session.selectTrack(id);
-    trackSelectionScreen.setSelected(session.selectedTrackId);
-  },
-  onSelectLaps: (laps) => {
-    session.selectLaps(laps);
-    trackSelectionScreen.setSecondarySelected(session.selectedLaps);
-  },
-  onConfirm,
-  onBack,
-});
-
-const summaryScreen = new SummaryScreen(document.body, CONFIG.ui.summary, CONFIG.ui.trackSelection.difficultyLabels, {
-  onConfirm,
-  onBack,
-});
-
-// Muestra la pantalla del paso en curso de la selección (la vista previa del coche sigue de fondo).
-function showSelectionStep() {
-  if (stateMachine.state !== GameState.SELECCION) return; // al confirmar el circuito o volver al menú, cambia de estado
-  trackSelectionScreen.hide();
-  selectionScreen.hide();
-  summaryScreen.hide();
-  if (session.selectionStep === SelectionStep.CAR) selectionScreen.show(session.selectedCarModelId);
-  else if (session.selectionStep === SelectionStep.TRACK) trackSelectionScreen.show(session.selectedTrackId, session.selectedLaps);
-  else summaryScreen.show(raceSetupSummary(CONFIG, session.pendingSetup));
+/** El renderizador WebGL sobre `canvas`, o `null` si el navegador no puede crearlo. */
+function createWebglRenderer(canvas) {
+  try {
+    return new WebGLRenderer({ canvas, antialias: true });
+  } catch {
+    // Three.js lanza un error si no consigue el contexto WebGL 2 (navegador sin WebGL, WebGL desactivado o sin
+    // aceleración por hardware) y ya lo anota en la consola.
+    return null;
+  }
 }
 
-// Igual que el menú: la pantalla de resultados solo avisa y la máquina de estados decide (RF-057, RF-058, RF-008).
-const resultsScreen = new ResultsScreen(document.body, CONFIG.ui.results, {
-  onRepeat: () => stateMachine.repeatRace(),
-  onNewRace: () => stateMachine.chooseAnotherRace(),
-  onMenu: () => stateMachine.backToMenu(),
-});
-
-// Solo muestra u oculta pantallas y crea o libera la escena; la lógica decide los estados (RNF-04, RNF-05).
-stateMachine.onChange((from, to) => {
-  if (from === GameState.PAUSA) {
-    pauseMenu.hide();
-    keyboard.setPaused(false);
-    lastTime = null; // el primer fotograma no avanza: nada del tiempo en pausa llega a la simulación
-  }
-  if (to === GameState.PAUSA) {
-    keyboard.setPaused(true);
-    pauseMenu.show();
-  } else if (to === GameState.PARRILLA) {
-    // También al repetir desde resultados (RF-057) o reiniciar desde la pausa (RF-026): la sesión ya ha creado
-    // una carrera nueva y `buildRace` libera la escena anterior (RNF-04).
-    selectionScreen.hide();
-    trackSelectionScreen.hide();
-    summaryScreen.hide();
-    sceneRenderer.disposePreview();
-    resultsScreen.hide();
-    sceneRenderer.buildRace(session.race);
-    minimapLayout = buildMinimapLayout(session.race, CONFIG.ui.minimap);
-    minimap.setLayout(minimapLayout);
-    minimap.show();
-    lastTime = null;
-    keyboard.setEnabled(true); // las flechas conducen y no actúan sobre el navegador (RF-010)
-    hud.show();
-  } else if (to === GameState.RESULTADOS) {
-    keyboard.setEnabled(false); // los controles del jugador se detienen (RF-025)
-    hud.hide();
-    minimap.hide();
-    const { race } = session;
-    resultsScreen.show(resultsTexts(buildRaceResults(race), CONFIG.ui.results));
-  } else if (to === GameState.MENU || to === GameState.SELECCION) {
-    // También al elegir otra carrera desde resultados (RF-058): se libera la escena de la anterior (RNF-04).
-    keyboard.setEnabled(false);
-    hud.hide();
-    minimap.hide();
-    resultsScreen.hide();
-    sceneRenderer.disposeRace();
-    if (to === GameState.MENU) {
-      selectionScreen.hide();
-      trackSelectionScreen.hide();
-      summaryScreen.hide();
-      sceneRenderer.disposePreview();
-      mainMenu.show();
-    } else {
-      mainMenu.hide();
-      showSelectionStep();
-      sceneRenderer.showCarPreview(CONFIG.race.car, session.selectedCarModelId);
-    }
-  }
-});
-
-function frame(time) {
-  const dt = lastTime === null ? 0 : (time - lastTime) / 1000;
-  lastTime = time;
-  // La sesión avanza la carrera y cambia de estado (salida, resultados); aquí solo se traducen las teclas.
-  const race = session.race;
-  if (race) {
-    const input = inputFromKeys(keyboard.pressedKeys, CONFIG.controls);
-    session.step(dt, { [race.player.id]: input });
-    hud.update(hudTexts(buildHudData(race, CONFIG.race.countdown), CONFIG.ui.hud));
-    minimap.update(minimapMarkers(race, minimapLayout.transform));
-    for (const participant of race.participants) sceneRenderer.updateCar(participant);
-    sceneRenderer.setCamera(computeChaseCamera(race.player, CONFIG.render.chaseCamera));
-  } else if (stateMachine.state === GameState.SELECCION) {
-    sceneRenderer.spinCarPreview(dt);
-  }
-  // Fuera del `if`: sin carrera también calla el motor y se olvida la carrera descartada.
-  audio.update(soundCues.update(stateMachine.state, session.race));
-  sceneRenderer.render();
-  requestAnimationFrame(frame);
-}
-
-console.info(`Crash Circuit: estado inicial ${stateMachine.state}`);
-requestAnimationFrame(frame);
+const webglRenderer = createWebglRenderer(document.getElementById('game-canvas'));
+if (webglRenderer) startGame(webglRenderer);
+else showWebglNotice(document.body, CONFIG.ui.webglNotice);

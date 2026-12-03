@@ -8,7 +8,14 @@ El juego está en desarrollo. Ahora mismo están disponibles la base técnica, e
 
 ## Requisitos
 
-- Un navegador de escritorio con WebGL.
+- Un ordenador de escritorio con teclado. No funciona en móviles ni tabletas.
+- Un navegador de escritorio con los gráficos 3D (WebGL) activados. El juego se prueba en la versión actual de:
+  - Google Chrome
+  - Microsoft Edge
+  - Mozilla Firefox
+
+  Safari no está incluido. Las versiones de referencia quedan anotadas al aceptar la entrega E8 y pueden cambiar.
+- Si el navegador no puede mostrar gráficos 3D, el juego no arranca y muestra el aviso «No se puede jugar en este navegador». En ese caso, prueba con la versión actual de Chrome, Edge o Firefox, activa la aceleración por hardware en sus ajustes y vuelve a cargar la página.
 - Para arrancarlo en local: Node 20 o superior y npm.
 
 ## Cómo arrancarlo en local
@@ -31,7 +38,8 @@ El juego no guarda nada ni usa servidores: al recargar la página todo vuelve al
 - E4 (terminada): salirse de la calzada hace perder velocidad, a ti y a los rivales, y atajar por fuera no hace ganar posiciones. Cada circuito tiene además un muro exterior y obstáculos (neumáticos y rocas) fuera de la calzada, que no se pueden atravesar. Los diez coches chocan entre sí en lugar de atravesarse, y un empujón puede hacer ganar o perder posiciones. Los golpes pueden ser leves (pequeñas marcas y pocas chispas) o fuertes, con consecuencias mayores.
 - E5 (terminada): un golpe fuerte destruye el coche, con piezas, chispas y humo, y a los 3 segundos reaparece en la pista, con las mismas reglas para los diez coches, también con varios accidentes a la vez (ver «Coche destruido» en el [manual](docs/user/MANUAL_USUARIO.md)).
 - E6 (terminada): durante la carrera se ven la posición, los puntos, la diferencia de tiempo con el líder, la vuelta, el tiempo y la velocidad, y un minimapa con el circuito entero y los diez coches. Los puntos suman los del puesto y los extra por adelantar y por mejorar tu vuelta, y restan los accidentes. Al terminar, los resultados muestran su desglose (ver «Fin de carrera y resultados» en el [manual](docs/user/MANUAL_USUARIO.md)).
-- E7 (completa, pendiente de aceptación): puedes pausar la carrera y, desde la pausa, reanudarla, reiniciarla o abandonarla (ver «Pausa» en el [manual](docs/user/MANUAL_USUARIO.md)). Además, los resultados muestran la clasificación de los diez pilotos, con tiempos reales o estimados y los puntos de cada uno, marcados como «provisional» si el tiempo es estimado (ver «Clasificación de los diez» en el manual). También se oyen la cuenta atrás, la salida, el motor y los derrapes de tu coche, los choques y las explosiones, más bajos cuanto más lejos ocurren (ver «Sonido» en el manual). Desde los resultados puedes repetir la carrera, elegir otra sin pasar por el menú o volver al menú.
+- E7 (terminada): puedes pausar la carrera y, desde la pausa, reanudarla, reiniciarla o abandonarla (ver «Pausa» en el [manual](docs/user/MANUAL_USUARIO.md)). Además, los resultados muestran la clasificación de los diez pilotos, con tiempos reales o estimados y los puntos de cada uno, marcados como «provisional» si el tiempo es estimado (ver «Clasificación de los diez» en el manual). También se oyen la cuenta atrás, la salida, el motor y los derrapes de tu coche, los choques y las explosiones, más bajos cuanto más lejos ocurren (ver «Sonido» en el manual). Desde los resultados puedes repetir la carrera, elegir otra sin pasar por el menú o volver al menú.
+- E8 (en curso): versión completa del juego. Ya está revisado que las 64 combinaciones de coche, circuito y vueltas llegan a los resultados y que el juego no guarda nada. Además, se ha comprobado que no se vuelve lento tras muchas carreras seguidas y que va fluido con varios accidentes a la vez. Funciona en Chrome, Edge y Firefox de escritorio, y si el navegador no puede mostrar gráficos 3D, avisa (ver «Requisitos»).
 
 ## Más documentación
 

@@ -2,6 +2,16 @@
 
 Este manual explica cómo jugar a Crash Circuit. Se ampliará a medida que se terminen las entregas.
 
+## Antes de empezar
+
+Para jugar necesitas un ordenador de escritorio con teclado y la versión actual de Google Chrome, Microsoft Edge o Mozilla Firefox. El navegador debe tener los gráficos 3D (WebGL) activados. No funciona en Safari, móviles ni tabletas.
+
+Si el navegador no puede mostrar gráficos 3D, el juego no arranca. En lugar del menú ves el aviso «No se puede jugar en este navegador», que explica qué hace falta. Para solucionarlo:
+
+1. Usa la versión actual de Chrome, Edge o Firefox.
+2. Comprueba en los ajustes del navegador que la aceleración por hardware está activada.
+3. Vuelve a cargar la página.
+
 ## Menú principal
 
 Al abrir el juego ves el título «Crash Circuit» y el botón «Empezar». El botón ya está seleccionado al cargar.

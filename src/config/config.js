@@ -347,17 +347,30 @@ export const CONFIG = deepFreeze({
       playerWinsMessage: '¡Has ganado la carrera!', // aviso destacado si gana el jugador (RF-024)
       winnerLabel: 'Ganador',
       positionLabel: 'Tu puesto',
-      positionFormat: '{position} de {total}',
+      // Misma forma que en el HUD (`ui.hud.positionFormat`): «puesto/total», sin la palabra «Pos».
+      positionFormat: '{position}/{total}',
       // Tabla de los diez (RF-054, RF-055). `estimatedLabel` acompaña a cada tiempo que no es real y
-      // `provisionalLabel`, a los puntos que dependen de uno (RN-05).
+      // `provisionalLabel`, a los puntos que dependen de uno (RN-05). Cada palabra va con un símbolo
+      // (`estimatedSymbol`, `provisionalSymbol`) para que no dependan solo del color ni de la cursiva.
       classification: {
         title: 'Clasificación',
         positionHeader: 'Puesto',
         nameHeader: 'Piloto',
         timeHeader: 'Tiempo',
         estimatedLabel: 'estimado',
+        estimatedSymbol: '≈',
         pointsHeader: 'Puntos',
         provisionalLabel: 'provisional',
+        provisionalSymbol: '*',
+      },
+      // Leyenda junto a la tabla: explica cada marca con su símbolo (`{symbol} {label}: {text}`), solo las que
+      // aparecen en la tabla; si todos los tiempos son reales, muestra `allRealText`.
+      legend: {
+        title: 'Cómo leer la tabla',
+        format: '{mark}: {text}',
+        estimatedText: 'tiempo calculado de un rival que seguía en pista. No es un tiempo real.',
+        provisionalText: 'puntos de un puesto estimado. Pueden no ser los definitivos.',
+        allRealText: 'Todos los tiempos son reales y los puntos, definitivos.',
       },
       // Desglose de la puntuación del jugador (RF-051, RN-06). `{label}` y `{count}` (veces que ha ocurrido)
       // se sustituyen en `countFormat`; `{points}`, en los formatos de bonificación y penalización. Un
@@ -386,7 +399,9 @@ export const CONFIG = deepFreeze({
       goLabel: '¡YA!',
       lapLabel: 'Vuelta', // contador «Vuelta X/Y» (RF-044)
       positionFormat: 'Pos {position}/{total}', // posición en la clasificación en vivo (RF-043)
-      pointsFormat: 'Puntos {points}', // puntuación del jugador (RF-047); puede ser negativa
+      // Puntuación del jugador (RF-047); puede ser negativa. Es provisional hasta cruzar la meta: sube y baja con
+      // el puesto, así que el HUD lo avisa.
+      pointsFormat: 'Puntos {points} (provisional)',
       // Velocidad del jugador (RF-046), redondeada a entero. Propuesta: km/h. `factor` convierte los m/s
       // de la simulación a la unidad que se muestra.
       speed: { unit: 'km/h', factor: 3.6, format: '{speed} {unit}' },

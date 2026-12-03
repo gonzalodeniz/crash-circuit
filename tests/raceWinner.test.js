@@ -136,7 +136,7 @@ test('los resultados muestran ganador, puesto sobre diez y los llegados antes qu
   assert.equal(texts.playerWon, false);
   assert.equal(texts.winnerName, race.winner.name);
   assert.equal(texts.winnerTime, formatRaceTime(race.winner.finishTime));
-  assert.equal(texts.positionText, `${results.player.position} de 10`);
+  assert.equal(texts.positionText, `${results.player.position}/10`);
   assert.equal(texts.timeText, formatRaceTime(race.player.finishTime));
   assert.equal(texts.classification.length, 10);
 });
@@ -157,7 +157,7 @@ test('si gana el jugador, queda registrado como ganador y los resultados lo indi
   const texts = resultsTexts(results, CONFIG.ui.results);
   assert.equal(texts.playerWon, true);
   assert.equal(texts.winnerName, race.player.name);
-  assert.equal(texts.positionText, '1 de 10');
+  assert.equal(texts.positionText, '1/10');
 });
 
 test('no hay resultados hasta que el jugador termina', () => {

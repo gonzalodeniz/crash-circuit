@@ -243,9 +243,9 @@ test('la tabla muestra los diez, distingue los estimados y la fila del jugador, 
         row.positionText,
         row.name,
         row.timeText,
-        row.estimatedText,
+        row.estimatedMarkText,
         row.pointsText,
-        row.provisionalText,
+        row.provisionalMarkText,
       ]),
     );
     for (const [index, row] of rows.entries()) {

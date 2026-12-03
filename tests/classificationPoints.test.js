@@ -158,7 +158,7 @@ test('la pantalla muestra los puntos de cada fila y la marca de provisional, con
     const cells = findByClass(container, 'results__row').map((row) => row.children.map((cell) => cell.textContent));
     assert.deepEqual(
       cells.map((row) => row.slice(4)),
-      results.classification.map((row) => [String(row.points), row.estimated ? labels.provisionalLabel : '']),
+      results.classification.map((row) => [String(row.points), row.estimated ? `${RESULTS.classification.provisionalSymbol} ${labels.provisionalLabel}` : '']),
     );
     assert.ok(cells.every((row) => row.length === headings.length));
   });

@@ -18,11 +18,13 @@ _Pendiente: no hay linter configurado._
 
 ## Test
 
-- `npm test`: ejecuta las pruebas automáticas de `tests/` con el ejecutor integrado de Node, sin navegador. Verificado (751 pruebas, unos 130 s con dos núcleos; la matriz de las 64 combinaciones, `tests/combinationMatrixCar*.test.js`, ocupa unos 60 s). Una parte suelta: `node --test tests/combinationMatrixCar1.test.js`. Verificado.
+- `npm test`: ejecuta las pruebas automáticas de `tests/` con el ejecutor integrado de Node, sin navegador. Verificado (768 pruebas, unos 130 s con dos núcleos; la matriz de las 64 combinaciones, `tests/combinationMatrixCar*.test.js`, ocupa unos 60 s). Una parte suelta: `node --test tests/combinationMatrixCar1.test.js`. Verificado.
+- `node --test tests/performance.test.js`: solo las pruebas de rendimiento (RNF-03), unos 5 s; informan (`#` en la salida) del coste medido de un paso de la lógica frente al presupuesto y de las llamadas de dibujo del escenario. Incluye un build en memoria de Vite, que no escribe `dist/`. Verificado.
 
 ## Ejecución local
 
 - `npm run dev`: servidor local con recarga en <http://127.0.0.1:5190/>. Verificado (responde 200).
+- Escenario de medición del rendimiento (RNF-03): con `npm run dev` en marcha, abrir <http://127.0.0.1:5190/?medicion> en el navegador. Arranca directamente una carrera de 5 vueltas en el circuito difícil, con el jugador conducido por un piloto automático y tres coches destruidos a la vez cada 6 s, y muestra abajo a la izquierda los FPS, el tiempo por fotograma, el coste de la lógica y las llamadas de dibujo (detalles en `docs/technical/ARQUITECTURA.md`, «Rendimiento»). Solo existe en desarrollo: `npm run build` no lo incluye. Verificado (la página responde 200 y el panel aparece con sus medidas en Chrome sin interfaz).
 - `npm run preview`: sirve `dist/` (tras `npm run build`) en <http://127.0.0.1:5191/>. Verificado (responde 200).
 
 Los puertos están fijados en `vite.config.js`; si están ocupados, el comando falla en vez de cambiar de puerto.

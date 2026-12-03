@@ -3,6 +3,7 @@
 // `.test.js`).
 import assert from 'node:assert/strict';
 import { CONFIG } from '../../src/config/config.js';
+import { crashIntoRocks as crashCarsIntoRocks, rockReach } from '../../src/dev/perfScenario.js';
 import { carsOverlap } from '../../src/logic/carContacts.js';
 import { touchesScenery } from '../../src/logic/collisions.js';
 import { createWreck } from '../../src/logic/destruction.js';
@@ -18,8 +19,8 @@ export const LOCK_STEPS = Math.round(CONFIG.destruction.lockDuration / DT);
 export const PROTECTION_STEPS = Math.round(CONFIG.respawn.protectionDuration / DT);
 export const NONE = Object.freeze({ accelerate: false, brake: false, left: false, right: false });
 const CAR = CONFIG.race.car;
-/** Metros entre el centro de un coche y el de la roca que se le pone delante (de 1 m de radio, a 0,1 m del morro). */
-export const ROCK_REACH = CAR.length / 2 + 1.1;
+/** Metros entre el centro de un coche y el de la roca que se le pone delante (`performance.scenario.crash`). */
+export const ROCK_REACH = rockReach(CONFIG);
 
 export const held = (race) => Object.fromEntries(race.participants.map((p) => [p.id, NONE]));
 
@@ -89,35 +90,24 @@ export function rockAhead(race, car) {
   const forward = forwardOf(car.heading);
   race.scenery = {
     bounds: race.scenery.bounds,
-    obstacles: [{ type: 'rock', x: car.x + forward.x * ROCK_REACH, z: car.z + forward.z * ROCK_REACH, radius: 1 }],
+    obstacles: [{ type: 'rock', x: car.x + forward.x * ROCK_REACH, z: car.z + forward.z * ROCK_REACH, radius: CONFIG.performance.scenario.crash.rockRadius }],
   };
 }
 
 /**
- * Accidente real en plena carrera: los coches indicados chocan de frente, por encima del umbral de golpe fuerte,
- * contra una roca que aparece justo delante de cada uno durante un solo paso (`advance`, el paso de la
- * partida). Pasan por la detección de golpes de la lógica, así que suenan y se ven como cualquier choque.
- * Después el escenario vuelve a ser el del circuito.
+ * Accidente real en plena carrera (`crashIntoRocks` del escenario de medición): los coches indicados chocan de
+ * frente, por encima del umbral de golpe fuerte, contra una roca que aparece justo delante de cada uno durante
+ * un solo paso (`advance`, el paso de la partida), y se comprueba que todos se destruyen.
  * @param {object} race carrera en curso
  * @param {object[]} cars participantes en carrera, sin protección
  * @param {() => void} advance da un paso de la partida
  */
 export function crashIntoRocks(race, cars, advance) {
-  const { scenery } = race;
-  const forwardSpeed = CONFIG.impact.strongSpeed + 10;
-  const rocks = cars.map((car) => {
+  for (const car of cars) {
     assert.equal(car.status, ParticipantStatus.EN_CARRERA, `${car.id} está en carrera`);
     assert.equal(car.protection, null, `${car.id} no está protegido`);
-    Object.assign(car, { speed: forwardSpeed, slideX: 0, slideZ: 0 });
-    const forward = forwardOf(car.heading);
-    return { type: 'rock', x: car.x + forward.x * ROCK_REACH, z: car.z + forward.z * ROCK_REACH, radius: 1 };
-  });
-  race.scenery = { bounds: scenery.bounds, obstacles: [...scenery.obstacles, ...rocks] };
-  try {
-    advance();
-  } finally {
-    race.scenery = scenery;
   }
+  crashCarsIntoRocks(race, cars, advance, CONFIG);
   for (const car of cars) assert.equal(car.status, ParticipantStatus.DESTRUIDO, `${car.id} se ha destruido`);
 }
 

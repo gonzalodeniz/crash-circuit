@@ -60,6 +60,30 @@ export const CONFIG = deepFreeze({
   // Rendimiento: objetivo, no garantía (RNF-03).
   performance: {
     targetFps: 60,
+    // Propuesta: fracción del tiempo de un fotograma (1 / `targetFps`) que puede gastar un paso de la lógica de
+    // la carrera; el resto queda para dibujar y para el sonido. Con 60 FPS y 0,25, unos 4,2 ms. Es el
+    // presupuesto que comprueba `tests/performance.test.js` (`logicStepBudgetMs` de `dev/perfScenario.js`).
+    logicBudgetShare: 0.25,
+    // Escenario de medición (solo en desarrollo: `npm run dev` y `?medicion` en la dirección; el build publicado
+    // no lo incluye). Carrera en el circuito de dificultad `difficulty` con los diez participantes, el jugador
+    // conducido por un piloto automático y, cada `crashInterval` s de carrera desde `firstCrashAt`, los
+    // `simultaneousCrashes` coches más cercanos al jugador (él incluido) destruidos a la vez. `seed` fija el
+    // azar de los rivales y del piloto. `crash` es cómo se provoca cada destrucción: una roca de `rockRadius`
+    // metros aparece a `rockGap` metros del morro durante un solo paso y el coche llega a ella a `extraSpeed` m/s
+    // por encima del umbral de golpe fuerte (`impact.strongSpeed`). El panel de medición se actualiza cada
+    // `refreshInterval` s con lo medido en los últimos `sampleWindow` s.
+    scenario: {
+      urlParam: 'medicion',
+      difficulty: 'hard',
+      laps: 5,
+      seed: 136,
+      firstCrashAt: 3,
+      crashInterval: 6,
+      simultaneousCrashes: 3,
+      crash: { rockRadius: 1, rockGap: 0.1, extraSpeed: 10 },
+      refreshInterval: 0.5,
+      sampleWindow: 2,
+    },
   },
 
   // Sonido (RF-059): efectos sintetizados con la Web Audio API (sin ficheros de sonido ni música). Valores

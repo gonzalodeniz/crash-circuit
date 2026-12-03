@@ -23,9 +23,13 @@ import { ResultsScreen } from './ui/resultsScreen.js';
 import { SummaryScreen } from './ui/summaryScreen.js';
 import { createTrackSelectionScreen } from './ui/trackSelectionScreen.js';
 import { SceneRenderer } from './render/sceneRenderer.js';
+import { createPerfMode } from './dev/perfMode.js';
 
 const canvas = document.getElementById('game-canvas');
 const stateMachine = new GameStateMachine();
+// Modo de medición del rendimiento (RNF-03): solo con `npm run dev` y `?medicion` en la dirección. En el build
+// `import.meta.env.DEV` vale `false` y Vite deja fuera `dev/`: el jugador nunca ve el panel de medición.
+const perf = import.meta.env.DEV ? createPerfMode(window.location.search, CONFIG, document.body) : null;
 // La ventana y el renderizador WebGL se crean aquí; `SceneRenderer` no toca el DOM (así se prueba sin navegador).
 const viewport = {
   width: () => window.innerWidth,
@@ -36,14 +40,15 @@ const viewport = {
     return () => window.removeEventListener('resize', listener);
   },
 };
+const webglRenderer = new WebGLRenderer({ canvas, antialias: true });
 const sceneRenderer = new SceneRenderer(
-  new WebGLRenderer({ canvas, antialias: true }),
+  webglRenderer,
   viewport,
   CONFIG.render,
   CONFIG.cars.models,
 );
 // Debe crearse antes que los demás oyentes: crea y descarta la carrera y encadena los estados (RNF-05).
-const session = new RaceSession(stateMachine, CONFIG);
+const session = new RaceSession(stateMachine, CONFIG, perf ? { random: perf.random } : {});
 let lastTime = null;
 // Sonido: la lógica dice qué se oye (`soundCues`) y `audio` lo reproduce (RF-059, RNF-05).
 const soundCues = new RaceSoundCues(CONFIG);
@@ -176,13 +181,17 @@ stateMachine.onChange((from, to) => {
 });
 
 function frame(time) {
+  perf?.beginFrame(time);
   const dt = lastTime === null ? 0 : (time - lastTime) / 1000;
   lastTime = time;
   // La sesión avanza la carrera y cambia de estado (salida, resultados); aquí solo se traducen las teclas.
   const race = session.race;
   if (race) {
-    const input = inputFromKeys(keyboard.pressedKeys, CONFIG.controls);
-    session.step(dt, { [race.player.id]: input });
+    // En el modo de medición conduce el piloto automático y el escenario provoca las destrucciones.
+    const input = perf ? perf.playerInput(race, dt) : inputFromKeys(keyboard.pressedKeys, CONFIG.controls);
+    const advance = () => session.step(dt, { [race.player.id]: input });
+    if (perf) perf.step(race, advance);
+    else advance();
     hud.update(hudTexts(buildHudData(race, CONFIG.race.countdown), CONFIG.ui.hud));
     minimap.update(minimapMarkers(race, minimapLayout.transform));
     for (const participant of race.participants) sceneRenderer.updateCar(participant);
@@ -193,8 +202,10 @@ function frame(time) {
   // Fuera del `if`: sin carrera también calla el motor y se olvida la carrera descartada.
   audio.update(soundCues.update(stateMachine.state, session.race));
   sceneRenderer.render();
+  perf?.endFrame(webglRenderer.info.render, session.race);
   requestAnimationFrame(frame);
 }
 
 console.info(`Crash Circuit: estado inicial ${stateMachine.state}`);
+perf?.start(session, stateMachine);
 requestAnimationFrame(frame);

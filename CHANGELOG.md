@@ -2,6 +2,10 @@
 
 Resumen de las issues terminadas, agrupadas por entrega del roadmap (de la más reciente a la más antigua). Lo mantiene `doc-teams` tras cada fusión.
 
+## E8 — Producto completo (versión 1.0)
+
+- **#133 E8 · Jugar cualquiera de las 64 combinaciones de coche, circuito y vueltas hasta los resultados** (PR #142, 2026-12-03): nuevas pruebas automáticas juegan las 64 combinaciones de coche, circuito y vueltas con los diez participantes, choques, destrucción y puntuación. Todas llegan a los resultados y desde ahí se puede repetir o elegir otra carrera. No falló ninguna, así que el juego no cambia. Requisitos: RF-002, RF-004, RF-006, RF-007. Reglas de negocio: RN-01, RN-02, RN-03. Casos de aceptación: CA-10, CA-01.
+
 ## E7 — Experiencia arcade completa
 
 - **#117 E7 · Pausar y reanudar la carrera sin perder ni ganar tiempo** (PR #124, 2026-12-01): durante la carrera, Esc o P (valores iniciales) lo detienen todo y abren un menú con «Reanudar»; la carrera sigue donde estaba, sin contar el tiempo en pausa. Todavía no se puede reiniciar ni abandonar desde la pausa. Requisitos: RF-026 (parcial). Reglas de negocio: RN-04. Casos de aceptación: CA-06.

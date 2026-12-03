@@ -314,7 +314,7 @@ Durante la carrera, incluida la cuenta atrás, ves seis datos y el mapa del circ
 | Dato | Dónde | Ejemplo |
 |---|---|---|
 | Tu posición entre los diez | Arriba a la izquierda | Pos 3/10 |
-| Tus puntos (ver «Puntos») | Debajo de la posición | Puntos 55 |
+| Tus puntos (ver «Puntos») | Debajo de la posición | Puntos 55 (provisional) |
 | Tu diferencia de tiempo con el líder | Debajo de los puntos | Líder +1,2 s |
 | La vuelta en la que vas y el total (ver «Vueltas») | Debajo de la diferencia con el líder | Vuelta 1/3 |
 | El tiempo de carrera (ver «Salida y cronómetro») | Debajo de la vuelta | 00:12.34 |
@@ -337,7 +337,7 @@ El marcador «Puntos» suma los puntos de tu puesto y los puntos extra por adela
 
 - En la parrilla y durante la cuenta atrás marca «Puntos 0».
 - Con la señal de salida empiezan a contar los de tu puesto. Como sales último, partes con 5.
-- Durante la carrera, los puntos del puesto son provisionales: suben cuando ganas puestos y bajan cuando los pierdes. No se acumulan puesto tras puesto.
+- Durante la carrera, el marcador añade «(provisional)» (por ejemplo, «Puntos 55 (provisional)»), porque los puntos del puesto pueden cambiar hasta el final: suben cuando ganas puestos y bajan cuando los pierdes. No se acumulan puesto tras puesto.
 - Cada destrucción resta 10 puntos, una sola vez, aunque el choque dure o recibas varios golpes a la vez. Después reapareces y sigues corriendo (ver «Coche destruido»).
 - El total puede ser negativo. Por ejemplo, si vas último, sin puntos extra, y te destruyes, verás «Puntos -5».
 - Al cruzar tu meta final, tu puntuación queda cerrada: los puntos de tu puesto de llegada, más los extra por adelantar y por mejorar tu vuelta, menos las penalizaciones. Los golpes posteriores no restan.
@@ -477,10 +477,11 @@ La pantalla de resultados muestra:
 
 - **Ganador:** el nombre del primer piloto en terminar y su tiempo. Aparece siempre, también si ganas tú.
 - Si has ganado tú, un aviso destacado: «¡Has ganado la carrera!».
-- **Tu puesto:** tu posición sobre diez, por ejemplo «4 de 10».
+- **Tu puesto:** tu posición sobre diez, escrita igual que en el HUD pero sin la palabra «Pos», por ejemplo «4/10».
 - **Tu tiempo.**
 - **Tus puntos:** el total y de dónde sale (ver «Tus puntos en los resultados»).
 - **Clasificación:** una tabla con los diez pilotos (ver «Clasificación de los diez»).
+- **Cómo leer la tabla:** una leyenda breve, junto al desglose de tus puntos, que explica las marcas «≈ estimado» y «* provisional» (ver «Clasificación de los diez»).
 
 Si la ventana es baja y no cabe todo, puedes desplazar la pantalla. Con los tamaños de ventana de escritorio habituales (desde 1280×720, en formatos 16:9, 16:10 y 21:9) caben las diez filas y los tres botones sin desplazar.
 
@@ -497,7 +498,7 @@ Si la ventana es baja y no cabe todo, puedes desplazar la pantalla. Con los tama
 La tabla muestra el puesto, el nombre, el tiempo y los puntos de cada piloto. Tu fila está resaltada en amarillo.
 
 - **Tiempo real:** es el de quienes ya habían cruzado la meta cuando terminaste, tú incluido. Van primero, por orden de llegada. Estos tiempos nunca se modifican.
-- **Tiempo estimado:** es el de los rivales que seguían en pista. Se ve en cursiva, en azul claro y con la palabra «estimado» al lado. Van detrás de los tiempos reales, del más rápido al más lento.
+- **Tiempo estimado:** es el de los rivales que seguían en pista. Lleva la marca «≈ estimado» al lado, además de verse en cursiva y en azul claro, así que no se confunde con uno real. Los tiempos reales no llevan ninguna marca. Van detrás de los tiempos reales, del más rápido al más lento.
 - La estimación se calcula con lo que le faltaba a cada rival y el ritmo que llevaba en los últimos momentos. Un rival parado o destruido recibe un tiempo estimado más alto de lo que le daría su ritmo normal.
 - Un tiempo estimado no es un resultado real: si el rival hubiera terminado, su tiempo y su puesto podrían haber sido otros. Siempre es mayor que el tuyo.
 - Si terminas el último, los diez tiempos son reales.
@@ -505,11 +506,15 @@ La tabla muestra el puesto, el nombre, el tiempo y los puntos de cada piloto. Tu
 **Puntos de cada piloto:**
 
 - La columna «Puntos» suma los puntos del puesto que ocupa en la tabla y los extra, y resta las penalizaciones. Las reglas son las mismas para los diez (ver «Puntos»).
-- Los puntos de quienes tienen tiempo estimado llevan la palabra «provisional», en cursiva y en azul claro. Su puesto es una estimación, así que sus puntos no son definitivos.
+- Los puntos de quienes tienen tiempo estimado llevan la marca «* provisional», además de la cursiva y el azul claro. Su puesto es una estimación, así que sus puntos no son definitivos.
 - A esos rivales solo se les estima el puesto. Sus puntos extra y penalizaciones son los que tenían cuando terminaste; no se calcula lo que podrían haber ganado o perdido después.
 - Los puntos de quienes ya habían llegado, tú incluido, no son provisionales.
 - Tus puntos en la tabla son los mismos que el total de «Tus puntos».
 - De los rivales solo se ve el total, no de dónde sale.
+
+**Leyenda «Cómo leer la tabla»:** está siempre a la vista, bajo el desglose de tus puntos. Tiene una línea por cada marca que aparece en la tabla: «≈ estimado» (tiempo no real) y «* provisional» (puntos que pueden cambiar). Si todos los tiempos son reales, dice: «Todos los tiempos son reales y los puntos, definitivos.».
+
+Todos los tiempos se escriben como minutos, segundos y centésimas (00:12.34). Las bonificaciones llevan «+», las penalizaciones llevan «-» y el cero se escribe «0».
 
 La forma de calcular las estimaciones es inicial y puede cambiar tras probar el juego.
 

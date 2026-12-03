@@ -111,6 +111,25 @@ export function crashIntoRocks(race, cars, advance) {
   for (const car of cars) assert.equal(car.status, ParticipantStatus.DESTRUIDO, `${car.id} se ha destruido`);
 }
 
+// Un coche solo choca contra su roca (y nadie más con ella ni con él) si no tiene a nadie a menos de
+// `CLEARANCE` metros de su centro ni del de la roca (la de `crashIntoRocks`, a `ROCK_REACH` por delante).
+const CLEARANCE = 5;
+
+/** Si el coche se puede estrellar ahora: en carrera, sin protección, sin terminar y con sitio alrededor. */
+export function crashable(race, car) {
+  return (
+    car.status === ParticipantStatus.EN_CARRERA &&
+    car.protection === null &&
+    !car.finished &&
+    race.participants.every((other) => {
+      if (other === car) return true;
+      const rockX = car.x + Math.sin(car.heading) * ROCK_REACH;
+      const rockZ = car.z + Math.cos(car.heading) * ROCK_REACH;
+      return Math.hypot(other.x - car.x, other.z - car.z) > CLEARANCE && Math.hypot(other.x - rockX, other.z - rockZ) > CLEARANCE;
+    })
+  );
+}
+
 /** Comprueba que el sitio de un coche reaparecido cumple las condiciones de RF-039 y RN-04. */
 export function assertSafeSpot(race, car, label = car.id) {
   const nearest = nearestOnCenterline(race.track, car.x, car.z);

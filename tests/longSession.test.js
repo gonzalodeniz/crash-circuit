@@ -12,7 +12,7 @@ import { GameState } from '../src/logic/gameState.js';
 import { ParticipantStatus } from '../src/logic/race.js';
 import { createRaceFromSetup } from '../src/logic/raceSetup.js';
 import { createSeededRandom } from '../src/logic/random.js';
-import { crashIntoRocks, DT, ROCK_REACH } from './helpers/accidents.js';
+import { crashable, crashIntoRocks, DT } from './helpers/accidents.js';
 import { openGame } from './helpers/connectedGame.js';
 import { findByClass, withFakeDocument, withFakeWindow } from './helpers/fakeDocument.js';
 import { createdBetween, createHarness, creationMark } from './helpers/sceneHarness.js';
@@ -68,25 +68,7 @@ const NO_GPU = Object.freeze({ geometries: 0, materials: 0, textures: 0, instanc
 const effectCounts = (scene) => scene.getObjectByName('destruction').children.map((mesh) => mesh.count);
 const showsEffect = (scene) => effectCounts(scene).some((count) => count > 0);
 
-// Un coche solo choca contra su roca (y nadie más con ella ni con él) si no tiene a nadie a menos de
-// `CLEARANCE` metros de su centro ni del de la roca (la de `crashIntoRocks`, a `ROCK_REACH` por delante).
-const CLEARANCE = 5;
 const RIVAL_CRASHES = 2; // rivales que se estrellan en cada carrera, además del jugador
-
-/** Si el coche se puede estrellar ahora: en carrera, sin protección, sin terminar y con sitio alrededor. */
-function crashable(race, car) {
-  return (
-    car.status === EN_CARRERA &&
-    car.protection === null &&
-    !car.finished &&
-    race.participants.every((other) => {
-      if (other === car) return true;
-      const rockX = car.x + Math.sin(car.heading) * ROCK_REACH;
-      const rockZ = car.z + Math.cos(car.heading) * ROCK_REACH;
-      return Math.hypot(other.x - car.x, other.z - car.z) > CLEARANCE && Math.hypot(other.x - rockX, other.z - rockZ) > CLEARANCE;
-    })
-  );
-}
 
 /**
  * Desde `CRASH_AT`, estrella al jugador y a `RIVAL_CRASHES` rivales en cuanto tienen sitio (a la vez los que

@@ -136,11 +136,13 @@ export function startGame(webglRenderer) {
   stateMachine.onChange((from, to) => {
     if (from === GameState.PAUSA) {
       pauseMenu.hide();
+      hud.setPaused(false);
       keyboard.setPaused(false);
       lastTime = null; // el primer fotograma no avanza: nada del tiempo en pausa llega a la simulación
     }
     if (to === GameState.PAUSA) {
       keyboard.setPaused(true);
+      hud.setPaused(true); // la señal de salida no queda debajo del menú de pausa
       pauseMenu.show();
     } else if (to === GameState.PARRILLA) {
       // También al repetir desde resultados (RF-057) o reiniciar desde la pausa (RF-026): la sesión ya ha creado

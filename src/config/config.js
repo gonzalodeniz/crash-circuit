@@ -405,12 +405,16 @@ export const CONFIG = deepFreeze({
       screenSize: 'clamp(10rem, 32vmin, 22rem)',
       top: '1rem',
       right: '1.5rem',
-      background: 'rgba(0, 0, 0, 0.65)',
+      // Colores (RNF-08): `tests/contrast.test.js` comprueba un contraste de 3:1 entre la calzada y el fondo,
+      // entre cada marcador y el fondo y entre el borde de cada marcador y la calzada, con el fondo
+      // semitransparente sobre la escena más clara y la más oscura.
+      background: 'rgba(0, 0, 0, 0.75)',
       // Calzada: a escala, pero nunca más fina que `minWidth` unidades en los circuitos grandes.
       road: { color: '#a4a8b5', minWidth: 5 },
       // Marcadores (radio y borde en unidades del dibujo): el del jugador es mayor, de otro color y va encima.
+      // Los dos llevan borde oscuro para destacar sobre la calzada, que es clara.
       rival: { color: '#4cc9f0', radius: 4, outlineColor: '#06121f', outlineWidth: 1 },
-      player: { color: '#ffd400', radius: 7, outlineColor: '#ffffff', outlineWidth: 2.5 },
+      player: { color: '#ffd400', radius: 7, outlineColor: '#06121f', outlineWidth: 2 },
     },
   },
 

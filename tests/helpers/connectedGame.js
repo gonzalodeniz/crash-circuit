@@ -69,10 +69,12 @@ export function openGame(container, { seed, onFrame = () => {} }) {
   machine.onChange((from, to) => {
     if (from === GameState.PAUSA) {
       pauseMenu.hide();
+      hud.setPaused(false);
       keyboard.setPaused(false);
     }
     if (to === GameState.PAUSA) {
       keyboard.setPaused(true);
+      hud.setPaused(true);
       pauseMenu.show();
       return;
     }

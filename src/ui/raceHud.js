@@ -54,6 +54,15 @@ export class RaceHud {
     }
   }
 
+  /**
+   * Con la pausa abierta, la señal de salida no se ve: quedaría debajo del menú de pausa (RNF-08). Al
+   * reanudar vuelve a verse si aún no ha pasado su tiempo.
+   * @param {boolean} paused
+   */
+  setPaused(paused) {
+    this.#elements.signal.hidden = paused;
+  }
+
   show() {
     this.#root.hidden = false;
   }

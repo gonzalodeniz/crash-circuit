@@ -8,6 +8,7 @@ import { GO_SIGNAL, countdownSignal, formatRaceTime } from './raceClock.js';
 import { lapCounterText } from './progress.js';
 import { fillTemplate } from './textFormat.js';
 import { GameMode } from './gameMode.js';
+import { checkpointNotice } from './timeTrialClock.js';
 
 /**
  * Velocidad real de un coche sobre la pista en m/s, sin signo: la de conducción (también marcha atrás)
@@ -75,15 +76,20 @@ function speedText(speed, hudConfig) {
 
 /**
  * Textos del HUD en modo Contrarreloj (E9): la señal de la cuenta atrás «3, 2, 1» y la velocidad del jugador,
- * igual que en el circuito. No hay posición, puntos, diferencia con el líder ni vueltas, que quedan vacíos (sin
- * texto no se ven); el tiempo restante, los tramos y el resto del HUD del modo (RF-070) llegan después.
+ * igual que en el circuito. En el sitio de la señal aparece también el aviso de checkpoint válido con los segundos
+ * sumados (RF-065), mientras dura. No hay posición, puntos, diferencia con el líder ni vueltas, que quedan vacíos
+ * (sin texto no se ven); el tiempo restante, los tramos y el resto del HUD del modo (RF-070) llegan después.
  * @param {ReturnType<import('./timeTrial.js').createTimeTrial>} trial
  * @param {object} countdown sección `race.countdown` de CONFIG
  * @param {object} hudConfig sección `ui.hud` de CONFIG
  */
 export function timeTrialHudTexts(trial, countdown, hudConfig) {
+  const { format, duration } = hudConfig.checkpointNotice;
+  const bonus = checkpointNotice(trial.timer, duration);
   return {
-    signal: signalText(countdownSignal(trial.clock, countdown), hudConfig),
+    signal: bonus === null
+      ? signalText(countdownSignal(trial.clock, countdown), hudConfig)
+      : fillTemplate(format, { bonus: Math.round(bonus) }),
     position: '',
     points: '',
     gap: '',

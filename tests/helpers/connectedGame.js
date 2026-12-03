@@ -12,6 +12,7 @@ import { GameMode } from '../../src/logic/gameMode.js';
 import { raceHudTexts } from '../../src/logic/hudData.js';
 import { buildMinimapLayout, minimapMarkers } from '../../src/logic/minimap.js';
 import { buildRaceResults, resultsTexts } from '../../src/logic/raceResults.js';
+import { buildTimeTrialResults, timeTrialResultsTexts } from '../../src/logic/timeTrialResults.js';
 import { RaceSession, SelectionStep } from '../../src/logic/raceSession.js';
 import { createRaceFromSetup } from '../../src/logic/raceSetup.js';
 import { RaceSoundCues } from '../../src/logic/raceSoundCues.js';
@@ -83,7 +84,11 @@ export function openGame(container, { seed, onFrame = () => {} }) {
       keyboard.setEnabled(false);
       hud.hide();
       minimap.hide();
-      resultsScreen.show(resultsTexts(buildRaceResults(session.race), RESULTS));
+      if (session.race.mode === GameMode.CONTRARRELOJ) {
+        resultsScreen.showTimeTrial(timeTrialResultsTexts(buildTimeTrialResults(session.race), CONFIG.ui.timeTrialResults));
+      } else {
+        resultsScreen.show(resultsTexts(buildRaceResults(session.race), RESULTS));
+      }
       return;
     }
     if (![GameState.PARRILLA, GameState.MENU, GameState.SELECCION].includes(to)) return;

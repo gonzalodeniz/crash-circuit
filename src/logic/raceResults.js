@@ -51,14 +51,34 @@ function scoreTexts(score, scoreConfig) {
   };
 }
 
+// Marca de una palabra con su símbolo: «≈ estimado».
+function markText(symbol, label) {
+  return `${symbol} ${label}`;
+}
+
+// Leyenda de la tabla: una línea por cada marca que aparece en ella (RF-054, RF-055, RN-05). Con todos los
+// tiempos reales no hay marcas y la leyenda lo dice.
+function legendTexts(classification, resultsConfig) {
+  const { classification: marks, legend } = resultsConfig;
+  const line = (mark, text) => fillTemplate(legend.format, { mark, text });
+  if (!classification.some((row) => row.estimated)) return { title: legend.title, lines: [legend.allRealText] };
+  return {
+    title: legend.title,
+    lines: [
+      line(markText(marks.estimatedSymbol, marks.estimatedLabel), legend.estimatedText),
+      line(markText(marks.provisionalSymbol, marks.provisionalLabel), legend.provisionalText),
+    ],
+  };
+}
+
 /**
  * Textos de la pantalla de resultados a partir de los datos y de `ui.results` de la configuración.
  * @param {ReturnType<typeof buildRaceResults>} results
- * @param {{positionFormat: string, classification: {estimatedLabel: string, provisionalLabel: string},
- *   score: object}} resultsConfig sección `ui.results` de CONFIG
+ * @param {{positionFormat: string, classification: object, legend: object, score: object}} resultsConfig sección `ui.results` de CONFIG
  */
 export function resultsTexts(results, resultsConfig) {
   const { player, winner } = results;
+  const { classification } = resultsConfig;
   return {
     playerWon: results.playerWon,
     winnerName: winner.name,
@@ -70,12 +90,16 @@ export function resultsTexts(results, resultsConfig) {
       name: row.name,
       timeText: formatRaceTime(row.time),
       estimatedText: row.estimated ? resultsConfig.classification.estimatedLabel : '',
+      // Lo que se ve junto al tiempo y a los puntos: símbolo y palabra, para no depender solo del color.
+      estimatedMarkText: row.estimated ? markText(classification.estimatedSymbol, classification.estimatedLabel) : '',
       estimated: row.estimated,
       pointsText: String(row.points), // escrito como en el HUD y en el desglose
       // Los puntos son provisionales justo cuando el puesto depende de una estimación (RF-054, RN-05).
       provisionalText: row.estimated ? resultsConfig.classification.provisionalLabel : '',
+      provisionalMarkText: row.estimated ? markText(classification.provisionalSymbol, classification.provisionalLabel) : '',
       isPlayer: row.isPlayer,
     })),
+    legend: legendTexts(results.classification, resultsConfig),
     score: scoreTexts(results.score, resultsConfig.score),
   };
 }

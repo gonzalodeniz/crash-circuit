@@ -91,6 +91,7 @@
 - `tests/helpers/connectedGame.js`: el juego conectado como en `game.js` (sesión, menús, pausa, resultados, HUD, minimapa, teclado, sonido y escena reales sobre DOM, ventana, audio y renderizador falsos), con lo que tiene vivo en cada momento (`openGame`, `footprint`). No es una prueba.
 - `tests/helpers/autopilot.js`: piloto automático compartido de las pruebas (`autopilot`, `CORNERING_AUTOPILOT`): sigue la línea central con dos variantes, sin freno o con frenada en curva. No es una prueba (no termina en `.test.js`).
 - `tests/config.test.js`: pruebas del módulo de configuración.
+- `tests/calibrationValues.test.js`: pruebas de los valores por calibrar de E8: todos están en `CONFIG`, la tabla de «Valores por calibrar» de `docs/technical/ARQUITECTURA.md` los describe con su valor actual, ningún valor «propuesta» está escrito en `src/` fuera de la configuración, `src/` solo tiene código (sonido sintetizado, sin assets de terceros) y existen las secciones de estimación, puntuación y licencias.
 - `tests/track.test.js`: pruebas del trazado cerrado, la normalización de distancias (`wrapDistance`, `signedDistance`), la meta las posiciones de parrilla (los huecos no se solapan, comprobado con rectángulos de coche) y la búsqueda del punto más cercano con pista.
 - `tests/carModels.test.js`: pruebas del catálogo (cuatro modelos únicos, sin rendimiento propio), de que la carrera guarda el modelo, de la misma trayectoria con los cuatro modelos (RF-003) y de la elección en la sesión (repetir la conserva).
 - `tests/trackCatalog.test.js`: pruebas de los cuatro circuitos (trazado cerrado, parrilla, checkpoints, una vuelta válida, checkpoint omitido, longitudes, curvas y dificultades distintas).
@@ -155,7 +156,7 @@
 
 ## `docs/technical/`
 
-- `docs/technical/ARQUITECTURA.md`: stack, estructura de carpetas, módulos, configuración, pruebas y decisiones descartadas.
+- `docs/technical/ARQUITECTURA.md`: stack, estructura de carpetas, módulos, configuración, tabla de valores por calibrar, estimación de resultados, puntuación y reglas antiabuso, licencias y assets, pruebas y decisiones descartadas.
 
 ## `docs/project/` (contrato del proyecto)
 

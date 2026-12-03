@@ -12,11 +12,11 @@ import { SceneRenderer } from '../../src/render/sceneRenderer.js';
 function createGpuMemory() {
   const live = { geometries: new Set(), materials: new Set(), textures: new Set(), instancedMeshes: new Set() };
   const onDispose = ({ target }) => {
-    for (const resources of Object.values(live)) resources.delete(target);
+    for (const kind of Object.values(live)) kind.delete(target);
   };
-  const upload = (resources, resource) => {
-    if (resources.has(resource)) return;
-    resources.add(resource);
+  const upload = (kind, resource) => {
+    if (kind.has(resource)) return;
+    kind.add(resource);
     resource.addEventListener('dispose', onDispose); // el mismo escucha no se añade dos veces
   };
   // Lo último subido de cada objeto, para no repasar en cada fotograma lo que no ha cambiado. Si se libera
@@ -30,23 +30,23 @@ function createGpuMemory() {
     upload(scene) {
       scene.traverse((object) => {
         if (isCurrent(object)) return;
-        const resources = [];
-        if (object.isInstancedMesh) resources.push([live.instancedMeshes, object]);
-        if (object.geometry) resources.push([live.geometries, object.geometry]);
+        const found = []; // [clase, recurso] de este objeto
+        if (object.isInstancedMesh) found.push([live.instancedMeshes, object]);
+        if (object.geometry) found.push([live.geometries, object.geometry]);
         for (const material of [object.material].flat().filter(Boolean)) {
-          resources.push([live.materials, material]);
-          for (const value of Object.values(material)) if (value instanceof Texture) resources.push([live.textures, value]);
+          found.push([live.materials, material]);
+          for (const value of Object.values(material)) if (value instanceof Texture) found.push([live.textures, value]);
         }
-        for (const [set, resource] of resources) upload(set, resource);
+        for (const [kind, resource] of found) upload(kind, resource);
         const entry = { geometry: object.geometry, material: object.material, stale: false };
         // Cualquier `dispose()` de uno de sus recursos obliga a repasarlo en el siguiente dibujo.
-        for (const [, resource] of resources) resource.addEventListener('dispose', () => (entry.stale = true));
+        for (const [, resource] of found) resource.addEventListener('dispose', () => (entry.stale = true));
         uploaded.set(object, entry);
       });
     },
     /** Cuántos recursos de cada clase siguen ocupando memoria. */
     counts() {
-      return Object.fromEntries(Object.entries(live).map(([kind, resources]) => [kind, resources.size]));
+      return Object.fromEntries(Object.entries(live).map(([name, kind]) => [name, kind.size]));
     },
   };
 }

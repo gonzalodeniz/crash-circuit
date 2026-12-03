@@ -16,7 +16,7 @@
 ## `src/` (código del juego)
 
 - `src/index.html`: página de arranque con el lienzo `#game-canvas`.
-- `src/styles.css`: estilos; el lienzo ocupa toda la ventana.
+- `src/styles.css`: estilos; el lienzo ocupa toda la ventana, la letra crece en pantallas grandes y los colores del HUD, la pausa, los resultados, el menú y los botones están en `:root` (RNF-08).
 - `src/main.js`: punto de entrada; crea el renderizador WebGL y, si el navegador no puede, muestra el aviso de `ui/webglNotice.js` en lugar del juego; si puede, arranca el juego con `startGame` de `game.js`.
 - `src/game.js`: cableado del juego (`startGame`); traduce eventos del DOM y dibuja, sin decidir el flujo de la partida (de eso se encarga `raceSession.js`); arranca el bucle y, solo en desarrollo y con `?medicion`, el modo de medición del rendimiento.
 - `src/config/config.js`: módulo único de configuración (valores «propuesta» incluidos, también los de la IA de los rivales, los de los choques, los del contacto entre coches, los de la intensidad de los golpes y el daño, los de la destrucción, los de la reaparición, los del sonido y los del rendimiento: objetivo de FPS, presupuesto de la lógica y escenario de medición).
@@ -55,7 +55,7 @@
 - `src/logic/driving.js`: modelo de conducción arcade (`createCarState`, `stepCar`, `inputFromKeys`); recibe entradas y un paso de tiempo (sin Three.js ni DOM).
 - `src/ui/keyboardInput.js`: captura de las flechas y de las teclas de pausa (DOM); evita las acciones del navegador mientras dura la carrera.
 - `src/ui/pauseMenu.js`: menú de pausa (DOM) con las opciones «Reanudar», «Reiniciar» y «Abandonar».
-- `src/ui/raceHud.js`: HUD de la carrera (DOM); muestra la señal de la cuenta atrás, la posición, los puntos, la diferencia con el líder, la vuelta, el cronómetro y la velocidad con los textos que recibe.
+- `src/ui/raceHud.js`: HUD de la carrera (DOM); muestra la señal de la cuenta atrás, la posición, los puntos, la diferencia con el líder, la vuelta, el cronómetro y la velocidad con los textos que recibe, y oculta la señal con la pausa abierta (`setPaused`).
 - `src/ui/raceMinimap.js`: minimapa de la carrera (DOM, SVG), arriba a la derecha; dibuja el circuito y los marcadores que recibe y reutiliza sus elementos entre carreras.
 - `src/ui/resultsScreen.js`: pantalla de resultados (DOM); muestra «Carrera terminada» con el ganador, el puesto y el tiempo del jugador, la tabla de los diez con tiempos reales o «estimado» y puntos (con la marca «provisional»), el desglose de sus puntos y las opciones «Repetir», «Elegir otra carrera» y «Menú».
 - `src/ui/optionSelectionScreen.js`: pantalla genérica de selección (DOM); muestra opciones (ratón y flechas) en uno o dos grupos, marca la elegida, ignora la repetición de Intro y avisa con funciones de retorno.
@@ -101,7 +101,8 @@
 - `tests/combinationMatrixCar1.test.js` … `tests/combinationMatrixCar4.test.js`: las 16 combinaciones de cada modelo de coche de la matriz de `tests/helpers/combinationMatrix.js`, una parte por fichero.
 - `tests/startingGrid.test.js`: pruebas de la parrilla de diez: participantes únicos, nombres fijos de los rivales, modelos del catálogo, mismo rendimiento, hueco del jugador desde la configuración, huellas de los coches en los cuatro circuitos, salida simultánea y parrilla nueva al repetir.
 - `tests/aiDriver.test.js`: pruebas de los rivales: cuatro niveles de IA ordenados, vuelta válida de los nueve en los cuatro circuitos, salida de calzada acotada, reproducibilidad con semilla, mismas entradas y rendimiento que el jugador, progreso con la misma lógica y niveles más rápidos con la dificultad.
-- `tests/hudData.test.js`: pruebas del HUD: posición igual a la clasificación en vivo al adelantar, ser adelantado y con llegadas, sin mejorar con trampas ni reaparición, contador de vueltas, velocidad (cambios, destruido, factor y unidad de la configuración), tiempo solo con la simulación y que `raceHud.js` pinta lo que recibe.
+- `tests/hudData.test.js`: pruebas del HUD: posición igual a la clasificación en vivo al adelantar, ser adelantado y con llegadas, sin mejorar con trampas ni reaparición, contador de vueltas, velocidad (cambios, destruido, factor y unidad de la configuración), tiempo solo con la simulación, que `raceHud.js` pinta lo que recibe y que la señal de salida se oculta con la pausa.
+- `tests/contrast.test.js`: pruebas de RNF-08: contraste de cada texto del HUD, la pausa, los resultados, el menú y los botones con su fondo (4,5:1, 3:1 en textos grandes) y del minimapa (3:1), también sobre la escena clara y la oscura; todo color de `styles.css` con su pareja y sin colores sueltos en esas pantallas ni en el código de la interfaz.
 - `tests/leaderGap.test.js`: pruebas de la diferencia con el líder: cero liderando, creciente y decreciente, líder ya llegado, jugador doblado, nunca negativa ni con saltos, carreras completas con accidentes, pausa y valores de la configuración.
 - `tests/scoring.test.js`: pruebas de la puntuación: puntos por puesto, penalización única por destrucción, mismas reglas para los diez, cierre al llegar, puntos en el HUD y carrera nueva a cero.
 - `tests/fastLaps.test.js`: pruebas de la bonificación por vueltas rápidas: primera vuelta sin puntos, mejoras, vueltas lentas, carrera de 1 vuelta, checkpoint omitido, destrucción, los diez participantes, valores de la configuración, HUD y carreras completas.

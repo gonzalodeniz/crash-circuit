@@ -1,5 +1,5 @@
 // Dibujo de las rutas de contrarreloj (E9; RF-063 parcial, RNF-04) con el `SceneRenderer` real y un renderizador
-// falso, sin WebGL: calzada abierta, checkpoints y meta visibles, suelo que cubre la ruta y recursos liberados al
+// falso, sin WebGL: calzada abierta, checkpoints y meta visibles, mar que cubre la ruta y recursos liberados al
 // cambiar de ruta o de modo. Cómo se ven de verdad se comprueba jugando.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,19 +20,21 @@ for (const { id } of CONFIG.timeTrial.routes) {
     const { track } = trial;
     sceneRenderer.buildRace(trial);
     const [group] = raceGroups(scene);
-    // Suelo, borde, calzada, meta, puertas y escenario, el tráfico, el coche del jugador y los efectos de destrucción.
-    assert.equal(group.children.length, 6 + 1 + 1 + 1);
+    // Cielo, mundo arcade (terreno, mar y vegetación), borde, calzada, meta, puertas y escenario, el tráfico, el coche
+    // del jugador y los efectos de destrucción.
+    assert.equal(group.children.length, 7 + 1 + 1 + 1);
 
     // La calzada y su borde no se cierran: un tramo menos que puntos, sin volver al principio.
     const ribbons = group.children.filter((child) => child.geometry?.index && child.geometry.attributes.position.count === track.points.length * 2);
     assert.equal(ribbons.length, 2);
     for (const ribbon of ribbons) assert.equal(ribbon.geometry.index.count, (track.points.length - 1) * 6);
 
-    // El suelo cubre toda la ruta y su límite exterior.
-    const ground = group.children[0];
-    const { width } = ground.geometry.parameters;
+    // El mar (bajo el terreno de la costa, #160) cubre toda la ruta y su límite exterior.
+    const sea = group.getObjectByName('sea');
+    const { width, height } = sea.geometry.parameters;
     const { minX, maxX, minZ, maxZ } = trial.scenery.bounds;
-    for (const value of [minX, maxX, minZ, maxZ]) assert.ok(Math.abs(value) < width / 2, 'el límite queda dentro del suelo');
+    assert.ok(sea.position.x - width / 2 < minX && maxX < sea.position.x + width / 2, 'el límite queda dentro del mar');
+    assert.ok(sea.position.z - height / 2 < minZ && maxZ < sea.position.z + height / 2, 'el límite queda dentro del mar');
 
     // Un arco por checkpoint y otro en la meta, atravesados en la calzada; y una franja de color en cada checkpoint.
     const gates = byName(group, 'route-gates');
@@ -60,13 +62,12 @@ for (const { id } of CONFIG.timeTrial.routes) {
   });
 }
 
-test('en los circuitos los checkpoints siguen sin verse y el suelo no cambia (RF-022)', () => {
+test('en los circuitos los checkpoints siguen sin verse (RF-022)', () => {
   const { sceneRenderer, scene } = createHarness();
   for (const { id } of CONFIG.tracks.circuits) {
     sceneRenderer.buildRace(circuitRace(id));
     const [group] = raceGroups(scene);
     assert.equal(byName(group, 'route-gates'), undefined);
-    assert.equal(group.children[0].geometry.parameters.width, CONFIG.render.ground.size);
   }
   sceneRenderer.disposeRace();
 });

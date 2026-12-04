@@ -905,13 +905,101 @@ export const CONFIG = deepFreeze({
 
   // Parámetros de la escena de arranque y de la carrera (no son «propuesta» de producto).
   render: {
-    backgroundColor: 0x87ceeb,
     camera: { fov: 60, near: 0.1, far: 1000, position: [0, 8, 14], lookAt: [0, 0, 0] },
     // Cámara de seguimiento (RF-009): detrás y por encima del coche, mirando hacia delante.
     chaseCamera: { distance: 9, height: 4, lookAhead: 6, lookHeight: 1 },
-    // Suelo: un cuadrado centrado en el origen de `size` metros de lado como mínimo; si el escenario es mayor (las
-    // rutas de contrarreloj), crece hasta cubrir su límite exterior más `margin` metros.
-    ground: { size: 1200, margin: 100, color: 0x3a7d44 },
+    // Estilo arcade soleado y costero (E9, RF-074; `render/arcadeWorld.js` y `render/worldLayout.js`): paleta, cielo,
+    // sol, luz, costa y vegetación, los mismos en los cuatro circuitos y las cuatro rutas. Todo se genera con código
+    // (sin imágenes ni modelos de terceros, RNF-11) y es solo decoración: no cambia trazados, colisiones ni dificultad.
+    // No son «propuesta» de producto; se calibran mirando el juego.
+    style: {
+      // Colores saturados de todo el mundo. `skyHorizon` es también el color de la niebla de las rutas y del fondo:
+      // lo que la niebla tapa se funde con el horizonte.
+      palette: {
+        skyZenith: 0x1e88f0,
+        skyHorizon: 0xb4e6ff,
+        sun: 0xfff7c8,
+        sunHalo: 0xffe07a,
+        grass: 0x3fbf3a,
+        sand: 0xf6d77e,
+        seabed: 0xd9b96a, // arena bajo el agua, en la orilla
+        sea: 0x12aee0,
+        palmTrunk: 0xa86a32,
+        palmLeaves: 0x1fbf4f,
+        bush: 0x2a9e35,
+      },
+      // Cúpula del cielo que acompaña a la cámara, con un degradado de `skyHorizon` (en el horizonte y por debajo) a
+      // `skyZenith` (en lo alto); `exponent` < 1 hace que el azul intenso llegue antes. Su radio queda dentro del
+      // plano lejano de la cámara (`camera.far`) y no le afecta la niebla.
+      sky: { radius: 900, widthSegments: 32, heightSegments: 16, exponent: 0.6 },
+      // Sol visible en el cielo: rumbo (`azimuth`, rad, con la convención de `heading`: 0 mira a +Z, hacia donde
+      // avanzan las rutas) y altura sobre el horizonte (`elevation`, rad), bajo para que entre en la vista de la cámara
+      // de seguimiento. Un disco `radius` con un halo `haloRadius`, a `distance` metros de la cámara.
+      sun: { azimuth: 0.35, elevation: 0.15, distance: 820, radius: 34, haloRadius: 62, segments: 24 },
+      // Luz: la del sol llega desde el mismo rumbo que el sol visible, pero más alta (`elevation`), para que el suelo
+      // y los coches queden bien iluminados.
+      light: {
+        sunColor: 0xfff1d6,
+        sunIntensity: 2.6,
+        elevation: 0.95,
+        distance: 30,
+        ambientColor: 0xffffff,
+        ambientIntensity: 0.75,
+      },
+      // Costa: tierra firme hasta `landReach` metros de la línea central (y, en los circuitos, también hasta
+      // `boundsMargin` metros fuera del muro exterior, así que todo lo que se puede recorrer es tierra); a partir de
+      // ahí, la orilla, que baja `shoreDrop` metros en `slopeWidth` metros hasta quedar bajo el mar (`seaLevel`, altura
+      // de su superficie). La playa es la arena de los últimos `sandWidth` metros de tierra firme y de la orilla hasta
+      // el agua. El terreno es una malla de celdas de `cellSize` metros, con su color en cada vértice; el mar llega
+      // hasta `seaReach` metros más allá del terreno (no menos que `camera.far`: detrás de lo que tapa la niebla de las
+      // rutas siempre hay mar con niebla, nunca un hueco).
+      coast: {
+        landReach: 140,
+        boundsMargin: 70,
+        sandWidth: 26,
+        slopeWidth: 40,
+        shoreDrop: 3,
+        seaLevel: -0.8,
+        cellSize: 20,
+        seaReach: 1200,
+      },
+      // Vegetación (palmeras y arbustos), colocada con la semilla `seed` en una rejilla de `spacing` metros (una
+      // planta por celda con probabilidad `density`; `palmShare`, la parte de palmeras) y escalada entre `scale.min`
+      // y `scale.max`. Solo decoración, sin colisiones. Midiendo desde el borde de cada planta (su copa vista desde
+      // arriba), nunca queda a menos de `roadClearance` metros del borde de la calzada, de `obstacleClearance` de un
+      // obstáculo ni de `shoreClearance` de la orilla (sí puede haber palmeras en la playa); en las rutas, a menos de
+      // `wallGap` metros del muro y nunca a más de `maxRoadDistance` metros de la línea central (su centro); en los
+      // circuitos, solo por fuera del muro exterior y a más de
+      // `boundsClearance` metros de él (dentro no se pone nada que se pueda atravesar, y fuera queda más lejos de lo
+      // que puede alejarse la cámara de seguimiento). Nunca tapa la carretera a la cámara (`sight`): con el coche cada
+      // `step` metros del trazado, en los desplazamientos laterales `lanes` (fracciones de media calzada), nada se pone
+      // en lo que la cámara ve de la calzada en los `distance` metros siguientes (secciones cada `targetStep` metros),
+      // con `margin` metros de holgura.
+      vegetation: {
+        seed: 160,
+        spacing: 24,
+        density: 0.55,
+        palmShare: 0.6,
+        scale: { min: 0.8, max: 1.25 },
+        roadClearance: 8,
+        obstacleClearance: 6,
+        shoreClearance: 6,
+        maxRoadDistance: 120,
+        boundsClearance: 14,
+        wallGap: 4,
+        sight: { step: 5, lanes: [-0.75, 0, 0.75], distance: 60, targetStep: 10, margin: 2 },
+        // Palmera: tronco inclinado `lean` rad (cilindro de `trunkSegments` lados) y copa de `leaves` hojas que
+        // caen `leafDroop` metros en su punta. Arbusto: poliedro de `radius` y `height`. Medidas en metros.
+        palm: {
+          trunkHeight: 7, trunkRadiusTop: 0.22, trunkRadiusBottom: 0.38, trunkSegments: 6, lean: 0.12,
+          leaves: 8, leafLength: 3.6, leafWidth: 0.9, leafLift: 0.5, leafDroop: 1.4,
+        },
+        bush: { radius: 1.6, height: 1.2 },
+      },
+    },
+    // Suelo de la vista previa de la selección (cuadrado de `size` metros, del color `style.palette.grass`). En la
+    // carrera, el suelo es el terreno de la costa (`style.coast`).
+    ground: { size: 1200 },
     // Alturas (metros sobre el plano y = 0) de las capas del suelo, de menor a mayor. La
     // separación entre ellas evita que parpadeen al solaparse (z-fighting).
     layers: { ground: -0.1, border: 0, road: 0.05, finishLine: 0.1 },
@@ -941,7 +1029,7 @@ export const CONFIG = deepFreeze({
       bannerThickness: 0.3,
     },
     // Niebla de las rutas de contrarreloj: desde `near` metros de profundidad ante la cámara se va fundiendo con el
-    // color del cielo (`backgroundColor`) y desde `far` ya no se ve nada. Esconde la aparición y la retirada del
+    // color del horizonte (`style.palette.skyHorizon`) y desde `far` ya no se ve nada. Esconde la aparición y la retirada del
     // tráfico (`timeTrial.traffic.hidden`). Los circuitos no tienen niebla.
     routeFog: { near: 250, far: 450 },
     // Aspecto de los coches de tráfico (RF-068, RNF-11): formas genéricas y originales, sin marcas, dibujadas con
@@ -1042,13 +1130,6 @@ export const CONFIG = deepFreeze({
       platformHeight: 0.1, // metros
       platformSegments: 48, // lados del cilindro de la plataforma
       platformColor: 0x55555c,
-    },
-    light: {
-      sunColor: 0xffffff,
-      sunIntensity: 2.5,
-      sunPosition: [10, 20, 10],
-      ambientColor: 0xffffff,
-      ambientIntensity: 0.6,
     },
     maxPixelRatio: 2,
   },

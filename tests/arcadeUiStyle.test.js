@@ -89,7 +89,7 @@ test('el HUD, el minimapa, la clasificación y el resumen llevan el mismo marco 
     assert.equal(declared(selector, 'box-shadow'), 'var(--frame-offset) var(--frame-offset) 0 var(--shadow)', `${selector}: sombra`);
   }
   // Los datos del panel del HUD, con la franja del marco y el fondo de las placas.
-  assert.equal(declared('.hud__points', 'border-left'), '0.35rem solid var(--frame)');
+  assert.equal(declared('.hud__points', 'border-left'), 'var(--hud-item-stripe) solid var(--frame)');
   assert.equal(declared('.hud__points', 'background'), 'var(--panel-bg)');
 });
 

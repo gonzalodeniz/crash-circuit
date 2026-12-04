@@ -41,9 +41,22 @@
 }
 
 /* La letra crece con la ventana en pantallas grandes (unos 16 px hasta 1080 px de alto, más a partir de
-   ahí) y nunca baja del tamaño que elige el jugador en su navegador (RNF-08). Todo lo demás se mide en rem. */
+   ahí) y nunca baja del tamaño que elige el jugador en su navegador (RNF-08). Todo lo demás se mide en rem,
+   salvo el HUD y el minimapa, que siguen a la ventana con `--hud-unit`. */
 html {
   font-size: clamp(100%, 1.5vmin, 150%);
+}
+
+/* Escala del HUD y del minimapa (RF-076, RNF-08): todos sus tamaños, márgenes y separaciones son múltiplos de
+   `--hud-unit`, el 1 % del alto de un marco 16:9 que cabe en la ventana (1vh en 16:9 y en pantallas más
+   anchas; 0,5625vw en las más estrechas, como 4:3 o 5:4). Así el HUD entero crece y encoge con la ventana sin
+   cambiar sus proporciones, y lo que cabe en 16:9 cabe en cualquier proporción. No baja de 0,25rem (4 px con
+   la letra del navegador por defecto) para que el texto más pequeño se siga leyendo: por debajo de unos
+   720×405 la escala ya no encoge. El minimapa usa las mismas medidas desde `ui.minimap` de la configuración. */
+:root {
+  --hud-unit: max(0.25rem, min(1vh, 0.5625vw));
+  --hud-edge: calc(1.5 * var(--hud-unit)); /* separación del borde superior y del inferior */
+  --hud-side: calc(2 * var(--hud-unit)); /* separación de los bordes izquierdo y derecho */
 }
 
 html,
@@ -185,11 +198,23 @@ body {
   text-shadow: 0.08em 0.08em 0 var(--shadow);
   /* Tiempo restante (arriba en el centro): la señal se coloca justo debajo de él con estas mismas medidas, en
      los dos modos aunque en Circuito no se vea. */
-  --hud-edge: 1rem; /* separación del borde superior */
-  --hud-remaining-size: clamp(2.6rem, 7vmin, 5.2rem);
+  --hud-remaining-size: calc(6.5 * var(--hud-unit));
   --hud-remaining-line: 1.2;
-  --hud-remaining-padding-y: 0.1rem;
-  --hud-signal-gap: 1rem; /* de sobra para el latido del aviso de poco tiempo y la sombra del marco */
+  --hud-remaining-padding-y: calc(0.15 * var(--hud-unit));
+  --hud-remaining-padding-x: calc(1.25 * var(--hud-unit));
+  --hud-signal-gap: calc(2.5 * var(--hud-unit)); /* de sobra para el latido del aviso de poco tiempo y la sombra del marco */
+  --hud-signal-size: calc(8 * var(--hud-unit));
+  /* Panel de datos (arriba a la izquierda) y cada una de sus placas */
+  --hud-panel-size: calc(3 * var(--hud-unit));
+  --hud-panel-gap: calc(0.5 * var(--hud-unit));
+  --hud-item-padding-y: calc(0.3 * var(--hud-unit));
+  --hud-item-padding-left: calc(0.75 * var(--hud-unit));
+  --hud-item-padding-right: calc(1 * var(--hud-unit));
+  --hud-item-stripe: calc(0.5 * var(--hud-unit));
+  /* Velocidad (abajo a la derecha) */
+  --hud-speed-size: calc(5 * var(--hud-unit));
+  --hud-speed-padding-y: calc(0.2 * var(--hud-unit));
+  --hud-speed-padding-x: calc(1.25 * var(--hud-unit));
 }
 
 .hud[hidden] {
@@ -198,9 +223,10 @@ body {
 
 /* Señal de la cuenta atrás (y aviso de checkpoint de la contrarreloj): centrada, con fondo y marco, para leerse
    también sobre el cielo. Va en el tercio superior, justo debajo del tiempo restante, para no tapar el coche ni
-   la carretera cercana, y en el mismo sitio en los dos modos. Su tamaño sigue a la ventana (al ancho y al lado
-   menor) para que el aviso más largo («Checkpoint +30 s») quepa entre el panel de datos y el minimapa. Sin
-   señal (texto vacío) o con la pausa abierta, no se ve. */
+   la carretera cercana, y en el mismo sitio en los dos modos. Su tamaño sigue a la ventana con la escala del
+   HUD, así que es igual de grande respecto al marco 16:9 en cualquier proporción, y el aviso más largo
+   («Checkpoint +30 s») cabe entre el panel de datos y el minimapa. Sin señal (texto vacío) o con la pausa
+   abierta, no se ve. */
 .hud__signal {
   position: absolute;
   top: calc(var(--hud-edge) + var(--hud-remaining-size) * var(--hud-remaining-line) + 2 * var(--hud-remaining-padding-y) + 2 * var(--frame-width) + var(--hud-signal-gap));
@@ -208,7 +234,7 @@ body {
   transform: translateX(-50%);
   padding: 0 0.3em;
   font-family: var(--font-display);
-  font-size: clamp(2rem, min(4vw, 8vmin), 6rem);
+  font-size: var(--hud-signal-size);
   font-style: italic;
   font-weight: 900;
   line-height: 1.2;
@@ -229,13 +255,13 @@ body {
 /* Los tamaños siguen a la ventana para leerse igual en pantallas grandes y pequeñas (RNF-08). */
 .hud__panel {
   position: absolute;
-  top: 1rem;
-  left: 1.5rem;
+  top: var(--hud-edge);
+  left: var(--hud-side);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.4rem;
-  font-size: clamp(1.4rem, 3.4vmin, 2.6rem);
+  gap: var(--hud-panel-gap);
+  font-size: var(--hud-panel-size);
   font-variant-numeric: tabular-nums;
 }
 
@@ -248,10 +274,10 @@ body {
 .hud__lap,
 .hud__timer,
 .hud__speed {
-  padding: 0.25rem 0.8rem 0.25rem 0.6rem;
+  padding: var(--hud-item-padding-y) var(--hud-item-padding-right) var(--hud-item-padding-y) var(--hud-item-padding-left);
   white-space: nowrap;
   background: var(--panel-bg);
-  border-left: 0.35rem solid var(--frame);
+  border-left: var(--hud-item-stripe) solid var(--frame);
   border-radius: var(--frame-radius);
 }
 
@@ -266,10 +292,10 @@ body {
 
 .hud__speed {
   position: absolute;
-  right: 1.5rem;
-  bottom: 1rem;
-  padding: 0.2rem 1rem;
-  font-size: clamp(2rem, 5vmin, 3.8rem);
+  right: var(--hud-side);
+  bottom: var(--hud-edge);
+  padding: var(--hud-speed-padding-y) var(--hud-speed-padding-x);
+  font-size: var(--hud-speed-size);
   font-variant-numeric: tabular-nums;
   border: var(--frame-width) solid var(--frame);
   box-shadow: var(--frame-offset) var(--frame-offset) 0 var(--shadow);
@@ -282,7 +308,7 @@ body {
   top: var(--hud-edge);
   left: 50%;
   transform: translateX(-50%);
-  padding: var(--hud-remaining-padding-y) 1rem;
+  padding: var(--hud-remaining-padding-y) var(--hud-remaining-padding-x);
   font-size: var(--hud-remaining-size);
   line-height: var(--hud-remaining-line);
   font-variant-numeric: tabular-nums;

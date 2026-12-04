@@ -311,7 +311,7 @@ Cómo se conduce:
 - El coche solo gira cuando se mueve. A mucha velocidad gira un poco menos.
 - La marcha atrás solo se activa si pulsas abajo con el coche parado. Si frenas en marcha y mantienes la flecha, el coche se queda parado: suelta y vuelve a pulsar para ir marcha atrás.
 - Si pulsas arriba y abajo a la vez, gana el freno.
-- La cámara acompaña al coche y se mantiene detrás al girar. A mucha velocidad la vista se abre un poco y la cámara vibra ligeramente (ver «Sensación de velocidad»).
+- La cámara acompaña al coche y se mantiene detrás al girar. A mucha velocidad la vista se abre un poco y la cámara se balancea suavemente (ver «Sensación de velocidad»).
 
 No puedes conducir hasta la señal de salida. Puedes chocar con el muro y los obstáculos (ver «Muro y obstáculos») y con los demás coches (ver «Choques entre coches»), y los golpes dejan daños (ver «Golpes y daños»). Un golpe fuerte destruye tu coche y las flechas dejan de responder hasta que reaparece, 3 segundos después (ver «Coche destruido»). Los valores de conducción (velocidad máxima, aceleración, giro) son iniciales y pueden cambiar tras probarlos.
 
@@ -439,7 +439,7 @@ En los cuatro circuitos y las cuatro rutas, varios detalles te ayudan a notar lo
 
 - **Bordillo y línea central:** a los dos lados de la carretera hay un bordillo de bloques rojos y blancos, y por el centro, una línea blanca discontinua. Cuanto más rápido vas, más deprisa pasan bajo tu coche.
 - **La vista se abre:** al acelerar, la imagen se abre poco a poco y ves un poco más a los lados. Al frenar vuelve a cerrarse. El cambio es suave, sin saltos. Parado, la vista es la de siempre.
-- **Vibración:** a partir del 70 % de la velocidad máxima, la cámara vibra un poco. Cuanto más cerca de la velocidad máxima, más se nota. El marcador y el minimapa no se mueven.
+- **Vibración:** a partir del 85 % de la velocidad máxima, la cámara se balancea un poco, de forma suave y lenta, sin temblar. Cuanto más cerca de la velocidad máxima, más se nota. La imagen no gira: el horizonte y el paisaje lejano se quedan quietos. El marcador y el minimapa no se mueven. Estos valores pueden cambiar tras probarlos.
 
 Qué no cambia:
 

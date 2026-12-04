@@ -137,7 +137,7 @@ Cuando termina la cuenta atrás, empiezas con un tiempo que depende de la ruta. 
 - En pausa el reloj se para. Al reanudar sigue donde estaba (ver «Pausa»).
 - Tienes que cruzar los puntos de control en orden. Cada uno da tiempo extra solo la primera vez que lo cruzas hacia delante.
 - Volver a cruzar un punto de control, cruzarlo marcha atrás o saltártelo no da tiempo.
-- Al ganar tiempo ves en el centro de la pantalla, donde sale la cuenta atrás, un aviso como «Checkpoint +30 s» durante un segundo y medio, y oyes un pitido agudo (ver «Sonido»).
+- Al ganar tiempo ves arriba, justo debajo del tiempo que te queda y donde sale la cuenta atrás, un aviso como «Checkpoint +30 s» durante un segundo y medio, y oyes un pitido agudo (ver «Sonido»).
 - Nunca puedes tener más de 99 segundos. Si el tiempo extra te haría pasar de ahí, lo que sobra se pierde.
 - La meta no da tiempo extra: termina la ruta.
 
@@ -161,7 +161,7 @@ Desde la cuenta atrás ves estos datos:
 - El tiempo total no cuenta la pausa, pero sí el tiempo con el coche destruido.
 - Los puntos empiezan en «Puntos 0». Suben con cada tramo completado y bajan cada vez que tu coche queda destruido. Llevan «(provisional)» porque la bonificación por el tiempo que te sobra solo se suma al final (ver «Puntos en contrarreloj»).
 - No hay posición, diferencia con el líder ni vueltas, porque corres solo.
-- El aviso «Checkpoint +30 s» sale en el centro de la pantalla, donde sale la cuenta atrás, por debajo del minimapa. Su tamaño se ajusta al ancho de la ventana para que se vea entero.
+- El aviso «Checkpoint +30 s» sale arriba, justo debajo del tiempo que te queda, en el mismo sitio que la cuenta atrás. Queda en la parte alta de la pantalla, así que no tapa tu coche ni la carretera de delante, ni tampoco el tiempo que te queda, tus datos o el minimapa. Su tamaño se ajusta a la ventana para que se vea entero.
 
 **Minimapa de la ruta:** arriba a la derecha ves la ruta entera, de la salida a la meta, sin cortes.
 
@@ -456,6 +456,7 @@ En los dos modos, todas las pantallas tienen el mismo aspecto arcade retro: el m
 - **Botones:** rojos con marco amarillo. El botón seleccionado, o con el ratón encima, se vuelve naranja con texto oscuro. En la selección, la opción elegida también es roja con marco amarillo.
 - **Datos en pantalla:** cada dato va en una placa de color índigo oscuro con una franja amarilla a la izquierda. Los números usan una letra en la que todas las cifras ocupan lo mismo, como en un marcador, así que no bailan al cambiar.
 - **Marcos:** la velocidad, el minimapa, el tiempo que te queda en Contrarreloj, la cuenta atrás, la clasificación y el resumen llevan un marco amarillo.
+- **Cuenta atrás y aviso de punto de control:** salen arriba, en el centro, en la parte alta de la pantalla, para no tapar tu coche ni la carretera (ver «Salida y cronómetro» y «Reloj de la contrarreloj»).
 
 Lo que muestra cada pantalla no cambia: los mismos datos, textos y botones de antes.
 
@@ -691,7 +692,7 @@ El tamaño, los colores y la orientación pueden cambiar tras probar el juego.
 
 Al pulsar «¡A correr!», tu coche espera en la parrilla con los de los rivales y aparece en pantalla una cuenta atrás: 3, 2, 1. Cada número dura un segundo. Después se muestra «¡YA!» durante un segundo y ya puedes conducir.
 
-La cuenta atrás sale en el centro de la pantalla, por debajo del minimapa, en letra grande amarilla dentro de un marco. Su tamaño se ajusta al ancho de la ventana.
+La cuenta atrás sale arriba, en el centro, en letra grande amarilla dentro de un marco. Queda en la parte alta de la pantalla, así que no tapa tu coche ni la carretera. Sale en el mismo sitio en los dos modos: en Contrarreloj, justo debajo del tiempo que te queda. Su tamaño se ajusta a la ventana. La posición y el tamaño pueden cambiar tras probar el juego.
 
 - Durante la cuenta atrás ningún coche se mueve, aunque pulses las flechas. Si mantienes una flecha pulsada, el coche responde en cuanto se da la salida.
 - Arriba a la izquierda, bajo la posición, los puntos, la diferencia con el líder y la vuelta, hay un cronómetro con formato minutos:segundos.centésimas (por ejemplo, 00:12.34). Marca 00:00.00 durante la cuenta atrás y empieza a contar en la señal de salida.

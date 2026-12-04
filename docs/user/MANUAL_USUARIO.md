@@ -110,13 +110,13 @@ En modo Circuito puedes jugar cualquiera de las 64 combinaciones de 4 coches, 4 
 
 ## Modo Contrarreloj
 
-El modo Contrarreloj está en desarrollo. Ya tiene reloj, final, marcadores en pantalla, minimapa y tráfico, pero todavía no hay puntos.
+El modo Contrarreloj está en desarrollo. Ya tiene reloj, final, marcadores en pantalla, minimapa y tráfico con el que se puede chocar, pero todavía no hay puntos.
 
 - Corres solo: no hay rivales ni posiciones. Por la carretera circulan otros coches, pero no compiten contigo (ver «Tráfico»).
 - Cada ruta es abierta: la salida y la meta están en sitios distintos. No se dan vueltas.
 - La ruta está dividida en 5 tramos por 4 puntos de control. Se ven en la carretera como arcos naranjas con una franja en el suelo. La meta es un arco con una pancarta y una franja a cuadros.
 - Antes de salir hay la misma cuenta atrás 3, 2, 1 que en los circuitos (ver «Salida y cronómetro»). Durante la cuenta atrás el coche no se mueve.
-- Se conduce igual que en los circuitos (ver «Controles»). Salirte de la calzada te frena (ver «Salirse de la calzada»), y el muro exterior y los obstáculos son sólidos (ver «Muro y obstáculos»). Un golpe fuerte destruye tu coche, que reaparece en la carretera a los 3 segundos (ver «Coche destruido»).
+- Se conduce igual que en los circuitos (ver «Controles»). Salirte de la calzada te frena (ver «Salirse de la calzada»), y el muro exterior y los obstáculos son sólidos (ver «Muro y obstáculos»). El tráfico también es sólido (ver «Choques con el tráfico»). Un golpe fuerte destruye tu coche, que reaparece en la carretera a los 3 segundos (ver «Coche destruido»).
 - Tienes que llegar a la meta antes de que se acabe el tiempo (ver «Reloj de la contrarreloj»).
 - En pantalla ves el tiempo que te queda, el tramo en el que vas, el tiempo total, tus puntos, la velocidad y un minimapa de la ruta (ver «Información en pantalla en contrarreloj»).
 - Puedes pausar con Esc o P (ver «Pausa»). «Reiniciar» te devuelve a la salida con una nueva cuenta atrás y el reloj lleno de nuevo, y «Abandonar» te lleva al menú.
@@ -188,7 +188,34 @@ En las cuatro rutas circulan otros coches por la carretera: turismos y furgoneta
 - Al reiniciar o repetir la ruta, el tráfico vuelve a empezar.
 - En modo Circuito no hay tráfico ni neblina.
 
-Por ahora tu coche atraviesa el tráfico sin chocar. Los choques con el tráfico llegarán en una próxima actualización. La cantidad de tráfico, su velocidad y la distancia de la neblina son valores iniciales y pueden cambiar tras probar el juego.
+La cantidad de tráfico, su velocidad y la distancia de la neblina son valores iniciales y pueden cambiar tras probar el juego.
+
+### Choques con el tráfico
+
+Los coches de tráfico son sólidos: tu coche no los atraviesa. Chocar con ellos funciona igual que chocar con un rival en los circuitos (ver «Choques entre coches» y «Golpes y daños»).
+
+- **Golpe leve:** pierdes velocidad y tu coche queda con marcas, pero sigues conduciendo. El coche de tráfico sale empujado o frenado y luego vuelve poco a poco a su carril y a su velocidad. Los coches de tráfico no quedan con marcas.
+- **Golpe fuerte:** tu coche y el de tráfico quedan destruidos, con piezas, chispas, humo y explosión (ver «Cómo se ve la destrucción»).
+- El coche de tráfico no frena ni se aparta para evitarte: eres tú quien tiene que esquivarlo.
+- Los coches de tráfico también chocan entre sí.
+
+**Si tu coche queda destruido:**
+
+- No puedes conducir durante 3 segundos (ver «Coche destruido»).
+- El reloj sigue bajando todo ese tiempo. Si llega a cero antes de que reaparezcas, la partida termina con «Tiempo agotado».
+- En pausa se paran el reloj y la espera.
+- Reapareces sobre la carretera, junto al último punto en el que tu avance contaba, mirando hacia la meta y lejos del tráfico y de los restos (ver «Reaparición»). Después parpadeas unos 2 segundos protegido (ver «Protección tras reaparecer»).
+- Conservas el tramo, los puntos de control ya cruzados, el tiempo total y las penalizaciones. Reaparecer no te da tiempo ni tramos.
+
+**Restos del tráfico:**
+
+- Un coche de tráfico destruido se queda en la carretera, aplastado y casi negro, mientras lo ves. Sus restos no son sólidos: puedes pasar a través de ellos.
+- Cuando ya no los ves, los restos desaparecen.
+- Más adelante llegan otros coches para sustituirlo, siempre fuera de tu vista y nunca encima del accidente.
+
+**Puntos:** golpear o destruir tráfico no da ni quita puntos. Solo cuenta como accidente que tu coche quede destruido.
+
+Los golpes con el tráfico se oyen como los choques con los rivales, más bajos cuanto más lejos están (ver «Sonido»). La fuerza de los golpes y el umbral del golpe fuerte son los de los circuitos; son valores iniciales y pueden cambiar tras probar el juego.
 
 ### Fin de la contrarreloj
 
@@ -569,6 +596,7 @@ El juego tiene efectos de sonido y no tiene música. En el menú, en la selecci�
 - **Golpes:** suenan los choques contra otros coches, el muro y los obstáculos. Cuanto más rápido es el impacto, más fuerte suena. El golpe fuerte suena además más grave y largo. Un contacto muy suave no suena.
 - **Explosión:** cada coche destruido, tuyo o rival, suena con una explosión, una sola vez por accidente. Por eso un golpe fuerte se oye junto con la explosión.
 - **Rivales:** sus golpes y explosiones suenan más bajos cuanto más lejos están de ti. Muy lejos (desde unos 180 m) no se oyen.
+- **Tráfico:** en Contrarreloj, los golpes y las explosiones de los coches de tráfico suenan igual que los de los rivales, también según lo lejos que estén.
 - **Coche destruido:** tu motor calla hasta que reapareces.
 - **Coche protegido:** mientras parpadea tras reaparecer no se destruye, así que un golpe fuerte le suena como uno leve y sin explosión.
 - **Pausa:** todo calla. Al reanudar vuelve el motor, y el derrape si tu coche sigue derrapando. Los golpes y explosiones que sonaban al pausar no se repiten. Puede oírse el resto del final de un derrape o del pitido de salida, si pausas justo entonces.
@@ -688,6 +716,6 @@ El juego no guarda nada: si recargas la página, vuelves al menú y no queda nin
 
 Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto, la clasificación de los diez con sus puntos y el desglose de los tuyos, y la carrera se puede pausar, reiniciar o abandonar, desde los resultados puedes repetirla o elegir otra, y suenan la cuenta atrás, la salida, el motor y los derrapes de tu coche, los choques y las explosiones.
 
-El modo Contrarreloj ya tiene reloj, tiempo extra en cada punto de control, final al cruzar la meta o al acabarse el tiempo, y en pantalla el tiempo que te queda, el tramo, el tiempo total, la velocidad y el minimapa de la ruta, y tráfico que hay que esquivar. Le faltan todavía los choques con el tráfico, los puntos y los resultados completos. También falta el nuevo estilo visual soleado. Llegarán en próximas actualizaciones de la entrega E9.
+El modo Contrarreloj ya tiene reloj, tiempo extra en cada punto de control, final al cruzar la meta o al acabarse el tiempo, y en pantalla el tiempo que te queda, el tramo, el tiempo total, la velocidad y el minimapa de la ruta, y tráfico que hay que esquivar y con el que se puede chocar. Le faltan todavía los puntos y los resultados completos. También falta el nuevo estilo visual soleado. Llegarán en próximas actualizaciones de la entrega E9.
 
 Para abrir el juego, mira el [README](../../README.md).

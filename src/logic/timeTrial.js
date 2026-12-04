@@ -15,6 +15,8 @@
 // (RF-069): sus movimientos entran en los mismos contactos que el coche del jugador, con las mismas reglas de golpes
 // leves y fuertes, y la reaparición lo esquiva. Sus golpes quedan en `trial.trafficHits` (para el sonido) y no dan
 // ni quitan puntos (RN-10); la destrucción del jugador sí cuenta como accidente grave.
+// La puntuación (`timeTrialScoring.js`, RN-10) y la distancia válida recorrida (RF-072) se recalculan en cada paso
+// mientras la partida sigue y quedan fijas al terminar, aunque el coche siga rodando por inercia.
 import { buildRoute } from './track.js';
 import { requireRouteDefinition } from './routeCatalog.js';
 import { requireCarModel } from './carModels.js';
@@ -28,6 +30,7 @@ import { GameMode } from './gameMode.js';
 import { ParticipantStatus, advanceClock, stepParticipants } from './race.js';
 import { createTimeTrialClock, routeTimes, stepTimeTrialClock } from './timeTrialClock.js';
 import { createTraffic, moveTraffic, refreshTraffic, settleTraffic } from './traffic.js';
+import { scoreTimeTrial, timeTrialScore } from './timeTrialScoring.js';
 
 /**
  * Crea la partida con el coche del jugador en la salida de la ruta, parado y mirando hacia la meta.
@@ -57,7 +60,8 @@ export function createTimeTrial(config, carModelId, routeId, random = Math.rando
     damage: createDamage(),
     wreck: null,
     protection: null,
-    // Solo cuenta las destrucciones (`penalizeAccident`); la puntuación de la contrarreloj (RN-10) llega después.
+    // Solo se usa su contador de destrucciones (`penalizeAccident`); los puntos de la contrarreloj (RN-10) son
+    // `trial.score`.
     score: createScore(),
     ...createCarState(pose),
     progress: createProgress(route, pose), // checkpoints cruzados en orden y distancia válida (RN-08)
@@ -77,6 +81,9 @@ export function createTimeTrial(config, carModelId, routeId, random = Math.rando
     timer: createTimeTrialClock(routeTimes(config.timeTrial, definition.id), config.timeTrial.maxRemainingTime),
     gates: { checkpoints: 0, finish: false }, // puertas cruzadas en orden en el último paso (RN-08)
     traffic: createTraffic(route, config, random), // coches de tráfico neutral (RF-068, RN-12)
+    // Puntuación de la contrarreloj (RN-10): a cero hasta el primer tramo; fija al terminar.
+    score: timeTrialScore({ sections: 0, accidents: 0, outcome: null, remaining: 0 }, config.timeTrial.scoring),
+    distance: 0, // m de distancia válida recorrida desde la salida (RF-072); fija al terminar
     get player() {
       return participants[0];
     },
@@ -106,11 +113,23 @@ function finishTrial(trial) {
 }
 
 /**
+ * Distancia válida recorrida por la ruta desde la salida, en metros (RF-072): la del progreso (RN-08), que nunca
+ * baja al retroceder ni crece con un atajo, entre cero y la longitud de la salida a la meta.
+ * @param {{start: {distance: number}, finish: {distance: number}}} route ruta de `buildRoute`
+ * @param {{progress: number}} progress progreso del jugador (`progress.js`)
+ */
+export function routeDistance(route, progress) {
+  const travelled = progress.progress - route.start.distance;
+  return Math.min(Math.max(travelled, 0), route.finish.distance - route.start.distance);
+}
+
+/**
  * Avanza la partida `dt` segundos de simulación; modifica `trial` en el sitio. Antes de la salida el coche no se
  * mueve (RF-020); en la pausa no se llama, así que nada avanza. El tráfico se mueve antes que el coche del
  * jugador y los dos chocan en los mismos contactos (RF-069); después se retira y se repone el tráfico con el jugador
  * ya en su sitio. El reloj de tiempo restante baja con el tiempo activo del paso, también con el jugador destruido
- * (RN-09), y suma la bonificación de cada checkpoint válido.
+ * (RN-09), y suma la bonificación de cada checkpoint válido. Con el reloj ya al día se anotan la puntuación y la
+ * distancia; tras terminar no cambian.
  * @param {ReturnType<typeof createTimeTrial>} trial
  * @param {Record<string, {accelerate: boolean, brake: boolean, left: boolean, right: boolean}>} inputs entradas
  *   por id de participante (solo el jugador)
@@ -139,6 +158,8 @@ export function stepTimeTrial(trial, inputs, dt, config) {
   refreshTraffic(traffic, track, trial.player, drivingTime, config);
   if (trial.player.finished) return { started, finished: [] };
   trial.timer = stepTimeTrialClock(trial.timer, drivingTime, trial.gates);
+  trial.score = scoreTimeTrial(trial, config.timeTrial.scoring);
+  trial.distance = routeDistance(track, trial.player.progress);
   if (trial.timer.outcome === null) return { started, finished: [] };
   finishTrial(trial);
   return { started, finished: [trial.player.id] };

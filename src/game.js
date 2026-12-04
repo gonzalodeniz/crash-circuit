@@ -194,6 +194,8 @@ export function startGame(webglRenderer) {
       hud.hide();
       minimap.hide();
       const { race } = session;
+      // En contrarreloj, sin clasificación, estimaciones ni puntos provisionales (RF-072; RN-02, RN-03 y RN-05 son
+      // solo del modo Circuito).
       if (race.mode === GameMode.CONTRARRELOJ) {
         resultsScreen.showTimeTrial(timeTrialResultsTexts(buildTimeTrialResults(race), CONFIG.ui.timeTrialResults));
       } else {

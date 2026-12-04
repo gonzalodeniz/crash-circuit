@@ -277,8 +277,13 @@ body {
   color: var(--text);
 }
 
+/* Lo que solo se ve en un modo (ganador, puesto, clasificación y leyenda en un circuito; tramos y distancia en
+   contrarreloj) se oculta con `hidden`, que las reglas con `display` de abajo anularían. */
 .results[hidden],
-.results__banner[hidden] {
+.results__banner[hidden],
+.results__line[hidden],
+.results__classification[hidden],
+.results__legend[hidden] {
   display: none;
 }
 

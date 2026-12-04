@@ -416,12 +416,34 @@ export const CONFIG = deepFreeze({
         penaltyFormat: '-{points}',
       },
     },
-    // Resultados de la contrarreloj (RF-066, RF-067): el estado final y el tiempo total. Se muestran en la misma
-    // pantalla de resultados, con sus botones; la puntuación, la distancia y el desglose llegan después.
+    // Resultados de la contrarreloj (RF-066, RF-067, RF-072): el estado final, el tiempo total, los tramos
+    // completados sobre el total, la distancia válida recorrida y la puntuación desglosada (RN-10). Se muestran en la
+    // misma pantalla de resultados, con sus botones, sin clasificación, estimaciones ni puntos provisionales.
     timeTrialResults: {
       title: 'Contrarreloj terminada',
       outcomeLabels: { ROUTE_COMPLETED: 'Ruta completada', TIME_UP: 'Tiempo agotado' },
       timeLabel: 'Tiempo total',
+      sectionsLabel: 'Tramos completados',
+      sectionsFormat: '{sections}/{total}',
+      // Distancia (supuesto de la issue #158: la misma familia de unidades que la velocidad del HUD, km/h → km).
+      // `factor` convierte los metros de la simulación a `unit`; se redondea a `decimals` decimales.
+      distanceLabel: 'Distancia recorrida',
+      distance: { unit: 'km', factor: 0.001, decimals: 2, decimalSeparator: ',', format: '{distance} {unit}' },
+      // Desglose de la puntuación (RN-10), en el orden de la fórmula. `{label}` y `{count}` (tramos o accidentes) se
+      // sustituyen en `countFormat`; `{label}` y `{seconds}` (segundos enteros que puntúan), en
+      // `remainingTimeFormat`; `{points}`, en los formatos de bonificación y penalización. Un componente a cero se
+      // muestra sin signo, como en los resultados de un circuito.
+      score: {
+        title: 'Tus puntos',
+        sectionsLabel: 'Tramos',
+        remainingTimeLabel: 'Tiempo restante',
+        accidentsLabel: 'Accidentes',
+        totalLabel: 'Total',
+        countFormat: '{label} ({count})',
+        remainingTimeFormat: '{label} ({seconds} s)',
+        bonusFormat: '+{points}',
+        penaltyFormat: '-{points}',
+      },
     },
     // Menú de pausa (RF-026).
     pause: {
@@ -435,8 +457,9 @@ export const CONFIG = deepFreeze({
       goLabel: '¡YA!',
       lapLabel: 'Vuelta', // contador «Vuelta X/Y» (RF-044)
       positionFormat: 'Pos {position}/{total}', // posición en la clasificación en vivo (RF-043)
-      // Puntuación del jugador (RF-047); puede ser negativa. Es provisional hasta cruzar la meta: sube y baja con
-      // el puesto, así que el HUD lo avisa.
+      // Puntuación del jugador (RF-047; en contrarreloj, RF-070 y RN-10); puede ser negativa. Es provisional hasta
+      // terminar: en un circuito sube y baja con el puesto y en contrarreloj aún falta la bonificación por tiempo
+      // restante, así que el HUD lo avisa.
       pointsFormat: 'Puntos {points} (provisional)',
       // Velocidad del jugador (RF-046), redondeada a entero. Propuesta: km/h. `factor` convierte los m/s
       // de la simulación a la unidad que se muestra.
@@ -675,6 +698,16 @@ export const CONFIG = deepFreeze({
     // Propuesta (sección 4 de los requisitos): por debajo de estos segundos de tiempo restante el HUD avisa de que
     // queda poco tiempo (RF-070). Sin aviso con el reloj justo en el umbral.
     lowTimeThreshold: 10,
+    // Puntuación de la contrarreloj (RN-10, `logic/timeTrialScoring.js`): `points = sectionPoints +
+    // remainingTimeBonus - accidentPenalty`. Propuestas (sección 4 de los requisitos): puntos por tramo completado,
+    // puntos por segundo entero que quede al completar la ruta (con «Tiempo agotado» no hay bonificación) y puntos que
+    // resta cada destrucción del jugador. Esquivar o golpear tráfico no da puntos. Sus textos están en
+    // `ui.hud.pointsFormat` (HUD) y `ui.timeTrialResults.score` (resultados).
+    scoring: {
+      sectionPoints: 100,
+      remainingTimeBonus: 5,
+      accidentPenalty: 10,
+    },
     // Tráfico neutral de las rutas (RF-068, RN-11, RN-12; véase `logic/traffic.js`). No es participante: no tiene
     // nombre ni aparece en el HUD, el minimapa ni los resultados. Circula en el mismo sentido que el jugador, por
     // carriles de la calzada y más despacio que la velocidad máxima de su coche (supuesto de la issue #156).

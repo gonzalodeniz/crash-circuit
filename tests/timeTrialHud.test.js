@@ -94,7 +94,7 @@ test('el HUD de contrarreloj muestra tiempo restante, tramo, velocidad con su un
   assert.equal(data.time, trial.timer.elapsed);
   assert.equal(data.speed, groundSpeed(trial.player));
   assert.ok(data.speed > 0, 'el coche avanza');
-  assert.equal(data.points, 0, 'supuesto: a cero hasta la puntuación de contrarreloj (#158)');
+  assert.equal(data.points, 0, 'sin tramos completados ni accidentes, cero puntos (RN-10)');
 
   const texts = textsOf(trial);
   assert.deepEqual(texts, timeTrialHudTexts(data, HUD));

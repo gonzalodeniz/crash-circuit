@@ -389,7 +389,10 @@ test('los resultados muestran el estado final y el tiempo total con los textos d
   assert.throws(() => buildTimeTrialResults(trial), /no ha terminado/);
   trial.timer = { ...trial.timer, outcome: TimeTrialOutcome.TIME_UP, elapsed: 61.234, sections: 2 };
   const timeUp = timeTrialResultsTexts(buildTimeTrialResults(trial), texts);
-  assert.deepEqual(timeUp, { title: texts.title, outcomeText: 'Tiempo agotado', timeLabel: texts.timeLabel, timeText: formatRaceTime(61.234) });
+  assert.equal(timeUp.title, texts.title);
+  assert.equal(timeUp.outcomeText, 'Tiempo agotado');
+  assert.equal(timeUp.timeLabel, texts.timeLabel);
+  assert.equal(timeUp.timeText, formatRaceTime(61.234));
   trial.timer = { ...trial.timer, outcome: TimeTrialOutcome.ROUTE_COMPLETED };
   assert.equal(timeTrialResultsTexts(buildTimeTrialResults(trial), texts).outcomeText, 'Ruta completada');
 
@@ -402,7 +405,7 @@ test('los resultados muestran el estado final y el tiempo total con los textos d
     assert.equal(findByClass(container, 'results__banner')[0].textContent, 'Tiempo agotado');
     assert.equal(findByClass(container, 'results__banner')[0].hidden, false);
     assert.equal(findByClass(container, 'results__time')[0].textContent, formatRaceTime(61.234));
-    assert.equal(findByClass(container, 'results__details')[0].hidden, true, 'sin clasificación ni puntos');
+    assert.equal(findByClass(container, 'results__classification')[0].hidden, true, 'sin clasificación');
     assert.equal(findByClass(container, 'results__button').length, 3, 'repetir, otra carrera y menú');
   });
 });

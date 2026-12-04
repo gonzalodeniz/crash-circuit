@@ -194,10 +194,12 @@ test('golpear o destruir tráfico no da ni quita puntos; solo la destrucción de
   // Golpe leve: los puntos no cambian.
   const light = quietTrial();
   const scoreBefore = light.player.score;
+  const trialScoreBefore = light.score;
   behind(light, addTrafficCar(light, 600), LIGHT_CLOSING);
   assert.ok(untilHit(light));
   for (let i = 0; i < 30; i++) stepTimeTrial(light, { player: NONE }, DT, CONFIG);
   assert.deepEqual(light.player.score, scoreBefore);
+  assert.deepEqual(light.score, trialScoreBefore, 'los puntos de la contrarreloj tampoco (RN-10, #158)');
 
   // Destruir un coche de tráfico sin destruirse (jugador protegido tras reaparecer): tampoco.
   const shielded = quietTrial();
@@ -209,6 +211,15 @@ test('golpear o destruir tráfico no da ni quita puntos; solo la destrucción de
   assert.equal(shielded.traffic.wrecks.length, 1, 'el coche de tráfico queda destruido');
   assert.equal(shielded.player.status, ParticipantStatus.EN_CARRERA, 'el jugador protegido, no');
   assert.deepEqual(shielded.player.score, before, 'sin puntos ni penalización');
+  assert.equal(shielded.score.points, 0, 'la contrarreloj sigue a cero');
+
+  // Destruirse contra el tráfico sí es un accidente grave: resta la penalización de `timeTrial.scoring` una vez.
+  const crashed = quietTrial();
+  behind(crashed, addTrafficCar(crashed, 600), STRONG_CLOSING);
+  untilHit(crashed, GAS);
+  for (let i = 0; i < 30; i++) stepTimeTrial(crashed, { player: NONE }, DT, CONFIG);
+  assert.equal(crashed.score.accidents, 1);
+  assert.equal(crashed.score.points, -CONFIG.timeTrial.scoring.accidentPenalty);
   assert.ok(shielded.player.protection, 'la protección sigue (RF-042)');
 });
 

@@ -1,7 +1,8 @@
 // Pantalla de resultados (RF-054, RF-055, RF-056, RF-024, RF-027, RF-051). Solo interfaz: muestra los textos
 // que recibe (ganador, puesto y tiempo del jugador, desglose de sus puntos y clasificación de todos) y avisa
 // con `onRepeat`, `onNewRace` y `onMenu`; no decide nada de la competición. En Contrarreloj (`showTimeTrial`,
-// RF-066, RF-067) muestra solo el estado final y el tiempo total, con los mismos botones.
+// RF-066, RF-067, RF-072) muestra el estado final, el tiempo total, los tramos, la distancia y el desglose de sus
+// puntos, sin ganador, puesto, clasificación ni leyenda de estimaciones, con los mismos botones.
 
 const LEGEND_LINES = 2; // «estimado» y «provisional»
 
@@ -10,14 +11,19 @@ export class ResultsScreen {
   #texts;
   #title;
   #timeLabel;
-  #details;
   #banner;
   #winner;
   #position;
   #time;
+  #sections;
+  #distance;
+  #scoreTitle;
   #scoreRows;
+  #scoreTotalLabel;
   #scoreTotal;
+  #legend;
   #legendLines;
+  #classification;
   #classificationRows;
   #repeatButton; // recibe el foco al mostrar la pantalla
   #actions = []; // cada botón con su escucha, para quitarlos al destruir la pantalla
@@ -48,6 +54,9 @@ export class ResultsScreen {
 
     this.#winner = this.#createSummaryLine(resultsConfig.winnerLabel);
     this.#position = this.#createSummaryLine(resultsConfig.positionLabel);
+    // Solo de la contrarreloj: sus etiquetas llegan con los textos de `showTimeTrial`.
+    this.#sections = this.#createSummaryLine('');
+    this.#distance = this.#createSummaryLine('');
 
     const timeLabel = document.createElement('div');
     timeLabel.className = 'results__label';
@@ -64,10 +73,12 @@ export class ResultsScreen {
     const scoreTitle = document.createElement('div');
     scoreTitle.className = 'results__label';
     scoreTitle.textContent = resultsConfig.score.title;
+    this.#scoreTitle = scoreTitle;
     this.#scoreRows = document.createElement('ul');
     this.#scoreRows.className = 'results__list';
     const totalLine = this.#createSummaryLine(resultsConfig.score.totalLabel);
     totalLine.line.className = 'results__line results__total';
+    this.#scoreTotalLabel = totalLine.label;
     this.#scoreTotal = totalLine.value;
     // Leyenda de «estimado» y «provisional», bajo los puntos para que se vea sin desplazar la pantalla.
     const legend = document.createElement('div');
@@ -80,13 +91,14 @@ export class ResultsScreen {
     // Elementos fijos, reutilizados en cada carrera (RNF-04): hay como mucho una línea por marca.
     for (let i = 0; i < LEGEND_LINES; i++) this.#legendLines.append(document.createElement('li'));
     legend.append(legendTitle, this.#legendLines);
+    this.#legend = legend;
     scoreSection.append(scoreTitle, this.#scoreRows, totalLine.line, legend);
 
     // La tabla y los puntos van uno al lado del otro, para que todo quepa en ventanas bajas.
     const details = document.createElement('div');
     details.className = 'results__details';
-    details.append(this.#createClassification(resultsConfig.classification), scoreSection);
-    this.#details = details;
+    this.#classification = this.#createClassification(resultsConfig.classification);
+    details.append(this.#classification, scoreSection);
 
     // Los <button> se activan con el ratón y con Intro/Espacio sin código extra; con Tab se pasa de uno a otro.
     const actions = document.createElement('div');
@@ -98,11 +110,22 @@ export class ResultsScreen {
       this.#createButton(resultsConfig.menuLabel, onMenu),
     );
 
-    this.#root.append(title, this.#banner, this.#winner.line, this.#position.line, timeLabel, this.#time, details, actions);
+    this.#root.append(
+      title,
+      this.#banner,
+      this.#winner.line,
+      this.#position.line,
+      timeLabel,
+      this.#time,
+      this.#sections.line,
+      this.#distance.line,
+      details,
+      actions,
+    );
     container.append(this.#root);
   }
 
-  // Línea «Etiqueta: valor»; devuelve la línea y el elemento del valor.
+  // Línea «Etiqueta: valor»; devuelve la línea y los elementos de la etiqueta y del valor.
   #createSummaryLine(label) {
     const line = document.createElement('div');
     line.className = 'results__line';
@@ -112,7 +135,7 @@ export class ResultsScreen {
     const value = document.createElement('span');
     value.className = 'results__value';
     line.append(name, value);
-    return { line, value };
+    return { line, label: name, value };
   }
 
   // Fila de una lista o de una tabla: una celda por texto.
@@ -167,15 +190,14 @@ export class ResultsScreen {
     this.#setCircuitParts(true);
     this.#title.textContent = this.#texts.title;
     this.#timeLabel.textContent = this.#texts.timeLabel;
+    this.#scoreTitle.textContent = this.#texts.score.title;
+    this.#scoreTotalLabel.textContent = this.#texts.score.totalLabel;
     this.#banner.textContent = this.#texts.playerWinsMessage;
     this.#banner.hidden = !view.playerWon;
     this.#winner.value.textContent = `${view.winnerName} · ${view.winnerTime}`;
     this.#position.value.textContent = view.positionText;
     this.#time.textContent = view.timeText;
-    this.#scoreRows.replaceChildren(
-      ...view.score.rows.map((row) => this.#createRow('li', 'span', 'results__score-row', [row.label, row.valueText])),
-    );
-    this.#scoreTotal.textContent = view.score.totalText;
+    this.#showScore(view.score);
     [...this.#legendLines.children].forEach((item, index) => {
       item.textContent = view.legend.lines[index] ?? '';
       item.hidden = index >= view.legend.lines.length;
@@ -193,10 +215,21 @@ export class ResultsScreen {
     this.#repeatButton.focus();
   }
 
+  // Filas del desglose de puntos y total, en los dos modos.
+  #showScore(score) {
+    this.#scoreRows.replaceChildren(
+      ...score.rows.map((row) => this.#createRow('li', 'span', 'results__score-row', [row.label, row.valueText])),
+    );
+    this.#scoreTotal.textContent = score.totalText;
+  }
+
   /**
-   * Muestra los resultados de una contrarreloj: el estado final destacado y el tiempo total, sin ganador, puesto,
-   * clasificación ni puntos (RF-066, RF-067). Da el foco a «Repetir».
-   * @param {{title: string, outcomeText: string, timeLabel: string, timeText: string}} view
+   * Muestra los resultados de una contrarreloj: el estado final destacado, el tiempo total, los tramos completados,
+   * la distancia recorrida y el desglose de los puntos (RF-066, RF-067, RF-072, RN-10), sin ganador, puesto,
+   * clasificación ni leyenda de estimados y provisionales. Da el foco a «Repetir».
+   * @param {{title: string, outcomeText: string, timeLabel: string, timeText: string, sectionsLabel: string,
+   *   sectionsText: string, distanceLabel: string, distanceText: string,
+   *   score: {title: string, rows: Array<{label: string, valueText: string}>, totalLabel: string, totalText: string}}} view
    */
   showTimeTrial(view) {
     this.#setCircuitParts(false);
@@ -205,13 +238,22 @@ export class ResultsScreen {
     this.#banner.hidden = false;
     this.#timeLabel.textContent = view.timeLabel;
     this.#time.textContent = view.timeText;
+    this.#sections.label.textContent = view.sectionsLabel;
+    this.#sections.value.textContent = view.sectionsText;
+    this.#distance.label.textContent = view.distanceLabel;
+    this.#distance.value.textContent = view.distanceText;
+    this.#scoreTitle.textContent = view.score.title;
+    this.#scoreTotalLabel.textContent = view.score.totalLabel;
+    this.#showScore(view.score);
     this.#root.hidden = false;
     this.#repeatButton.focus();
   }
 
-  // Las líneas del ganador y del puesto, la clasificación y los puntos: solo en los resultados de un circuito.
-  #setCircuitParts(visible) {
-    for (const element of [this.#winner.line, this.#position.line, this.#details]) element.hidden = !visible;
+  // Lo propio de cada modo: el ganador, el puesto, la clasificación y su leyenda solo en un circuito; los tramos y
+  // la distancia solo en contrarreloj. Los puntos se ven en los dos.
+  #setCircuitParts(circuit) {
+    for (const element of [this.#winner.line, this.#position.line, this.#classification, this.#legend]) element.hidden = !circuit;
+    for (const element of [this.#sections.line, this.#distance.line]) element.hidden = circuit;
   }
 
   hide() {

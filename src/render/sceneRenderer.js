@@ -30,7 +30,7 @@ import { ParticipantStatus } from '../logic/race.js';
 import { createCarMesh } from './carMesh.js';
 import { createDamageVisuals } from './damageVisuals.js';
 import { createDestructionEffects } from './destructionEffects.js';
-import { createTrafficMeshes } from './trafficMeshes.js';
+import { createTrafficMeshes, trafficLook } from './trafficMeshes.js';
 
 export class SceneRenderer {
   #config;
@@ -45,6 +45,7 @@ export class SceneRenderer {
   #carDamage = new Map();
   #destructionEffects = null;
   #traffic = null; // mallas del tráfico de una ruta (`trafficMeshes.js`), o `null` en un circuito
+  #trafficWreckIds = new Set(); // restos de tráfico con efecto de destrucción anotado (`traffic-<id>`)
   // Vista previa de la selección: plataforma fija y coche giratorio, con recursos aparte (RNF-04).
   #previewGroup = null;
   #previewDisposables = [];
@@ -164,9 +165,28 @@ export class SceneRenderer {
     this.updateTraffic(race.traffic);
   }
 
-  /** Coloca los coches de tráfico donde los ha dejado la lógica (`race.traffic`). Sin tráfico no hace nada. */
+  /**
+   * Coloca los coches de tráfico y los restos de los destruidos donde los ha dejado la lógica (`race.traffic`) y
+   * anota el efecto de destrucción de cada resto (RF-069), con los colores de su coche. Sin tráfico no hace nada.
+   */
   updateTraffic(traffic) {
-    this.#traffic?.update(traffic.vehicles);
+    if (!this.#traffic) return;
+    this.#traffic.update(traffic.vehicles, traffic.wrecks);
+    const effects = this.#destructionEffects;
+    if (!effects || (traffic.wrecks.length === 0 && this.#trafficWreckIds.size === 0)) return;
+    const { cabinColor } = this.#config.traffic;
+    const shown = new Set();
+    for (const { id, look, x, z, heading, wreck } of traffic.wrecks) {
+      const key = `traffic-${id}`;
+      const { color } = trafficLook(look, this.#config.traffic);
+      effects.track({ id: key, x, z, heading, wreck }, { bodyColor: color, cabinColor, accentColor: color });
+      shown.add(key);
+    }
+    // Los restos retirados dejan de mostrar su efecto.
+    for (const key of this.#trafficWreckIds) {
+      if (!shown.has(key)) effects.track({ id: key, wreck: null }, null);
+    }
+    this.#trafficWreckIds = shown;
   }
 
   // Cinta plana siguiendo la línea central, con la anchura indicada y a la altura `y`. En un circuito se cierra
@@ -468,6 +488,7 @@ export class SceneRenderer {
     this.#carDamage.clear();
     this.#destructionEffects = null;
     this.#traffic = null;
+    this.#trafficWreckIds = new Set();
     this.#scene.fog = null;
     this.#raceGroup = null;
   }

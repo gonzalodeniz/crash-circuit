@@ -1,5 +1,6 @@
 // Lo que la carrera quiere que se oiga (RF-059): avisos de la cuenta atrás y de la salida, el valor que mueve
-// el motor del coche del jugador, el comienzo y el final de sus derrapes y los golpes y explosiones de los diez.
+// el motor del coche del jugador, el comienzo y el final de sus derrapes y los golpes y explosiones de los diez (y,
+// en una ruta, los del tráfico).
 // Lógica pura (RNF-05): no reproduce nada ni conoce el audio; lo hace `audio/gameAudio.js` a partir de lo que
 // aquí se decide.
 import { GameState } from './gameState.js';
@@ -100,13 +101,18 @@ export class RaceSoundCues {
     return turning || Math.hypot(player.slideX, player.slideZ) >= minSlide * ratio;
   }
 
-  // Una explosión por cada coche destruido en este paso y un golpe por cada choque.
+  // Una explosión por cada coche destruido en este paso y un golpe por cada choque. En una ruta cuentan también los
+  // del tráfico (`race.trafficHits`, RF-069), que llevan dónde ha sido el golpe.
   #crashEvents(race) {
-    if (race.hits.length === 0) return [];
+    const trafficHits = race.trafficHits ?? [];
+    if (race.hits.length === 0 && trafficHits.length === 0) return [];
     const { player } = race;
     const carOf = new Map(race.participants.map((participant) => [participant.id, participant]));
     const distanceTo = (car) => Math.hypot(car.x - player.x, car.z - player.z);
-    const placed = race.hits.map((hit) => ({ ...hit, car: carOf.get(hit.id) }));
+    const placed = [
+      ...race.hits.map((hit) => ({ ...hit, car: carOf.get(hit.id) })),
+      ...trafficHits.map((hit) => ({ ...hit, car: { x: hit.x, z: hit.z, isPlayer: false } })),
+    ];
     const explosions = placed
       .filter((hit) => hit.destroyed)
       .map((hit) => ({ type: SoundCue.EXPLOSION, distance: distanceTo(hit.car) }));

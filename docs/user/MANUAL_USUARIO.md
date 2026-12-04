@@ -110,7 +110,7 @@ En modo Circuito puedes jugar cualquiera de las 64 combinaciones de 4 coches, 4 
 
 ## Modo Contrarreloj
 
-El modo Contrarreloj está en desarrollo. Ya tiene reloj, final, marcadores en pantalla, minimapa, tráfico con el que se puede chocar, puntos y resultados. Ya tiene el nuevo paisaje soleado y costero, que cambia en cada tramo (ver «Paisaje»), pero faltan otras partes del estilo visual.
+El modo Contrarreloj está en desarrollo. Ya tiene reloj, final, marcadores en pantalla, minimapa, tráfico con el que se puede chocar, puntos y resultados. Ya tiene el nuevo paisaje soleado y costero, que cambia en cada tramo (ver «Paisaje»), y más sensación de velocidad (ver «Sensación de velocidad»), pero aún faltan los menús con estética retro.
 
 - Corres solo: no hay rivales ni posiciones. Por la carretera circulan otros coches, pero no compiten contigo (ver «Tráfico»).
 - Cada ruta es abierta: la salida y la meta están en sitios distintos. No se dan vueltas.
@@ -311,7 +311,7 @@ Cómo se conduce:
 - El coche solo gira cuando se mueve. A mucha velocidad gira un poco menos.
 - La marcha atrás solo se activa si pulsas abajo con el coche parado. Si frenas en marcha y mantienes la flecha, el coche se queda parado: suelta y vuelve a pulsar para ir marcha atrás.
 - Si pulsas arriba y abajo a la vez, gana el freno.
-- La cámara acompaña al coche y se mantiene detrás al girar.
+- La cámara acompaña al coche y se mantiene detrás al girar. A mucha velocidad la vista se abre un poco y la cámara vibra ligeramente (ver «Sensación de velocidad»).
 
 No puedes conducir hasta la señal de salida. Puedes chocar con el muro y los obstáculos (ver «Muro y obstáculos») y con los demás coches (ver «Choques entre coches»), y los golpes dejan daños (ver «Golpes y daños»). Un golpe fuerte destruye tu coche y las flechas dejan de responder hasta que reaparece, 3 segundos después (ver «Coche destruido»). Los valores de conducción (velocidad máxima, aceleración, giro) son iniciales y pueden cambiar tras probarlos.
 
@@ -331,6 +331,7 @@ Durante la carrera, pulsa **Esc** o **P** para pararlo todo. Aparece el menú «
 - Las combinaciones con Ctrl, Alt o la tecla Meta (por ejemplo, Ctrl+P) no pausan: siguen siendo atajos del navegador.
 - El juego no abre el menú de pausa por su cuenta al cambiar de pestaña o de ventana.
 - En pausa no se oye nada. Al reanudar vuelve el sonido (ver «Sonido»).
+- En pausa la cámara se queda quieta: no vibra ni cambia la vista (ver «Sensación de velocidad»).
 
 ### Reiniciar o abandonar
 
@@ -430,7 +431,24 @@ Cada ruta tiene su propia combinación, del primer tramo al último:
 - Los trazados, el muro, los obstáculos y la dificultad son los mismos de siempre.
 - Si en una ruta te alejas mucho de la carretera, verás tu coche sobre la orilla o el mar. Es solo lo que se ve: no cambia nada de la partida.
 
-El estilo visual aún no está terminado: llegarán más sensación de velocidad y menús con estética retro. Los colores, las decoraciones, el reparto de paisajes y la posición del sol pueden cambiar.
+El estilo visual aún no está terminado: llegarán los menús con estética retro. Los colores, las decoraciones, el reparto de paisajes y la posición del sol pueden cambiar.
+
+## Sensación de velocidad
+
+En los cuatro circuitos y las cuatro rutas, varios detalles te ayudan a notar lo rápido que vas:
+
+- **Bordillo y línea central:** a los dos lados de la carretera hay un bordillo de bloques rojos y blancos, y por el centro, una línea blanca discontinua. Cuanto más rápido vas, más deprisa pasan bajo tu coche.
+- **La vista se abre:** al acelerar, la imagen se abre poco a poco y ves un poco más a los lados. Al frenar vuelve a cerrarse. El cambio es suave, sin saltos. Parado, la vista es la de siempre.
+- **Vibración:** a partir del 70 % de la velocidad máxima, la cámara vibra un poco. Cuanto más cerca de la velocidad máxima, más se nota. El marcador y el minimapa no se mueven.
+
+Qué no cambia:
+
+- Tu coche se conduce igual que antes: la velocidad máxima, la aceleración y el giro son los mismos, y los cuatro coches siguen siendo iguales.
+- El bordillo y la línea central son pintura en el suelo: no se choca con ellos y no frenan.
+- En pausa, la cámara se queda quieta: ni vibra ni cambia la vista (ver «Pausa»).
+- Cada carrera nueva empieza con la vista de siempre.
+
+Cuánto se abre la vista, cuánto vibra la cámara y los colores de las marcas son valores iniciales y pueden cambiar tras probar el juego.
 
 ## Choques entre coches
 
@@ -800,6 +818,6 @@ Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu 
 
 El modo Contrarreloj ya tiene reloj, tiempo extra en cada punto de control, final al cruzar la meta o al acabarse el tiempo, y en pantalla el tiempo que te queda, el tramo, el tiempo total, la velocidad y el minimapa de la ruta, tráfico que hay que esquivar y con el que se puede chocar, puntos y resultados completos, y se puede pausar, reiniciar y abandonar.
 
-Los circuitos y las rutas ya tienen el paisaje soleado y costero, y en las rutas cada tramo tiene su propio paisaje (ver «Paisaje»). Del nuevo estilo visual faltan todavía más sensación de velocidad y los menús con estética retro. Llegarán en próximas actualizaciones de la entrega E9.
+Los circuitos y las rutas ya tienen el paisaje soleado y costero, en las rutas cada tramo tiene su propio paisaje (ver «Paisaje») y la conducción transmite más sensación de velocidad (ver «Sensación de velocidad»). Del nuevo estilo visual faltan todavía los menús con estética retro. Llegarán en próximas actualizaciones de la entrega E9.
 
 Para abrir el juego, mira el [README](../../README.md).

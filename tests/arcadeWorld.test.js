@@ -3,7 +3,8 @@
 // cuatro circuitos y las cuatro rutas; los circuitos siguen siendo los de E8 (trazado, checkpoints, obstáculos con
 // colisión y dificultad); la decoración no añade colisiones, no pisa la calzada ni la tapa a la cámara; la niebla de
 // las rutas encaja con el cielo; el estilo sale de la configuración; y todo se libera al cambiar de circuito, de ruta o
-// de modo. Cómo se ve de verdad se comprueba jugando.
+// de modo. El paisaje de cada tramo de las rutas (#161) tiene sus propias pruebas en `routeLandscape.test.js`. Cómo se
+// ve de verdad se comprueba jugando.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -15,15 +16,16 @@ import { createSeededRandom } from '../src/logic/random.js';
 import { createRaceFromSetup } from '../src/logic/raceSetup.js';
 import { isOpenTrack, nearestOnCenterline, pointAtDistance, rightOf } from '../src/logic/track.js';
 import {
-  createShoreField, distanceOutsideRect, distanceToSegment, plantRadius, placeVegetation, skyDirection,
+  createShoreField, decorRadius, distanceOutsideRect, distanceToSegment, placeVegetation, skyDirection,
   terrainZone, waterlineDistance,
 } from '../src/render/worldLayout.js';
+import { DECORATION_MESHES, decorationKinds } from '../src/render/arcadeWorld.js';
 import { circuitFingerprints } from './helpers/circuitFingerprint.js';
 import { E8_CIRCUITS } from './helpers/e8Circuits.js';
 import { allDisposed, createHarness, noneDisposed, raceGroups, resourcesOf, trackDisposals } from './helpers/sceneHarness.js';
 
 const { style, layers, camera, chaseCamera, routeFog, limits } = CONFIG.render;
-const { palette, coast, vegetation, sky, sun } = style;
+const { palette, coast, sky, sun, landscapes } = style;
 
 const circuitRace = (trackId) => createRaceFromSetup(CONFIG, { carModelId: 'jade', trackId, laps: 1 }, createSeededRandom(1));
 const timeTrial = (routeId) => createRaceFromSetup(
@@ -44,6 +46,12 @@ const skyOf = (scene) => raceGroups(scene)[0].getObjectByName('sky');
 const hex = (value) => new Color(value);
 const sameColor = (a, b) => Math.abs(a.r - b.r) < 1e-6 && Math.abs(a.g - b.g) < 1e-6 && Math.abs(a.b - b.b) < 1e-6;
 const colorAt = (geometry, i) => new Color().fromBufferAttribute(geometry.attributes.color, i);
+// Mallas instanciadas de la decoración del mundo.
+const decorationOf = (world) => world.children.filter((child) => child.isInstancedMesh);
+// Colores de la hierba y la playa de un circuito (la paleta) o de una ruta (los de cada uno de sus paisajes).
+const groundPalettes = (track) => (isOpenTrack(track)
+  ? landscapes.routes[track.id].map((id) => ({ grass: landscapes.themes[id].ground, sand: landscapes.themes[id].sand }))
+  : [{ grass: palette.grass, sand: palette.sand }]);
 
 test('los cuatro circuitos tienen la geometría lógica y los parámetros de dificultad de E8 (RF-074)', () => {
   const current = circuitFingerprints(CONFIG);
@@ -101,23 +109,33 @@ for (const { id, create } of ALL) {
     const expected = skyDirection(sun.azimuth, sun.elevation);
     assert.ok(direction.distanceTo(new Vector3(expected.x, expected.y, expected.z)) < 1e-6);
 
-    // Terreno: hierba, playa y fondo de la orilla; mar del color de la paleta.
+    // Terreno: hierba, playa y fondo de la orilla (en las rutas, con los colores de sus paisajes); mar de la paleta.
     const world = worldOf(scene);
     const terrain = world.getObjectByName('terrain');
     const zones = new Set();
+    const zoneColors = [
+      ...groundPalettes(race.track).flatMap(({ grass, sand }) => [['grass', grass], ['sand', sand]]),
+      ['seabed', palette.seabed],
+    ];
     for (let i = 0; i < terrain.geometry.attributes.position.count; i++) {
       const color = colorAt(terrain.geometry, i);
-      for (const zone of ['grass', 'sand', 'seabed']) if (sameColor(color, hex(palette[zone]))) zones.add(zone);
+      for (const [zone, value] of zoneColors) if (sameColor(color, hex(value))) zones.add(zone);
     }
     assert.deepEqual([...zones].sort(), ['grass', 'sand', 'seabed'], 'hierba, playa y orilla');
     const sea = world.getObjectByName('sea');
     assert.equal(sea.material.color.getHex(), palette.sea);
     assert.equal(sea.position.y, coast.seaLevel);
 
-    // Vegetación: palmeras (tronco y copa) y arbustos.
+    // Vegetación: en los circuitos, palmeras (tronco y copa) y arbustos; en las rutas, la de cada paisaje.
     const count = (name) => world.getObjectByName(name).count;
-    assert.ok(count('palm-trunks') > 0 && count('palm-trunks') === count('palm-leaves'), 'palmeras');
-    assert.ok(count('bushes') > 0, 'arbustos');
+    if (!isOpenTrack(race.track)) {
+      assert.ok(count('palm-trunks') > 0 && count('palm-trunks') === count('palm-leaves'), 'palmeras');
+      assert.ok(count('bushes') > 0, 'arbustos');
+    }
+    for (const kind of decorationKinds(race.track, style)) {
+      const counts = DECORATION_MESHES[kind].map(count);
+      assert.ok(counts[0] > 0 && counts.every((value) => value === counts[0]), `${id}: ${kind} con todas sus partes`);
+    }
     sceneRenderer.disposeRace();
   });
 }
@@ -151,9 +169,8 @@ test('la niebla de las rutas encaja con el cielo y sigue escondiendo el tráfico
   assert.ok(coast.seaReach >= camera.far);
   for (const material of [skyOf(scene).material, skyOf(scene).getObjectByName('sun').material]) assert.equal(material.fog, false);
   const world = worldOf(scene);
-  for (const name of ['terrain', 'sea', 'palm-trunks', 'palm-leaves', 'bushes']) {
-    assert.notEqual(world.getObjectByName(name).material.fog, false, `${name} se funde con la niebla`);
-  }
+  for (const mesh of world.children) assert.notEqual(mesh.material.fog, false, `${mesh.name} se funde con la niebla`);
+  assert.ok(world.children.length > 2);
   sceneRenderer.disposeRace();
 });
 
@@ -203,7 +220,7 @@ test('la vegetación no pisa la calzada ni los obstáculos, está en tierra y en
     const field = createShoreField(track, scenery, coast);
     assert.ok(plants.length > 0, id);
     for (const plant of plants) {
-      const radius = plantRadius(plant.kind, vegetation) * plant.scale;
+      const radius = decorRadius(plant.kind, style) * plant.scale;
       assert.ok(nearestOnCenterline(track, plant.x, plant.z).distance - radius > track.width / 2, `${id}: fuera de la calzada`);
       for (const obstacle of scenery.obstacles) {
         assert.ok(Math.hypot(obstacle.x - plant.x, obstacle.z - plant.z) > obstacle.radius + radius, `${id}: no toca un obstáculo`);
@@ -233,7 +250,7 @@ test('la vegetación no tapa la calzada a la cámara de seguimiento', () => {
     for (const plant of plants) {
       const key = `${Math.floor(plant.x / cell)},${Math.floor(plant.z / cell)}`;
       if (!buckets.has(key)) buckets.set(key, []);
-      buckets.get(key).push({ ...plant, radius: plantRadius(plant.kind, vegetation) * plant.scale });
+      buckets.get(key).push({ ...plant, radius: decorRadius(plant.kind, style) * plant.scale });
     }
     const near = (a, b, reach) => {
       const found = [];
@@ -269,7 +286,7 @@ test('la vegetación no tapa la calzada a la cámara de seguimiento', () => {
 });
 
 test('el estilo sale de la configuración: el código del mundo no lleva colores ni texturas propias (RNF-11)', () => {
-  for (const file of ['arcadeWorld.js', 'worldLayout.js', 'sceneRenderer.js']) {
+  for (const file of ['arcadeWorld.js', 'worldLayout.js', 'routeLandscape.js', 'sceneRenderer.js']) {
     const source = readFileSync(new URL(`../src/render/${file}`, import.meta.url), 'utf8');
     assert.doesNotMatch(source, /0x[0-9a-f]{3,8}\b/i, `${file} no lleva colores escritos`);
     assert.doesNotMatch(source, /TextureLoader|ImageLoader|GLTFLoader|\.(png|jpe?g|gif|webp|glb|gltf)\b/i, `${file} no carga ficheros`);
@@ -283,14 +300,20 @@ test('el estilo sale de la configuración: el código del mundo no lleva colores
   sceneRenderer.disposeRace();
 });
 
-test('el mundo suma pocas llamadas de dibujo, siempre las mismas: el cielo y el sol, el terreno, el mar y tres de vegetación (RNF-10)', () => {
+test('el mundo suma pocas llamadas de dibujo, siempre las mismas: el cielo y el sol, el terreno, el mar y una por parte de cada decoración (RNF-10)', () => {
   const { sceneRenderer, scene } = createHarness();
+  const allParts = Object.values(DECORATION_MESHES).flat().length;
   for (const { id, create } of ALL) {
-    sceneRenderer.buildRace(create());
+    const race = create();
+    sceneRenderer.buildRace(race);
     const meshes = [];
     for (const group of [worldOf(scene), skyOf(scene)]) group.traverse((object) => object.isMesh && meshes.push(object));
-    assert.equal(meshes.length, 5 + 3, id);
-    assert.equal(meshes.filter((mesh) => mesh.isInstancedMesh).length, 3, `${id}: la vegetación va en mallas instanciadas`);
+    // Circuitos: palmeras (tronco y copa) y arbustos. Rutas: las partes de la decoración de sus paisajes.
+    const parts = decorationKinds(race.track, style).flatMap((kind) => DECORATION_MESHES[kind]).length;
+    if (!isOpenTrack(race.track)) assert.equal(parts, 3, id);
+    assert.equal(meshes.length, 5 + parts, id);
+    assert.ok(meshes.length <= 5 + allParts, `${id}: nunca más que una malla por parte de decoración`);
+    assert.equal(meshes.filter((mesh) => mesh.isInstancedMesh).length, parts, `${id}: la decoración va en mallas instanciadas`);
   }
   sceneRenderer.disposeRace();
 });
@@ -319,7 +342,7 @@ test('al cambiar de circuito, de ruta o de modo se libera el mundo anterior, sin
     sceneRenderer.render();
     if (previous) assert.ok(allDisposed(previous), `el mundo anterior a ${id} se ha liberado`);
     const decoration = new Set([...resourcesOf(worldOf(scene)), ...resourcesOf(skyOf(scene))]);
-    for (const mesh of ['palm-trunks', 'palm-leaves', 'bushes']) decoration.add(worldOf(scene).getObjectByName(mesh));
+    for (const mesh of decorationOf(worldOf(scene))) decoration.add(mesh);
     previous = trackDisposals(decoration);
     assert.ok(noneDisposed(previous));
     if (index === 0) firstMemory = log.memory.counts();

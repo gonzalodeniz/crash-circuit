@@ -1,10 +1,12 @@
-// Disposición del mundo arcade soleado y costero (E9, RF-074) como datos: dónde hay tierra, playa y mar, dónde van
-// las palmeras y los arbustos, y hacia dónde está el sol. No importa Three.js ni el DOM, así que se prueba sin
+// Disposición del mundo arcade soleado y costero (E9, RF-074) como datos: dónde hay tierra, playa y mar, dónde va la
+// decoración (palmeras y arbustos en los circuitos y, en las rutas, la del paisaje de cada tramo, RF-077, con
+// `routeLandscape.js`) y hacia dónde está el sol. No importa Three.js ni el DOM, así que se prueba sin
 // navegador; `arcadeWorld.js` lo dibuja. Es solo decoración: la lógica de la competición no lo conoce, así que no
 // cambia trazados, colisiones ni dificultad (los obstáculos con colisión siguen siendo los de `logic/scenery.js`).
 import { computeChaseCamera } from '../logic/chaseCamera.js';
 import { createSeededRandom } from '../logic/random.js';
 import { isOpenTrack, pointAtDistance, rightOf } from '../logic/track.js';
+import { createLandscapeField, routeLandscapeIds } from './routeLandscape.js';
 
 /** Rectángulo `{minX, maxX, minZ, maxZ}` ampliado `margin` metros por cada lado. */
 export function expandRect({ minX, maxX, minZ, maxZ }, margin) {
@@ -81,15 +83,16 @@ const ROAD_INDEX_CELL = 40;
 const cellKey = (i, j) => (i + 32768) * 65536 + (j + 32768);
 
 /**
- * Distancia de un punto a la línea central, igual que `nearestOnCenterline(track, x, z).distance` mientras no pase de
- * `limit` metros (más lejos, da `limit` o más), pero con un índice de los tramos por celdas: el terreno y la vegetación
- * la piden miles de veces por circuito o ruta.
+ * Punto más cercano de la línea central a un punto, igual que `nearestOnCenterline(track, x, z)` mientras no pase de
+ * `limit` metros, pero con un índice de los tramos por celdas: el terreno y la decoración lo piden miles de veces por
+ * circuito o ruta. Da `{distance, along}`: la distancia a la línea central y a cuántos metros del principio del
+ * trazado está ese punto. Más lejos de `limit`, la distancia es `limit` o más y `along` puede ser `NaN`.
  * @param {object} track trazado
  * @param {number} limit distancia a partir de la cual basta saber que se está lejos
- * @returns {(x: number, z: number) => number}
+ * @returns {(x: number, z: number) => {distance: number, along: number}}
  */
-export function createRoadDistance(track, limit) {
-  const { points } = track;
+export function createRoadLocator(track, limit) {
+  const { points, starts } = track;
   const segments = isOpenTrack(track) ? points.length - 1 : points.length;
   const cells = new Map();
   for (let s = 0; s < segments; s++) {
@@ -109,19 +112,39 @@ export function createRoadDistance(track, limit) {
     const ci = Math.floor(x / ROAD_INDEX_CELL);
     const cj = Math.floor(z / ROAD_INDEX_CELL);
     let best = Infinity;
+    let along = NaN;
     for (let ring = 0; ring <= maxRing; ring++) {
-      if (best <= (ring - 1) * ROAD_INDEX_CELL) return best;
+      if (best <= (ring - 1) * ROAD_INDEX_CELL) return { distance: best, along };
       for (let i = ci - ring; i <= ci + ring; i++) {
         const edge = i === ci - ring || i === ci + ring;
         for (let j = cj - ring; j <= cj + ring; j += edge ? 1 : 2 * ring) {
           const found = cells.get(cellKey(i, j));
           if (!found) continue;
-          for (const s of found) best = Math.min(best, distanceToSegment(x, z, points[s], points[(s + 1) % points.length]));
+          for (const s of found) {
+            const a = points[s];
+            const b = points[(s + 1) % points.length];
+            const t = segmentParameter(x, z, a, b);
+            const distance = Math.hypot(x - (a.x + (b.x - a.x) * t), z - (a.z + (b.z - a.z) * t));
+            if (distance < best) {
+              best = distance;
+              along = starts[s] + t * Math.hypot(b.x - a.x, b.z - a.z);
+            }
+          }
         }
       }
     }
-    return Math.min(best, maxRing * ROAD_INDEX_CELL);
+    return { distance: Math.min(best, maxRing * ROAD_INDEX_CELL), along };
   };
+}
+
+/**
+ * Distancia de un punto a la línea central, igual que `nearestOnCenterline(track, x, z).distance` mientras no pase de
+ * `limit` metros (más lejos, da `limit` o más). Véase `createRoadLocator`.
+ * @returns {(x: number, z: number) => number}
+ */
+export function createRoadDistance(track, limit) {
+  const locate = createRoadLocator(track, limit);
+  return (x, z) => locate(x, z).distance;
 }
 
 /** Distancia a la costa a partir de la cual la orilla queda bajo el agua. */
@@ -147,24 +170,32 @@ export function terrainZone(shore, coast, groundLevel) {
 
 /**
  * Rejilla del terreno: cubre la tierra y la orilla con `coast.cellSize` metros de celda; más allá, solo hay mar.
- * @returns {{minX: number, minZ: number, cellSize: number, columns: number, rows: number, shore: Float32Array}}
- *   `columns` × `rows` vértices, fila a fila (Z) y columna a columna (X), con su distancia a la costa
+ * @returns {{minX: number, minZ: number, cellSize: number, columns: number, rows: number, shore: Float32Array,
+ *   along: Float32Array|null}} `columns` × `rows` vértices, fila a fila (Z) y columna a columna (X), con su distancia a
+ *   la costa y, en una ruta, a cuántos metros de su principio está el punto más cercano de la carretera (para el
+ *   paisaje de cada tramo; `NaN` lejos de ella, donde ya solo hay mar)
  */
 export function buildTerrainGrid(track, scenery, coast) {
-  const field = createShoreField(track, scenery, coast);
+  const locate = createRoadLocator(track, shoreLimit(coast));
+  const field = createShoreField(track, scenery, coast, (x, z) => locate(x, z).distance);
+  const open = isOpenTrack(track);
   const edge = coast.slopeWidth + 2 * coast.cellSize; // la orilla ya ha bajado del todo antes del borde
   let extent = expandRect(centerlineBox(track), coast.landReach + edge);
-  if (!isOpenTrack(track)) extent = unionRect(extent, expandRect(scenery.bounds, coast.boundsMargin + edge));
+  if (!open) extent = unionRect(extent, expandRect(scenery.bounds, coast.boundsMargin + edge));
   const { cellSize } = coast;
   const columns = Math.ceil((extent.maxX - extent.minX) / cellSize) + 1;
   const rows = Math.ceil((extent.maxZ - extent.minZ) / cellSize) + 1;
   const shore = new Float32Array(columns * rows);
+  const along = open ? new Float32Array(columns * rows) : null;
   for (let row = 0; row < rows; row++) {
     for (let column = 0; column < columns; column++) {
-      shore[row * columns + column] = field(extent.minX + column * cellSize, extent.minZ + row * cellSize);
+      const x = extent.minX + column * cellSize;
+      const z = extent.minZ + row * cellSize;
+      shore[row * columns + column] = field(x, z);
+      if (along) along[row * columns + column] = locate(x, z).along;
     }
   }
-  return { minX: extent.minX, minZ: extent.minZ, cellSize, columns, rows, shore };
+  return { minX: extent.minX, minZ: extent.minZ, cellSize, columns, rows, shore, along };
 }
 
 /**
@@ -199,13 +230,18 @@ function circleTouchesTriangle(x, z, r, a, b, c) {
   return distanceToSegment(x, z, a, b) < r || distanceToSegment(x, z, b, c) < r || distanceToSegment(x, z, c, a) < r;
 }
 
-/** Distancia del punto (x, z) al segmento ab. */
-export function distanceToSegment(x, z, a, b) {
+/** Fracción (de 0 en `a` a 1 en `b`) del punto del segmento ab más cercano a (x, z). */
+function segmentParameter(x, z, a, b) {
   const dx = b.x - a.x;
   const dz = b.z - a.z;
   const lengthSquared = dx * dx + dz * dz;
-  const t = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / lengthSquared));
-  return Math.hypot(x - (a.x + dx * t), z - (a.z + dz * t));
+  return lengthSquared === 0 ? 0 : Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / lengthSquared));
+}
+
+/** Distancia del punto (x, z) al segmento ab. */
+export function distanceToSegment(x, z, a, b) {
+  const t = segmentParameter(x, z, a, b);
+  return Math.hypot(x - (a.x + (b.x - a.x) * t), z - (a.z + (b.z - a.z) * t));
 }
 
 /**
@@ -262,48 +298,110 @@ export function plantRadius(kind, vegetation) {
 }
 
 /**
- * Coloca las palmeras y los arbustos de un circuito o una ruta. Siempre da lo mismo para el mismo trazado
- * (`vegetation.seed`). Ninguna planta pisa la calzada, toca un obstáculo, sale de la tierra firme ni tapa la calzada a
- * la cámara de seguimiento; en un circuito, todas quedan por fuera del muro exterior, donde no llega ningún coche.
+ * Radio (m) que ocupa en el suelo, visto desde arriba, una pieza de decoración sin escalar: palmeras y arbustos
+ * (`plantRadius`), pinos y cipreses (su copa), casas (la mitad de la diagonal del tejado) y peñas.
+ * @param {string} kind `palm`, `bush`, `pine`, `cypress`, `house` o `crag`
+ * @param {object} style `render.style`
+ */
+export function decorRadius(kind, style) {
+  const { pine, cypress, house, crag } = style.landscapes.shapes;
+  switch (kind) {
+    case 'palm':
+    case 'bush':
+      return plantRadius(kind, style.vegetation);
+    case 'pine':
+      return Math.max(pine.crownRadius, pine.trunkRadius);
+    case 'cypress':
+      return cypress.radius;
+    case 'house':
+      return Math.hypot(house.width / 2 + house.roofOverhang, house.depth / 2 + house.roofOverhang);
+    case 'crag':
+      return crag.radius;
+    default:
+      throw new Error(`Decoración desconocida: ${kind}`);
+  }
+}
+
+/**
+ * Qué decoración toca en cada punto: en un circuito, palmeras y arbustos mezclados (`vegetation.palmShare`) con la
+ * densidad de `vegetation`; en una ruta, la del paisaje de su tramo (`routeLandscape.js`), que en una transición
+ * entre dos tramos es la de uno u otro según lo avanzada que esté. `roll` es un número al azar en [0, 1).
+ * @returns {{maxDensity: number, at: (along: number, roll: number) => {kind: string, density: number, landscape?: string}}}
+ */
+function decorationChooser(track, style) {
+  const { vegetation, landscapes } = style;
+  if (!isOpenTrack(track)) {
+    return {
+      maxDensity: vegetation.density,
+      at: (along, roll) => ({ kind: roll < vegetation.palmShare ? 'palm' : 'bush', density: vegetation.density }),
+    };
+  }
+  const field = createLandscapeField(track, landscapes);
+  const ids = routeLandscapeIds(track, landscapes);
+  return {
+    maxDensity: Math.max(...ids.map((id) => landscapes.themes[id].density)),
+    at(along, roll) {
+      const { from, to, blend } = field(along);
+      const landscape = roll < blend ? to : from;
+      const { decoration, density } = landscapes.themes[landscape];
+      return { kind: decoration, density, landscape };
+    },
+  };
+}
+
+/**
+ * Coloca la decoración de un circuito o una ruta: palmeras y arbustos en los circuitos y, en las rutas, la del paisaje
+ * de cada tramo (`style.landscapes`). Siempre da lo mismo para el mismo trazado (`vegetation.seed`). Ninguna pieza
+ * pisa la calzada, toca un obstáculo, sale de la tierra firme ni tapa la calzada a la cámara de seguimiento; en un
+ * circuito, todas quedan por fuera del muro exterior, donde no llega ningún coche.
  * @param {object} track trazado (`buildTrack` o `buildRoute`)
  * @param {{bounds: object, obstacles: ReadonlyArray<{x: number, z: number, radius: number}>}} scenery escenario
  * @param {object} style `render.style`
  * @param {object} chaseCamera `render.chaseCamera`
- * @returns {Array<{kind: 'palm'|'bush', x: number, z: number, scale: number, turn: number}>}
+ * @returns {Array<{kind: string, x: number, z: number, scale: number, turn: number, landscape?: string}>} en una
+ *   ruta, `landscape` es el paisaje al que pertenece cada pieza (sus colores)
  */
 export function placeVegetation(track, scenery, style, chaseCamera) {
   const { vegetation, coast } = style;
   const random = createSeededRandom(vegetation.seed);
-  const roadDistance = createRoadDistance(track, Math.max(shoreLimit(coast), vegetation.maxRoadDistance + vegetation.spacing));
-  const field = createShoreField(track, scenery, coast, roadDistance);
+  const locate = createRoadLocator(track, Math.max(shoreLimit(coast), vegetation.maxRoadDistance + vegetation.spacing));
+  const field = createShoreField(track, scenery, coast, (x, z) => locate(x, z).distance);
+  const chooser = decorationChooser(track, style);
   const open = isOpenTrack(track);
   let extent = expandRect(centerlineBox(track), vegetation.maxRoadDistance);
   if (!open) extent = unionRect(extent, expandRect(scenery.bounds, coast.boundsMargin));
   const { spacing } = vegetation;
   const roadReach = track.width / 2 + vegetation.roadClearance;
+  const faceRoad = style.landscapes.shapes.house.faceRoad;
 
   const candidates = [];
   for (let z0 = extent.minZ; z0 < extent.maxZ; z0 += spacing) {
     for (let x0 = extent.minX; x0 < extent.maxX; x0 += spacing) {
-      // Siempre los mismos números por celda, para que una planta descartada no cambie las demás.
+      // Siempre los mismos números por celda, para que una pieza descartada no cambie las demás.
       const x = x0 + random() * spacing;
       const z = z0 + random() * spacing;
-      const keep = random() < vegetation.density;
-      const kind = random() < vegetation.palmShare ? 'palm' : 'bush';
+      const keepRoll = random();
+      const kindRoll = random();
       const scale = vegetation.scale.min + random() * (vegetation.scale.max - vegetation.scale.min);
-      const turn = random() * 2 * Math.PI;
-      if (!keep) continue;
-      const radius = plantRadius(kind, vegetation) * scale;
+      const turnRoll = random();
+      if (keepRoll >= chooser.maxDensity) continue;
+      const spot = locate(x, z);
+      const { kind, density, landscape } = chooser.at(spot.along, kindRoll);
+      if (keepRoll >= density) continue;
+      const radius = decorRadius(kind, style) * scale;
       if (open ? distanceToRectEdge(scenery.bounds, x, z) < vegetation.wallGap + radius
         : distanceOutsideRect(scenery.bounds, x, z) < vegetation.boundsClearance + radius) continue;
-      const fromRoad = roadDistance(x, z);
-      if (fromRoad < roadReach + radius || (open && fromRoad > vegetation.maxRoadDistance)) continue;
+      if (spot.distance < roadReach + radius || (open && spot.distance > vegetation.maxRoadDistance)) continue;
       if (field(x, z) > -vegetation.shoreClearance - radius) continue;
       const nearObstacle = scenery.obstacles.some(
         (obstacle) => Math.hypot(obstacle.x - x, obstacle.z - z) < obstacle.radius + radius + vegetation.obstacleClearance,
       );
       if (nearObstacle) continue;
-      candidates.push({ kind, x, z, scale, turn, radius });
+      // Las casas miran a la carretera (girando un número entero de cuartos de vuelta); lo demás, al azar.
+      const turn = kind === 'house' && faceRoad
+        ? pointAtDistance(track, spot.along).heading + Math.floor(turnRoll * 4) * (Math.PI / 2)
+        : turnRoll * 2 * Math.PI;
+      candidates.push({ kind, x, z, scale, turn, radius, ...(landscape ? { landscape } : {}) });
     }
   }
 
@@ -337,5 +435,5 @@ export function placeVegetation(track, scenery, style, chaseCamera) {
   });
   return candidates
     .filter((_, index) => !blocked[index])
-    .map(({ kind, x, z, scale, turn }) => ({ kind, x, z, scale, turn }));
+    .map(({ radius, ...piece }) => piece);
 }

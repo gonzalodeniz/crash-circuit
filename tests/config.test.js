@@ -35,8 +35,10 @@ test('no se puede modificar un valor de la configuración', () => {
 
 test('la sección render conserva las alturas de capas y las proporciones del coche', () => {
   const { layers, road, car } = CONFIG.render;
-  assert.deepEqual({ ...layers }, { ground: -0.1, border: 0, road: 0.05, finishLine: 0.1 });
-  assert.ok(layers.ground < layers.border && layers.border < layers.road && layers.road < layers.finishLine);
+  // `kerb` y `roadMarks` son las marcas de la calzada de la sensación de velocidad (#162), entre las capas de siempre.
+  assert.deepEqual({ ...layers }, { ground: -0.1, border: 0, kerb: 0.025, road: 0.05, roadMarks: 0.075, finishLine: 0.1 });
+  assert.ok(layers.ground < layers.border && layers.border < layers.kerb && layers.kerb < layers.road);
+  assert.ok(layers.road < layers.roadMarks && layers.roadMarks < layers.finishLine);
   assert.equal(road.finishLine.lightShade, 255);
   assert.equal(road.finishLine.darkShade, 20);
   // Las proporciones de carrocería y cabina son del aspecto de cada modelo (CONFIG.cars).

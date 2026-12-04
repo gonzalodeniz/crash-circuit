@@ -2,7 +2,8 @@
 // atrás, conducción, pausa, reinicio y abandono al menú, y después una carrera del modo Circuito como siempre.
 // Sesión, menús, HUD, sonido y escena reales, con un DOM, un audio y un renderizador falsos, conectados como en
 // `game.js` (`tests/helpers/connectedGame.js`). Al salir no queda nada de la contrarreloj (RNF-04, RNF-10 parcial).
-// Desde #155, también el HUD (tiempo restante y tramo, RF-070) y el minimapa de la ruta (RF-071).
+// Desde #155, también el HUD (tiempo restante y tramo, RF-070) y el minimapa de la ruta (RF-071); desde #156, el
+// tráfico de la ruta (RF-068), que se congela en la pausa y no existe en el modo Circuito.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config/config.js';
@@ -37,6 +38,8 @@ test('contrarreloj: menú, ruta, cuenta atrás, pausa, reinicio y abandono; desp
     assert.equal(trial.mode, GameMode.CONTRARRELOJ);
     assert.equal(trial.participants.length, 1, 'solo el coche del jugador');
     assert.equal(trial.track.closed, false, 'la ruta es abierta');
+    assert.ok(trial.traffic.vehicles.length > 0, 'con tráfico en la ruta');
+    assert.ok(game.scene.getObjectByName('traffic'), 'y se dibuja');
     // Minimapa de la ruta (RF-071): visible, con los checkpoints y la meta y solo el marcador del jugador.
     const [minimapRoot] = findByClass(container, 'minimap');
     assert.equal(minimapRoot.hidden, false, 'con minimapa en la contrarreloj');
@@ -73,8 +76,10 @@ test('contrarreloj: menú, ruta, cuenta atrás, pausa, reinicio y abandono; desp
     game.pressPause();
     assert.equal(machine.state, GameState.PAUSA);
     const frozen = structuredClone(session.race.participants);
+    const frozenTraffic = structuredClone(session.race.traffic);
     for (let i = 0; i < 60; i++) game.step();
     assert.deepEqual(session.race.participants, frozen);
+    assert.deepEqual(session.race.traffic, frozenTraffic, 'también el tráfico (RF-073)');
 
     // Reinicio desde la pausa: la misma ruta desde cero.
     game.expectNewRace(22, TIME_TRIAL, () => click('pause__button', CONFIG.ui.pause.restartLabel));
@@ -101,6 +106,8 @@ test('contrarreloj: menú, ruta, cuenta atrás, pausa, reinicio y abandono; desp
     game.startFromSelection(23, CIRCUIT);
     assert.equal(session.race.mode, GameMode.CIRCUITO);
     assert.equal(session.race.participants.length, 10);
+    assert.equal(session.race.traffic, undefined, 'sin tráfico en el circuito');
+    assert.equal(game.scene.getObjectByName('traffic'), undefined);
     game.drive(2);
     game.finish();
     game.checkResults();

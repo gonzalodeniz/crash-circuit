@@ -66,11 +66,12 @@ export function defaultRaceSetup(config, mode = DEFAULT_GAME_MODE) {
  * validar, así que una incompleta o fuera del catálogo no llega a crear nada. En modo Circuito es una carrera con
  * diez participantes: el jugador y los nueve pilotos IA de la configuración (RF-016). En Contrarreloj, el coche
  * del jugador solo en la ruta (`timeTrial.js`).
- * @param {() => number} [random] fuente de aleatoriedad de los pilotos IA (por defecto `Math.random`)
+ * @param {() => number} [random] fuente de aleatoriedad de los pilotos IA o del tráfico de la ruta (por defecto
+ *   `Math.random`)
  */
 export function createRaceFromSetup(config, setup, random = Math.random) {
   const confirmed = createRaceSetup(config, setup);
-  if (confirmed.mode === GameMode.CONTRARRELOJ) return createTimeTrial(config, confirmed.carModelId, confirmed.routeId);
+  if (confirmed.mode === GameMode.CONTRARRELOJ) return createTimeTrial(config, confirmed.carModelId, confirmed.routeId, random);
   const { carModelId, trackId, laps } = confirmed;
   return createRace(config, createGridEntries(config, carModelId), trackId, laps, random);
 }

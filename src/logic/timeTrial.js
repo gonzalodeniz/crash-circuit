@@ -10,6 +10,8 @@
 // El reloj de tiempo restante (`timeTrialClock.js`, RF-064…RF-067) baja con el tiempo activo y suma tiempo en
 // cada checkpoint válido; la partida termina al cruzar la meta («Ruta completada») o al llegar a cero («Tiempo
 // agotado»).
+// Por la ruta circula tráfico neutral (`traffic.js`, RF-068, RN-12): no es participante, así que va en
+// `trial.traffic` y no en `participants`, y avanza con el mismo tiempo activo que el coche del jugador.
 import { buildRoute } from './track.js';
 import { requireRouteDefinition } from './routeCatalog.js';
 import { requireCarModel } from './carModels.js';
@@ -22,14 +24,17 @@ import { createScore } from './scoring.js';
 import { GameMode } from './gameMode.js';
 import { ParticipantStatus, advanceClock, stepParticipants } from './race.js';
 import { createTimeTrialClock, routeTimes, stepTimeTrialClock } from './timeTrialClock.js';
+import { createTraffic, stepTraffic } from './traffic.js';
 
 /**
  * Crea la partida con el coche del jugador en la salida de la ruta, parado y mirando hacia la meta.
  * @param {object} config CONFIG (secciones `timeTrial`, `tracks.common`, `race` y `cars`)
  * @param {string} carModelId modelo de coche del jugador (solo cambia el aspecto, RF-003)
  * @param {string} routeId identificador de la ruta del catálogo (`timeTrial.routes`)
+ * @param {() => number} [random] fuente de azar del tráfico (por defecto `Math.random`); la misma semilla repite el
+ *   mismo tráfico
  */
-export function createTimeTrial(config, carModelId, routeId) {
+export function createTimeTrial(config, carModelId, routeId, random = Math.random) {
   const definition = requireRouteDefinition(config, routeId);
   const route = buildRoute(definition);
   const { start } = route;
@@ -67,6 +72,7 @@ export function createTimeTrial(config, carModelId, routeId) {
     // Tiempo restante, tramos, tiempo total y cómo termina (RF-064…RF-067, RN-09, RN-11).
     timer: createTimeTrialClock(routeTimes(config.timeTrial, definition.id), config.timeTrial.maxRemainingTime),
     gates: { checkpoints: 0, finish: false }, // puertas cruzadas en orden en el último paso (RN-08)
+    traffic: createTraffic(route, config, random), // coches de tráfico neutral (RF-068, RN-12)
     get player() {
       return participants[0];
     },
@@ -114,6 +120,7 @@ export function stepTimeTrial(trial, inputs, dt, config) {
   trial.gates = { checkpoints: 0, finish: false };
   const { started, drivingTime } = advanceClock(trial, step, config);
   stepParticipants(trial, inputs, drivingTime, config, updateRouteProgress);
+  stepTraffic(trial.traffic, trial.track, trial.player, drivingTime, config);
   if (trial.player.finished) return { started, finished: [] };
   trial.timer = stepTimeTrialClock(trial.timer, drivingTime, trial.gates);
   if (trial.timer.outcome === null) return { started, finished: [] };

@@ -658,7 +658,7 @@ export const CONFIG = deepFreeze({
   },
 
   // Modo Contrarreloj (E9, RF-061…RF-063, RN-11): rutas abiertas de punto a punto, sin vueltas ni rivales. La
-  // dificultad sale de la ruta (trazado, anchura y, en las issues siguientes, tiempos y tráfico), nunca del coche
+  // dificultad sale de la ruta (trazado, anchura, tiempos y densidad de tráfico), nunca del coche
   // (RN-07, RN-11). Los nombres de las rutas son provisionales, como los de los circuitos.
   timeTrial: {
     defaultRouteId: 'bahia', // ruta preseleccionada al elegir el modo Contrarreloj
@@ -675,6 +675,38 @@ export const CONFIG = deepFreeze({
     // Propuesta (sección 4 de los requisitos): por debajo de estos segundos de tiempo restante el HUD avisa de que
     // queda poco tiempo (RF-070). Sin aviso con el reloj justo en el umbral.
     lowTimeThreshold: 10,
+    // Tráfico neutral de las rutas (RF-068, RN-11, RN-12; véase `logic/traffic.js`). No es participante: no tiene
+    // nombre ni aparece en el HUD, el minimapa ni los resultados. Circula en el mismo sentido que el jugador, por
+    // carriles de la calzada y más despacio que la velocidad máxima de su coche (supuesto de la issue #156).
+    // Distancias en metros por la ruta, velocidades en m/s y tiempos en s de tiempo activo.
+    traffic: {
+      // Propuesta (sección 4 de los requisitos: «creciente con la dificultad de la ruta»), por id de ruta: coches de
+      // tráfico por kilómetro de ruta alrededor del jugador.
+      density: { bahia: 4, pinar: 7, acantilado: 10, cumbre: 13 },
+      // Una ruta tiene tantos carriles de esta anchura como caben en su calzada, centrados. Un carril libre deja
+      // pasar de sobra al coche del jugador (`race.car.width`).
+      laneWidth: 4,
+      speed: { min: 14, max: 24 }, // velocidad de crucero de cada coche, al azar entre estos valores
+      acceleration: 3, // m/s² con los que un coche cambia de velocidad (al frenar tras otro o al cambiar de crucero)
+      // Cambios de carril: cada coche lo intenta a intervalos al azar entre `minInterval` y `maxInterval`; si no puede
+      // (cerraría la calzada o no cabe), lo reintenta a los `retryDelay`. Se desplaza de lado a `lateralSpeed`.
+      laneChange: { minInterval: 5, maxInterval: 12, retryDelay: 1, lateralSpeed: 1.5 },
+      minHeadway: 14, // distancia mínima entre dos coches que comparten carril
+      // Dos coches a menos de esta distancia por la ruta van «a la par»: entre todos los que lo están nunca ocupan
+      // todos los carriles, así que siempre queda uno libre para el jugador (RN-12).
+      passSpan: 24,
+      // Zona alrededor del jugador en la que se mantiene la densidad: por delante y por detrás de él en la ruta.
+      zone: { ahead: 900, behind: 200 },
+      startClearance: 60, // al empezar, metros libres de tráfico por delante de la salida
+      endMargin: 10, // los coches no pasan de estos metros antes del final de la ruta
+      // Un coche solo aparece o se retira fuera de la vista del jugador: a más de `depth` metros por delante de la
+      // cámara (ocultos por la niebla de las rutas, `render.routeFog`) o a más de `angle` rad de su dirección (fuera
+      // del campo de visión). `tests/traffic.test.js` comprueba que estos valores cubren la niebla y la cámara.
+      hidden: { depth: 480, angle: 1.22 },
+      maxVehicles: 24, // coches de tráfico como mucho a la vez (reserva fija del dibujo)
+      spawnAttempts: 4, // sitios que se prueban en cada paso para reponer un coche
+      headingSpan: 3, // metros por delante y por detrás con los que se calcula el rumbo de un coche (curvas suaves)
+    },
     // Valores comunes a todas las rutas: se combinan con cada entrada de `routes` (y con `tracks.common`, del que
     // se toman `obstacleTypes` y `minObstacleGap`).
     common: {
@@ -870,6 +902,23 @@ export const CONFIG = deepFreeze({
       postHeight: 6, // alto de los postes; la pancarta queda en lo alto
       bannerHeight: 1.4,
       bannerThickness: 0.3,
+    },
+    // Niebla de las rutas de contrarreloj: desde `near` metros de profundidad ante la cámara se va fundiendo con el
+    // color del cielo (`backgroundColor`) y desde `far` ya no se ve nada. Esconde la aparición y la retirada del
+    // tráfico (`timeTrial.traffic.hidden`). Los circuitos no tienen niebla.
+    routeFog: { near: 250, far: 450 },
+    // Aspecto de los coches de tráfico (RF-068, RNF-11): formas genéricas y originales, sin marcas, dibujadas con
+    // mallas instanciadas (una por pieza). Cada coche toma una forma de `kinds` y un color de `colors` según su
+    // `look` (de la lógica). Medidas: alturas en metros y el resto, fracciones del largo o del ancho del coche.
+    traffic: {
+      colors: [0xe8e4d8, 0x2f5d8a, 0x9c2f2f, 0x4f7f4a, 0xd9a13b, 0x6b6b70],
+      cabinColor: 0x1d2a33,
+      kinds: [
+        // Turismo: carrocería baja y cabina corta.
+        { bodyHeight: 0.55, cabinHeight: 0.45, cabinLengthRatio: 0.5, cabinWidthRatio: 0.85, cabinOffsetRatio: 0.05 },
+        // Furgoneta: carrocería alta y cabina larga.
+        { bodyHeight: 0.8, cabinHeight: 0.75, cabinLengthRatio: 0.72, cabinWidthRatio: 0.95, cabinOffsetRatio: 0.1 },
+      ],
     },
     // Aspecto de los obstáculos por tipo (su radio es `tracks.common.obstacleTypes`) y del límite exterior.
     obstacles: {

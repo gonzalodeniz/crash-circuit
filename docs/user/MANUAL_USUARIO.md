@@ -110,7 +110,7 @@ En modo Circuito puedes jugar cualquiera de las 64 combinaciones de 4 coches, 4 
 
 ## Modo Contrarreloj
 
-El modo Contrarreloj está en desarrollo. Ya tiene reloj, final, marcadores en pantalla, minimapa, tráfico con el que se puede chocar, puntos y resultados. Ya tiene el nuevo paisaje soleado y costero, que cambia en cada tramo (ver «Paisaje»), y más sensación de velocidad (ver «Sensación de velocidad»), pero aún faltan los menús con estética retro.
+El modo Contrarreloj está en desarrollo. Ya tiene reloj, final, marcadores en pantalla, minimapa, tráfico con el que se puede chocar, puntos y resultados. Ya tiene el nuevo paisaje soleado y costero, que cambia en cada tramo (ver «Paisaje»), más sensación de velocidad (ver «Sensación de velocidad») y las pantallas con aspecto arcade retro (ver «Aspecto de las pantallas»).
 
 - Corres solo: no hay rivales ni posiciones. Por la carretera circulan otros coches, pero no compiten contigo (ver «Tráfico»).
 - Cada ruta es abierta: la salida y la meta están en sitios distintos. No se dan vueltas.
@@ -137,7 +137,7 @@ Cuando termina la cuenta atrás, empiezas con un tiempo que depende de la ruta. 
 - En pausa el reloj se para. Al reanudar sigue donde estaba (ver «Pausa»).
 - Tienes que cruzar los puntos de control en orden. Cada uno da tiempo extra solo la primera vez que lo cruzas hacia delante.
 - Volver a cruzar un punto de control, cruzarlo marcha atrás o saltártelo no da tiempo.
-- Al ganar tiempo ves arriba, donde sale la cuenta atrás, un aviso como «Checkpoint +30 s» durante un segundo y medio, y oyes un pitido agudo (ver «Sonido»).
+- Al ganar tiempo ves en el centro de la pantalla, donde sale la cuenta atrás, un aviso como «Checkpoint +30 s» durante un segundo y medio, y oyes un pitido agudo (ver «Sonido»).
 - Nunca puedes tener más de 99 segundos. Si el tiempo extra te haría pasar de ahí, lo que sobra se pierde.
 - La meta no da tiempo extra: termina la ruta.
 
@@ -156,12 +156,12 @@ Desde la cuenta atrás ves estos datos:
 | La velocidad de tu coche | Abajo a la derecha | 120 km/h |
 
 - El tiempo que te queda es el dato más grande de la pantalla. Se muestra con una décima y nunca enseña más tiempo del que tienes de verdad.
-- Cuando quedan menos de 10 segundos, el tiempo se pone en rojo y late para avisarte. Si tu ordenador tiene activada la opción de reducir el movimiento, solo cambia el color.
+- Cuando quedan menos de 10 segundos, el tiempo se pone en rojo, con marco blanco, y late para avisarte. Si tu ordenador tiene activada la opción de reducir el movimiento, solo cambian los colores.
 - El tramo empieza en «Tramo 1/5» y sube uno cada vez que un punto de control te da tiempo extra. Al cruzar el último punto de control pasa a «Tramo 5/5». Volver a cruzar un punto de control, cruzarlo marcha atrás o saltártelo no lo hace subir.
 - El tiempo total no cuenta la pausa, pero sí el tiempo con el coche destruido.
 - Los puntos empiezan en «Puntos 0». Suben con cada tramo completado y bajan cada vez que tu coche queda destruido. Llevan «(provisional)» porque la bonificación por el tiempo que te sobra solo se suma al final (ver «Puntos en contrarreloj»).
 - No hay posición, diferencia con el líder ni vueltas, porque corres solo.
-- El aviso «Checkpoint +30 s» sigue saliendo arriba, donde sale la cuenta atrás.
+- El aviso «Checkpoint +30 s» sale en el centro de la pantalla, donde sale la cuenta atrás, por debajo del minimapa. Su tamaño se ajusta al ancho de la ventana para que se vea entero.
 
 **Minimapa de la ruta:** arriba a la derecha ves la ruta entera, de la salida a la meta, sin cortes.
 
@@ -431,7 +431,7 @@ Cada ruta tiene su propia combinación, del primer tramo al último:
 - Los trazados, el muro, los obstáculos y la dificultad son los mismos de siempre.
 - Si en una ruta te alejas mucho de la carretera, verás tu coche sobre la orilla o el mar. Es solo lo que se ve: no cambia nada de la partida.
 
-El estilo visual aún no está terminado: llegarán los menús con estética retro. Los colores, las decoraciones, el reparto de paisajes y la posición del sol pueden cambiar.
+Los colores, las decoraciones, el reparto de paisajes y la posición del sol pueden cambiar.
 
 ## Sensación de velocidad
 
@@ -447,6 +447,19 @@ Qué no cambia:
 - El bordillo y la línea central son pintura en el suelo: no se choca con ellos y no frenan.
 - En pausa, la cámara se queda quieta: ni vibra ni cambia la vista (ver «Pausa»).
 - Cada carrera nueva empieza con la vista de siempre.
+
+## Aspecto de las pantallas
+
+En los dos modos, todas las pantallas tienen el mismo aspecto arcade retro: el menú, la elección de modo, coche, circuito y vueltas o ruta, el resumen, la cuenta atrás, los datos en pantalla, el minimapa, la pausa, los resultados y el aviso de navegador sin gráficos 3D.
+
+- **Títulos:** letra gruesa, inclinada y en mayúsculas, amarilla, con una sombra roja y otra oscura.
+- **Botones:** rojos con marco amarillo. El botón seleccionado, o con el ratón encima, se vuelve naranja con texto oscuro. En la selección, la opción elegida también es roja con marco amarillo.
+- **Datos en pantalla:** cada dato va en una placa de color índigo oscuro con una franja amarilla a la izquierda. Los números usan una letra en la que todas las cifras ocupan lo mismo, como en un marcador, así que no bailan al cambiar.
+- **Marcos:** la velocidad, el minimapa, el tiempo que te queda en Contrarreloj, la cuenta atrás, la clasificación y el resumen llevan un marco amarillo.
+
+Lo que muestra cada pantalla no cambia: los mismos datos, textos y botones de antes.
+
+El juego usa las letras que ya tiene tu ordenador. Por eso el aspecto puede variar algo de un equipo a otro, aunque todo se lee igual de bien. Los colores, las letras y los marcos pueden cambiar tras probar el juego.
 
 Cuánto se abre la vista, cuánto vibra la cámara y los colores de las marcas son valores iniciales y pueden cambiar tras probar el juego.
 
@@ -678,6 +691,8 @@ El tamaño, los colores y la orientación pueden cambiar tras probar el juego.
 
 Al pulsar «¡A correr!», tu coche espera en la parrilla con los de los rivales y aparece en pantalla una cuenta atrás: 3, 2, 1. Cada número dura un segundo. Después se muestra «¡YA!» durante un segundo y ya puedes conducir.
 
+La cuenta atrás sale en el centro de la pantalla, por debajo del minimapa, en letra grande amarilla dentro de un marco. Su tamaño se ajusta al ancho de la ventana.
+
 - Durante la cuenta atrás ningún coche se mueve, aunque pulses las flechas. Si mantienes una flecha pulsada, el coche responde en cuanto se da la salida.
 - Arriba a la izquierda, bajo la posición, los puntos, la diferencia con el líder y la vuelta, hay un cronómetro con formato minutos:segundos.centésimas (por ejemplo, 00:12.34). Marca 00:00.00 durante la cuenta atrás y empieza a contar en la señal de salida.
 - El cronómetro sigue el tiempo del juego. Si el navegador va a trompicones, puede ir algo por detrás del reloj real.
@@ -751,7 +766,7 @@ Si la ventana es baja y no cabe todo, puedes desplazar la pantalla. Con los tama
 ### Legibilidad en pantallas de escritorio
 
 - Los textos de los datos de carrera, la pausa, los resultados y los botones tienen fondo oscuro y buen contraste, también cuando detrás hay zonas claras de la escena.
-- La cuenta atrás y «¡YA!» llevan su propio fondo oscuro. Si pausas durante «¡YA!», la señal se oculta mientras dura la pausa y vuelve al reanudar, si le quedaba tiempo.
+- La cuenta atrás y «¡YA!» llevan su propio fondo oscuro, con marco amarillo. Si pausas durante «¡YA!», la señal se oculta mientras dura la pausa y vuelve al reanudar, si le quedaba tiempo.
 - El botón seleccionado, o con el ratón encima, es naranja con texto oscuro.
 - En pantallas de más de 1080 píxeles de alto (por ejemplo, 2560×1440), la letra crece para no quedar pequeña. En ventanas más bajas no cambia.
 - Los colores y tamaños son iniciales y pueden cambiar tras probar el juego.
@@ -818,6 +833,6 @@ Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu 
 
 El modo Contrarreloj ya tiene reloj, tiempo extra en cada punto de control, final al cruzar la meta o al acabarse el tiempo, y en pantalla el tiempo que te queda, el tramo, el tiempo total, la velocidad y el minimapa de la ruta, tráfico que hay que esquivar y con el que se puede chocar, puntos y resultados completos, y se puede pausar, reiniciar y abandonar.
 
-Los circuitos y las rutas ya tienen el paisaje soleado y costero, en las rutas cada tramo tiene su propio paisaje (ver «Paisaje») y la conducción transmite más sensación de velocidad (ver «Sensación de velocidad»). Del nuevo estilo visual faltan todavía los menús con estética retro. Llegarán en próximas actualizaciones de la entrega E9.
+Los circuitos y las rutas ya tienen el paisaje soleado y costero, en las rutas cada tramo tiene su propio paisaje (ver «Paisaje») y la conducción transmite más sensación de velocidad (ver «Sensación de velocidad»). Todas las pantallas tienen ya el aspecto arcade retro (ver «Aspecto de las pantallas»). Con esto, el nuevo estilo visual de la entrega E9 está completo. Falta comprobar que todas las combinaciones de los dos modos funcionan de principio a fin.
 
 Para abrir el juego, mira el [README](../../README.md).

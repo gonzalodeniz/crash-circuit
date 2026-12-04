@@ -183,6 +183,13 @@ body {
   font-weight: bold;
   color: var(--text);
   text-shadow: 0.08em 0.08em 0 var(--shadow);
+  /* Tiempo restante (arriba en el centro): la señal se coloca justo debajo de él con estas mismas medidas, en
+     los dos modos aunque en Circuito no se vea. */
+  --hud-edge: 1rem; /* separación del borde superior */
+  --hud-remaining-size: clamp(2.6rem, 7vmin, 5.2rem);
+  --hud-remaining-line: 1.2;
+  --hud-remaining-padding-y: 0.1rem;
+  --hud-signal-gap: 1rem; /* de sobra para el latido del aviso de poco tiempo y la sombra del marco */
 }
 
 .hud[hidden] {
@@ -190,17 +197,18 @@ body {
 }
 
 /* Señal de la cuenta atrás (y aviso de checkpoint de la contrarreloj): centrada, con fondo y marco, para leerse
-   también sobre el cielo. Por debajo del minimapa y con un tamaño que sigue al ancho de la ventana, para que el
-   aviso más largo («Checkpoint +10 s») quepa sin taparlo. Sin señal (texto vacío) o con la pausa abierta, no se
-   ve. */
+   también sobre el cielo. Va en el tercio superior, justo debajo del tiempo restante, para no tapar el coche ni
+   la carretera cercana, y en el mismo sitio en los dos modos. Su tamaño sigue a la ventana (al ancho y al lado
+   menor) para que el aviso más largo («Checkpoint +30 s») quepa entre el panel de datos y el minimapa. Sin
+   señal (texto vacío) o con la pausa abierta, no se ve. */
 .hud__signal {
   position: absolute;
-  top: 36%;
+  top: calc(var(--hud-edge) + var(--hud-remaining-size) * var(--hud-remaining-line) + 2 * var(--hud-remaining-padding-y) + 2 * var(--frame-width) + var(--hud-signal-gap));
   left: 50%;
   transform: translateX(-50%);
   padding: 0 0.3em;
   font-family: var(--font-display);
-  font-size: clamp(3rem, 6.5vw, 9rem);
+  font-size: clamp(2rem, min(4vw, 8vmin), 6rem);
   font-style: italic;
   font-weight: 900;
   line-height: 1.2;
@@ -271,11 +279,12 @@ body {
    minimapa, más grande que la velocidad y con marco completo. En Circuito no tiene texto y no se ve. */
 .hud__remaining {
   position: absolute;
-  top: 1rem;
+  top: var(--hud-edge);
   left: 50%;
   transform: translateX(-50%);
-  padding: 0.1rem 1rem;
-  font-size: clamp(2.6rem, 7vmin, 5.2rem);
+  padding: var(--hud-remaining-padding-y) 1rem;
+  font-size: var(--hud-remaining-size);
+  line-height: var(--hud-remaining-line);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   background: var(--panel-bg);

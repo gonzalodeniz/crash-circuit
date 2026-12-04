@@ -110,7 +110,7 @@ En modo Circuito puedes jugar cualquiera de las 64 combinaciones de 4 coches, 4 
 
 ## Modo Contrarreloj
 
-El modo Contrarreloj está en desarrollo. Ya tiene reloj, final, marcadores en pantalla, minimapa y tráfico con el que se puede chocar, pero todavía no hay puntos.
+El modo Contrarreloj está en desarrollo. Ya tiene reloj, final, marcadores en pantalla, minimapa, tráfico con el que se puede chocar, puntos y resultados. Falta el nuevo estilo visual.
 
 - Corres solo: no hay rivales ni posiciones. Por la carretera circulan otros coches, pero no compiten contigo (ver «Tráfico»).
 - Cada ruta es abierta: la salida y la meta están en sitios distintos. No se dan vueltas.
@@ -150,7 +150,7 @@ Desde la cuenta atrás ves estos datos:
 | Dato | Dónde | Ejemplo |
 |---|---|---|
 | El tiempo que te queda (ver «Reloj de la contrarreloj») | Arriba en el centro, en grande | Tiempo 75,0 s |
-| Tus puntos | Arriba a la izquierda | Puntos 0 (provisional) |
+| Tus puntos (ver «Puntos en contrarreloj») | Arriba a la izquierda | Puntos 200 (provisional) |
 | El tramo en el que vas y el total de tramos | Debajo de los puntos | Tramo 1/5 |
 | El tiempo total desde la salida (ver «Fin de la contrarreloj») | Debajo del tramo | Total 00:12.34 |
 | La velocidad de tu coche | Abajo a la derecha | 120 km/h |
@@ -159,7 +159,7 @@ Desde la cuenta atrás ves estos datos:
 - Cuando quedan menos de 10 segundos, el tiempo se pone en rojo y late para avisarte. Si tu ordenador tiene activada la opción de reducir el movimiento, solo cambia el color.
 - El tramo empieza en «Tramo 1/5» y sube uno cada vez que un punto de control te da tiempo extra. Al cruzar el último punto de control pasa a «Tramo 5/5». Volver a cruzar un punto de control, cruzarlo marcha atrás o saltártelo no lo hace subir.
 - El tiempo total no cuenta la pausa, pero sí el tiempo con el coche destruido.
-- Por ahora los puntos marcan siempre 0: la puntuación de la contrarreloj llegará en una próxima actualización.
+- Los puntos empiezan en «Puntos 0». Suben con cada tramo completado y bajan cada vez que tu coche queda destruido. Llevan «(provisional)» porque la bonificación por el tiempo que te sobra solo se suma al final (ver «Puntos en contrarreloj»).
 - No hay posición, diferencia con el líder ni vueltas, porque corres solo.
 - El aviso «Checkpoint +30 s» sigue saliendo arriba, donde sale la cuenta atrás.
 
@@ -213,7 +213,7 @@ Los coches de tráfico son sólidos: tu coche no los atraviesa. Chocar con ellos
 - Cuando ya no los ves, los restos desaparecen.
 - Más adelante llegan otros coches para sustituirlo, siempre fuera de tu vista y nunca encima del accidente.
 
-**Puntos:** golpear o destruir tráfico no da ni quita puntos. Solo cuenta como accidente que tu coche quede destruido.
+**Puntos:** golpear o destruir tráfico no da ni quita puntos. Solo cuenta como accidente que tu coche quede destruido (ver «Puntos en contrarreloj»).
 
 Los golpes con el tráfico se oyen como los choques con los rivales, más bajos cuanto más lejos están (ver «Sonido»). La fuerza de los golpes y el umbral del golpe fuerte son los de los circuitos; son valores iniciales y pueden cambiar tras probar el juego.
 
@@ -224,12 +224,47 @@ La partida termina de una de estas dos formas:
 - **Ruta completada:** cruzas la meta después de pasar por los 4 puntos de control, en orden, y te queda tiempo. Si cruzas la meta sin haberlos pasado todos, no cuenta y sigues conduciendo.
 - **Tiempo agotado:** el reloj llega a cero antes de que llegues a la meta.
 
-En los dos casos tus flechas dejan de controlar el coche, que rueda un poco por inercia y se detiene. Entonces se abre la pantalla de resultados con el título «Contrarreloj terminada». Muestra:
+En los dos casos tus flechas dejan de controlar el coche, que rueda un poco por inercia y se detiene. Tus puntos quedan cerrados en ese momento: lo que pase mientras el coche rueda ya no cuenta. Entonces se abre la pantalla de resultados con el título «Contrarreloj terminada». Muestra:
 
 - El final de tu partida, destacado: «Ruta completada» o «Tiempo agotado».
 - **Tiempo total:** lo que has tardado desde la salida, en minutos, segundos y centésimas (00:12.34). No cuenta el tiempo en pausa, pero sí el que pasaste con el coche destruido. Si se agota el tiempo, es justo el momento en que el reloj llegó a cero.
+- **Tramos completados:** los tramos que has terminado sobre el total, por ejemplo «5/5» si completas la ruta o «1/5» si se agota el tiempo tras el primer punto de control.
+- **Distancia recorrida:** lo que has avanzado por la ruta desde la salida, en kilómetros con dos decimales (por ejemplo, «1,25 km»). Solo cuenta el avance hacia la meta: ir marcha atrás, hacer eses o volver a pasar por donde ya estuviste no la aumenta. Nunca pasa de la longitud de la ruta.
+- **Tus puntos:** el total y de dónde sale (ver «Puntos en contrarreloj»).
 
-Por ahora no hay ganador, puesto, clasificación ni puntos en esta pantalla. Tiene los mismos tres botones que en los circuitos: «Repetir», «Elegir otra carrera» y «Menú» (ver «Fin de carrera y resultados»). «Repetir» te devuelve a la salida de la misma ruta, con el reloj lleno de nuevo.
+No hay ganador, puesto, clasificación, tiempos estimados ni puntos provisionales, porque corres solo. Tiene los mismos tres botones que en los circuitos: «Repetir», «Elegir otra carrera» y «Menú» (ver «Fin de carrera y resultados»).
+
+- **Repetir:** vuelves a la salida de la misma ruta con el mismo coche. Todo empieza de cero: el reloj lleno, los tramos, el tiempo total, la distancia, los daños, el tráfico y los puntos.
+- **Elegir otra carrera:** vuelves a la elección del modo, sin recargar la página, con tu elección anterior marcada. La partida nueva empieza de cero.
+
+### Puntos en contrarreloj
+
+Tus puntos salen de sumar los puntos por tramos y la bonificación por tiempo restante, y restar los accidentes:
+
+| Componente | Puntos |
+|---|---|
+| Cada tramo completado | +100 |
+| Cada segundo entero que te queda al completar la ruta | +5 |
+| Cada vez que tu coche queda destruido | −10 |
+
+- Un tramo se completa al cruzar su punto de control, en orden, la primera vez. El último tramo se completa al cruzar la meta. Volver a cruzar un punto de control, cruzarlo marcha atrás o saltártelo no suma.
+- La bonificación por tiempo restante solo se da si completas la ruta. Cuenta los segundos enteros: si te quedan 12,9 s, sumas 12 × 5 = 60 puntos. Con «Tiempo agotado» vale 0.
+- Cada destrucción de tu coche resta 10 puntos una sola vez, también si chocas contra el tráfico.
+- Esquivar, golpear o destruir tráfico no da ni quita puntos.
+- El total puede ser negativo.
+
+Durante la partida, el marcador muestra los tramos menos los accidentes, con «(provisional)» (por ejemplo, «Puntos 190 (provisional)»). La bonificación por tiempo se suma al terminar.
+
+En los resultados, el apartado «Tus puntos» muestra cada componente y el total, por ejemplo:
+
+| Concepto | Puntos |
+|---|---|
+| Tramos (5) | +500 |
+| Tiempo restante (12 s) | +60 |
+| Accidentes (1) | -10 |
+| Total | 550 |
+
+Un componente que vale 0 se muestra sin signo, como en los circuitos. Los puntos por tramo, la bonificación por segundo y la penalización son valores iniciales y pueden cambiar tras probar el juego.
 
 ## Parrilla y rivales
 

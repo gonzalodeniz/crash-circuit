@@ -306,6 +306,30 @@ test('las únicas dependencias son Three.js y Vite, ambas con licencia MIT docum
   assert.match(section, /sintetiza/i);
 });
 
+test('la revisión de assets y licencias de E9 (RNF-11) nombra todo el contenido visible y las licencias instaladas son MIT', async () => {
+  const doc = await readFile(ARCHITECTURE, 'utf8');
+  const section = doc.split(/^## /m).find((part) => part.startsWith('Licencias y assets'));
+  const review = section.split(/^\*\*/m).find((part) => part.startsWith('Revisión de assets y licencias de E9'));
+  assert.ok(review, '«Licencias y assets» debe tener la «Revisión de assets y licencias de E9»');
+  // Cada nombre que ve el jugador está revisado: uno nuevo obliga a revisarlo y anotarlo.
+  const names = [
+    CONFIG.ui.menu.title,
+    ...CONFIG.cars.models.map((model) => model.name),
+    ...CONFIG.race.aiDrivers.map((driver) => driver.name),
+    ...CONFIG.tracks.circuits.map((circuit) => circuit.name),
+    ...CONFIG.timeTrial.routes.map((route) => route.name),
+    ...Object.keys(CONFIG.render.style.landscapes.themes),
+  ];
+  for (const name of names) assert.ok(review.includes(name), `la revisión no nombra «${name}»`);
+  for (const kind of ['Modelos', 'Texturas', 'Tipografías', 'Sonidos', 'Música', 'Trazados', 'Nombres', 'Dependencias']) {
+    assert.match(review, new RegExp(`\\| ${kind}`), `la revisión no tiene la fila «${kind}»`);
+  }
+  for (const dependency of ['three', 'vite']) {
+    const installed = JSON.parse(await readFile(join(ROOT, 'node_modules', dependency, 'package.json'), 'utf8'));
+    assert.equal(installed.license, 'MIT', dependency);
+  }
+});
+
 // ---------------------------------------------------------------------------------------------------------
 // 4. La documentación describe cada valor con su valor actual.
 

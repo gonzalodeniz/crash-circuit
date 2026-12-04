@@ -110,9 +110,9 @@ En modo Circuito puedes jugar cualquiera de las 64 combinaciones de 4 coches, 4 
 
 ## Modo Contrarreloj
 
-El modo Contrarreloj está en desarrollo. Ya tiene reloj, final, marcadores en pantalla y minimapa, pero todavía no hay tráfico ni puntos.
+El modo Contrarreloj está en desarrollo. Ya tiene reloj, final, marcadores en pantalla, minimapa y tráfico, pero todavía no hay puntos.
 
-- Corres solo: no hay rivales ni posiciones.
+- Corres solo: no hay rivales ni posiciones. Por la carretera circulan otros coches, pero no compiten contigo (ver «Tráfico»).
 - Cada ruta es abierta: la salida y la meta están en sitios distintos. No se dan vueltas.
 - La ruta está dividida en 5 tramos por 4 puntos de control. Se ven en la carretera como arcos naranjas con una franja en el suelo. La meta es un arco con una pancarta y una franja a cuadros.
 - Antes de salir hay la misma cuenta atrás 3, 2, 1 que en los circuitos (ver «Salida y cronómetro»). Durante la cuenta atrás el coche no se mueve.
@@ -167,11 +167,28 @@ Desde la cuenta atrás ves estos datos:
 
 - Cada punto de control es una raya blanca que cruza la carretera.
 - La meta es una raya rosa, más gruesa.
-- Tu coche es el punto amarillo con borde oscuro. No hay más coches en el mapa.
+- Tu coche es el punto amarillo con borde oscuro. No hay más coches en el mapa: el tráfico no sale.
 - El mapa no distingue los puntos de control que ya has cruzado de los que te faltan.
 - Por lo demás funciona como el de los circuitos (ver «Minimapa»).
 
 El aviso de los 10 segundos, los textos y los colores son valores iniciales y pueden cambiar tras probar el juego.
+
+### Tráfico
+
+En las cuatro rutas circulan otros coches por la carretera: turismos y furgonetas de varios colores. Tienes que esquivarlos.
+
+- Van en tu mismo sentido y más despacio que tu coche a toda velocidad. Cada uno lleva su propia velocidad.
+- Circulan por carriles y de vez en cuando cambian de carril.
+- Siempre dejan un hueco por el que puedes pasar: nunca cierran toda la carretera.
+- Cuanto más difícil es la ruta, más tráfico hay. Bahía tiene poco y Cumbre, bastante más.
+- Ya hay coches en la carretera al empezar, aunque los primeros metros tras la salida están libres. Durante la cuenta atrás no se mueven.
+- Los coches nuevos aparecen a lo lejos o fuera de la pantalla, nunca de golpe delante de ti. En las rutas, el fondo de la carretera se pierde en una neblina del color del cielo, y los coches salen poco a poco de ella.
+- El tráfico no es un rival: no tiene nombre ni posición, y no sale en los marcadores, en el minimapa ni en los resultados.
+- En pausa el tráfico se queda quieto y al reanudar sigue donde estaba (ver «Pausa»).
+- Al reiniciar o repetir la ruta, el tráfico vuelve a empezar.
+- En modo Circuito no hay tráfico ni neblina.
+
+Por ahora tu coche atraviesa el tráfico sin chocar. Los choques con el tráfico llegarán en una próxima actualización. La cantidad de tráfico, su velocidad y la distancia de la neblina son valores iniciales y pueden cambiar tras probar el juego.
 
 ### Fin de la contrarreloj
 
@@ -240,7 +257,7 @@ No puedes conducir hasta la señal de salida. Puedes chocar con el muro y los ob
 
 Durante la carrera, pulsa **Esc** o **P** para pararlo todo. Aparece el menú «Pausa» con tres botones, «Reanudar», «Reiniciar» y «Abandonar», y la carrera se sigue viendo detrás, oscurecida.
 
-- Se detienen los diez coches, el cronómetro, las esperas de los coches destruidos, la protección tras reaparecer, los efectos y los plazos de los puntos extra. En Contrarreloj también se para el reloj de tiempo restante (ver «Reloj de la contrarreloj»).
+- Se detienen los diez coches, el cronómetro, las esperas de los coches destruidos, la protección tras reaparecer, los efectos y los plazos de los puntos extra. En Contrarreloj también se para el reloj de tiempo restante (ver «Reloj de la contrarreloj») y se queda quieto el tráfico (ver «Tráfico»).
 - Las flechas no mueven tu coche mientras dura la pausa.
 - Para elegir una opción, haz clic en ella. Con el teclado, Tab pasa de un botón a otro e Intro o Espacio pulsa el seleccionado. «Reanudar» está seleccionado al abrirse el menú.
 - Para seguir, usa «Reanudar» o vuelve a pulsar Esc o P.
@@ -671,6 +688,6 @@ El juego no guarda nada: si recargas la página, vuelves al menú y no queda nin
 
 Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto, la clasificación de los diez con sus puntos y el desglose de los tuyos, y la carrera se puede pausar, reiniciar o abandonar, desde los resultados puedes repetirla o elegir otra, y suenan la cuenta atrás, la salida, el motor y los derrapes de tu coche, los choques y las explosiones.
 
-El modo Contrarreloj ya tiene reloj, tiempo extra en cada punto de control, final al cruzar la meta o al acabarse el tiempo, y en pantalla el tiempo que te queda, el tramo, el tiempo total, la velocidad y el minimapa de la ruta. Le faltan todavía el tráfico, los puntos y los resultados completos. También falta el nuevo estilo visual soleado. Llegarán en próximas actualizaciones de la entrega E9.
+El modo Contrarreloj ya tiene reloj, tiempo extra en cada punto de control, final al cruzar la meta o al acabarse el tiempo, y en pantalla el tiempo que te queda, el tramo, el tiempo total, la velocidad y el minimapa de la ruta, y tráfico que hay que esquivar. Le faltan todavía los choques con el tráfico, los puntos y los resultados completos. También falta el nuevo estilo visual soleado. Llegarán en próximas actualizaciones de la entrega E9.
 
 Para abrir el juego, mira el [README](../../README.md).

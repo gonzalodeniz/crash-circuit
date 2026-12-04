@@ -110,7 +110,7 @@ En modo Circuito puedes jugar cualquiera de las 64 combinaciones de 4 coches, 4 
 
 ## Modo Contrarreloj
 
-El modo Contrarreloj está en desarrollo. Ya tiene reloj, final, marcadores en pantalla, minimapa, tráfico con el que se puede chocar, puntos y resultados. Ya tiene el nuevo paisaje soleado y costero (ver «Paisaje»), pero faltan otras partes del estilo visual.
+El modo Contrarreloj está en desarrollo. Ya tiene reloj, final, marcadores en pantalla, minimapa, tráfico con el que se puede chocar, puntos y resultados. Ya tiene el nuevo paisaje soleado y costero, que cambia en cada tramo (ver «Paisaje»), pero faltan otras partes del estilo visual.
 
 - Corres solo: no hay rivales ni posiciones. Por la carretera circulan otros coches, pero no compiten contigo (ver «Tráfico»).
 - Cada ruta es abierta: la salida y la meta están en sitios distintos. No se dan vueltas.
@@ -395,11 +395,42 @@ Los cuatro circuitos y las cuatro rutas tienen un aspecto arcade, soleado y cost
 
 En los circuitos, la playa, el mar y la vegetación están por fuera del muro exterior. En las rutas, el mar se ve a los lados de la carretera y la neblina lejana tiene el mismo color que el horizonte, así que se funde con él (ver «Tráfico»).
 
-- El paisaje es solo decoración. Las palmeras y los arbustos no son sólidos: no puedes chocar con ellos y no tapan la carretera.
+### Paisaje de cada tramo en las rutas
+
+En Contrarreloj, cada tramo de la ruta tiene su propio paisaje, con su color de suelo y su decoración. Hay siete paisajes:
+
+| Paisaje | Qué ves |
+|---|---|
+| Playa de palmeras | Hierba verde y palmeras. |
+| Dunas | Suelo dorado con matas secas. |
+| Pueblo costero | Suelo color teja y casas blancas con tejado azul, de cara a la carretera. |
+| Pinar | Hierba verde oscura y pinos. |
+| Acantilado | Tierra roja con peñas. |
+| Pradera | Hierba verde clara y cipreses. |
+| Lavanda | Hierba verde y matas moradas. |
+
+Cada ruta tiene su propia combinación, del primer tramo al último:
+
+| Ruta | Tramo 1 | Tramo 2 | Tramo 3 | Tramo 4 | Tramo 5 |
+|---|---|---|---|---|---|
+| Bahía | Playa de palmeras | Pueblo costero | Dunas | Playa de palmeras | Pradera |
+| Pinar | Pinar | Pradera | Pinar | Lavanda | Pueblo costero |
+| Acantilado | Acantilado | Playa de palmeras | Acantilado | Pinar | Dunas |
+| Cumbre | Pinar | Acantilado | Lavanda | Acantilado | Pradera |
+
+- Dos tramos seguidos siempre tienen paisajes distintos.
+- El cambio es gradual: empieza unos 40 m antes de cada punto de control (el arco naranja) y termina unos 40 m después. Nada aparece de golpe delante del coche.
+- El cielo, el sol, el mar y la neblina son iguales en toda la ruta.
+- En algunas zonas donde la carretera pasa cerca de otro tramo, sobre todo en Cumbre, puede verse a lo lejos un borde entre dos suelos de color distinto.
+- Los circuitos no cambian de paisaje: se ven como se describe arriba.
+
+### Solo decoración
+
+- El paisaje es solo decoración. Las palmeras, los arbustos, los pinos, los cipreses, las casas y las peñas del paisaje no son sólidos: no puedes chocar con ellos y no tapan la carretera.
 - Los trazados, el muro, los obstáculos y la dificultad son los mismos de siempre.
 - Si en una ruta te alejas mucho de la carretera, verás tu coche sobre la orilla o el mar. Es solo lo que se ve: no cambia nada de la partida.
 
-El estilo visual aún no está terminado: llegarán un paisaje que cambia por tramos en las rutas, más sensación de velocidad y menús con estética retro. Los colores y la posición del sol pueden cambiar.
+El estilo visual aún no está terminado: llegarán más sensación de velocidad y menús con estética retro. Los colores, las decoraciones, el reparto de paisajes y la posición del sol pueden cambiar.
 
 ## Choques entre coches
 
@@ -769,6 +800,6 @@ Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu 
 
 El modo Contrarreloj ya tiene reloj, tiempo extra en cada punto de control, final al cruzar la meta o al acabarse el tiempo, y en pantalla el tiempo que te queda, el tramo, el tiempo total, la velocidad y el minimapa de la ruta, tráfico que hay que esquivar y con el que se puede chocar, puntos y resultados completos, y se puede pausar, reiniciar y abandonar.
 
-Los circuitos y las rutas ya tienen el paisaje soleado y costero (ver «Paisaje»). Del nuevo estilo visual faltan todavía el paisaje que cambia por tramos en las rutas, más sensación de velocidad y los menús con estética retro. Llegarán en próximas actualizaciones de la entrega E9.
+Los circuitos y las rutas ya tienen el paisaje soleado y costero, y en las rutas cada tramo tiene su propio paisaje (ver «Paisaje»). Del nuevo estilo visual faltan todavía más sensación de velocidad y los menús con estética retro. Llegarán en próximas actualizaciones de la entrega E9.
 
 Para abrir el juego, mira el [README](../../README.md).

@@ -1,6 +1,7 @@
 // Sensación de velocidad de la cámara de seguimiento (E9, RF-075): el campo de visión se abre con la velocidad y, a
-// alta velocidad, la cámara vibra un poco. Es solo dibujo: parte de la vista que calcula `logic/chaseCamera.js` y de
-// la velocidad del coche, y no cambia nada de la partida (RNF-05). Sin Three.js ni DOM, así que se prueba en Node.
+// alta velocidad, la cámara se balancea un poco (#179: despacio y sin girar la imagen). Es solo dibujo: parte de la
+// vista que calcula `logic/chaseCamera.js` y de la velocidad del coche, y no cambia nada de la partida (RNF-05). Sin
+// Three.js ni DOM, así que se prueba en Node.
 import { groundSpeed } from '../logic/hudData.js';
 import { rightOf } from '../logic/track.js';
 
@@ -36,8 +37,8 @@ export function shakeStrength(speed, maxSpeed, shake) {
 
 /**
  * Desplazamiento de la cámara por la vibración en el instante `time` (s) con intensidad `strength`: de lado como
- * mucho `shake.side` metros y en vertical como mucho `shake.up`. Cada eje suma dos ondas, con fases distintas, para
- * que no sea un vaivén regular.
+ * mucho `shake.side` metros y en vertical como mucho `shake.up`. Cada eje suma dos ondas lentas (`shake.frequencies`,
+ * de balanceo), con fases distintas, para que no sea un vaivén regular. Solo depende del tiempo, no de los fotogramas.
  */
 export function shakeOffset(time, strength, shake) {
   const [f1, f2] = shake.frequencies;
@@ -69,7 +70,8 @@ export function createSpeedFeel(speedFeel, maxSpeed) {
 
     /**
      * Avanza `dt` segundos con el coche `car` y devuelve la vista de la cámara con el campo de visión y la vibración.
-     * Con `dt` = 0 (pausa) no cambia nada.
+     * La vibración desplaza por igual la cámara y su punto de mira: la vista se traslada, no gira (#179). Con
+     * `dt` = 0 (pausa) no cambia nada.
      * @param {{position: number[], target: number[]}} view vista de `computeChaseCamera`
      * @param {{heading: number, speed: number, slideX: number, slideZ: number}} car el coche del jugador
      * @param {number} dt segundos
@@ -85,12 +87,8 @@ export function createSpeedFeel(speedFeel, maxSpeed) {
       time += dt;
       const { side, up } = shakeOffset(time, shakeStrength(speed, maxSpeed, shake), shake);
       const right = rightOf(car.heading);
-      const [x, y, z] = view.position;
-      return {
-        position: [x + right.x * side, y + up, z + right.z * side],
-        target: view.target,
-        fov: currentFov,
-      };
+      const shift = ([x, y, z]) => [x + right.x * side, y + up, z + right.z * side];
+      return { position: shift(view.position), target: shift(view.target), fov: currentFov };
     },
   };
 }

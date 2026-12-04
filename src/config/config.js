@@ -950,11 +950,12 @@ export const CONFIG = deepFreeze({
       // `response` (segundos; exponencial, igual a cualquier FPS), así que nunca salta. `max` no debe pasar de lo que
       // cubre la zona oculta del tráfico (`timeTrial.traffic.hidden.angle`; lo comprueba `tests/traffic.test.js`).
       fov: { min: 60, max: 66, fromSpeed: 0.2, toSpeed: 1, response: 0.35 },
-      // Vibración ligera de la cámara a alta velocidad: desde `fromSpeed` crece hasta `side` metros de lado y `up` en
-      // vertical a la velocidad máxima, como suma de dos ondas de `frequencies` Hz. Solo se mueve la cámara, no el
-      // punto de mira ni el HUD. Con amplitudes 0 no hay vibración. Avanza con el tiempo de la partida: se congela
-      // en la pausa.
-      shake: { fromSpeed: 0.7, side: 0.05, up: 0.035, frequencies: [7.3, 11.9] },
+      // Vibración suave de la cámara a alta velocidad (#179): desde `fromSpeed` crece hasta `side` metros de lado y
+      // `up` en vertical a la velocidad máxima, como suma de dos ondas de `frequencies` Hz. Las frecuencias son
+      // bajas, de balanceo y no de temblor, y no pasan de `maxFrequency` Hz (lo comprueba `tests/speedFeel.test.js`).
+      // La cámara y su punto de mira se desplazan lo mismo, así que la imagen no gira; el HUD no se mueve. Con
+      // amplitudes 0 no hay vibración. Avanza con el tiempo de la partida: igual a cualquier FPS y quieta en la pausa.
+      shake: { fromSpeed: 0.85, side: 0.04, up: 0.025, frequencies: [1.1, 1.7], maxFrequency: 3 },
       // Marcas repetidas en la calzada, en circuitos y rutas, que pasan rápido bajo la cámara. Son planas (pintura),
       // así que no se pueden atravesar ni tapan la carretera, y no tienen colisión. Bordillo: bloques de `length`
       // metros del color `color`, alternos con el borde blanco (`road.borderExtra` de ancho), a los dos lados.

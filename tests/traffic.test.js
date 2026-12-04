@@ -131,13 +131,20 @@ test('la zona oculta cubre la niebla de las rutas y el campo de visión de la c�
   const widestFov = Math.max(camera.fov, fov.max);
   const halfVertical = (widestFov * Math.PI) / 360;
   const halfHorizontal = Math.tan(halfVertical) * WIDEST_ASPECT;
-  // A esa velocidad la cámara también vibra (#164): se desplaza como mucho `shake.side` de lado y `shake.up` en
-  // vertical sin mover el punto de mira, así que gira hacia un lado y se inclina un poco más. Se cuenta el peor caso.
-  const reach = chaseCamera.distance + chaseCamera.lookAhead; // distancia horizontal de la cámara al punto de mira
-  const shakeYaw = Math.atan2(shake.side, reach);
-  const shakenPitch = pitch + Math.atan2(shake.up, reach);
-  const forward = Math.cos(shakenPitch) - Math.tan(halfVertical) * Math.sin(shakenPitch);
-  assert.ok(TRAFFIC.hidden.angle >= Math.atan2(halfHorizontal, forward) + shakeYaw);
+  // Rayo de la esquina inferior de la pantalla, con la cámara inclinada `pitch` hacia abajo: lo que avanza en
+  // horizontal (`forward`, a lo largo del rumbo, y `halfHorizontal`, de lado) por cada metro que baja (`down`).
+  const forward = Math.cos(pitch) - Math.tan(halfVertical) * Math.sin(pitch);
+  const down = Math.sin(pitch) + Math.tan(halfVertical) * Math.cos(pitch);
+  // A esa velocidad la cámara también vibra (#164, #179): la cámara y su punto de mira se desplazan lo mismo, como
+  // mucho `shake.side` de lado y `shake.up` en vertical, así que la vista no gira, pero se ve desde un poco más al
+  // lado y más abajo que la cámara sin vibración, que es desde donde se mide la zona oculta. El peor caso es el punto
+  // del suelo más cercano que toca ese rayo con la cámara desplazada hacia ese lado y hacia abajo.
+  const lowest = chaseCamera.height - shake.up;
+  const reachSide = shake.side + (lowest * halfHorizontal) / down;
+  const reachForward = (lowest * forward) / down;
+  assert.ok(TRAFFIC.hidden.angle >= Math.atan2(reachSide, reachForward));
+  // Sin vibración, el ángulo es el del rayo: la vibración solo puede abrirlo.
+  assert.ok(Math.atan2(reachSide, reachForward) >= Math.atan2(halfHorizontal, forward));
   assert.ok(TRAFFIC.hidden.angle < Math.PI, 'lo que está detrás queda oculto');
 });
 

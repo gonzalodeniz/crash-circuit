@@ -1,6 +1,7 @@
 // Sensación de velocidad de la cámara de seguimiento (E9, RF-075): el campo de visión se abre con la velocidad y, a
-// alta velocidad, la cámara se balancea un poco (#179: despacio y sin girar la imagen). Es solo dibujo: parte de la vista que calcula `logic/chaseCamera.js` y de
-// la velocidad del coche, y no cambia nada de la partida (RNF-05). Sin Three.js ni DOM, así que se prueba en Node.
+// alta velocidad, la cámara se balancea un poco (#179: despacio y sin girar la imagen). Es solo dibujo: parte de la
+// vista que calcula `logic/chaseCamera.js` y de la velocidad del coche, y no cambia nada de la partida (RNF-05). Sin
+// Three.js ni DOM, así que se prueba en Node.
 import { groundSpeed } from '../logic/hudData.js';
 import { rightOf } from '../logic/track.js';
 

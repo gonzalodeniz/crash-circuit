@@ -50,6 +50,7 @@ const REQUIRED_PATHS = [
   'timeTrial.checkpointBonus', // bonificación por checkpoint por ruta (E9, propuesta)
   'timeTrial.maxRemainingTime', // tope del tiempo restante (E9, propuesta)
   'timeTrial.lowTimeThreshold', // umbral del aviso de poco tiempo (E9, propuesta)
+  'timeTrial.traffic.density', // densidad de tráfico por ruta (E9, propuesta: creciente con la dificultad)
 ];
 
 function valueAt(path) {

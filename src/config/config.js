@@ -658,7 +658,7 @@ export const CONFIG = deepFreeze({
   },
 
   // Modo Contrarreloj (E9, RF-061…RF-063, RN-11): rutas abiertas de punto a punto, sin vueltas ni rivales. La
-  // dificultad sale de la ruta (trazado, anchura y, en las issues siguientes, tiempos y tráfico), nunca del coche
+  // dificultad sale de la ruta (trazado, anchura, tiempos y densidad de tráfico), nunca del coche
   // (RN-07, RN-11). Los nombres de las rutas son provisionales, como los de los circuitos.
   timeTrial: {
     defaultRouteId: 'bahia', // ruta preseleccionada al elegir el modo Contrarreloj

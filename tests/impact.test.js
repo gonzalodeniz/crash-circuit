@@ -309,6 +309,7 @@ test('al repetir la carrera o empezar otra, los coches salen sin daños', () => 
   };
   const start = () => {
     machine.openSelection();
+    session.confirmSelection(); // modo Circuito, preseleccionado (RF-061)
     session.confirmSelection();
     session.confirmSelection();
     session.confirmSelection();

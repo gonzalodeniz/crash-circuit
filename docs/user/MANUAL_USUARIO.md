@@ -19,19 +19,36 @@ Al abrir el juego ves el título «Crash Circuit» y el botón «Empezar». El b
 - Con el ratón: haz clic en «Empezar».
 - Con el teclado: pulsa Intro o Espacio.
 
-Al pulsar «Empezar» se abre la pantalla para elegir coche (ver «Elegir coche») después la de circuito (ver «Elegir circuito y vueltas») y por último un resumen (ver «Resumen y salida»). La escena se adapta si cambias el tamaño de la ventana. Puedes volver al menú desde la pantalla de resultados, al terminar la carrera (ver «Fin de carrera y resultados»), con «Volver» al elegir coche, o abandonando la carrera desde la pausa (ver «Pausa»).
+Al pulsar «Empezar» se abre la pantalla para elegir el modo de juego (ver «Elegir modo»). Después eliges coche (ver «Elegir coche»), luego el circuito y las vueltas (ver «Elegir circuito y vueltas») o la ruta, si juegas a Contrarreloj (ver «Elegir ruta»), y por último ves un resumen (ver «Resumen y salida»). La escena se adapta si cambias el tamaño de la ventana. Puedes volver al menú desde la pantalla de resultados, al terminar la carrera (ver «Fin de carrera y resultados»), con «Volver» al elegir el modo, o abandonando la partida desde la pausa (ver «Pausa»).
+
+## Elegir modo
+
+Tras pulsar «Empezar» en el menú, o «Elegir otra carrera» en los resultados, aparece «Elige el modo», con dos opciones:
+
+| Modo | Qué es |
+|---|---|
+| Circuito | Carrera por vueltas contra nueve rivales. Es el juego de siempre. |
+| Contrarreloj | Ruta de la salida a la meta, sin rivales (ver «Modo Contrarreloj»). |
+
+- Con el ratón: haz clic en el modo que quieras.
+- Con el teclado: usa las flechas izquierda y derecha para pasar de uno a otro.
+- La opción elegida se ve resaltada. Si vienes del menú, está elegido «Circuito»; con «Elegir otra carrera», el de tu última partida.
+- «Siguiente» (o Intro) guarda el modo y pasa a elegir coche (ver «Elegir coche»).
+- «Volver» te lleva de nuevo al menú, y la elección se borra.
+
+En modo Circuito todo funciona igual que antes de existir el modo Contrarreloj.
 
 ## Elegir coche
 
-Tras pulsar «Empezar» en el menú, o «Elegir otra carrera» en los resultados, aparece «Elige tu coche». Ves el coche elegido girando sobre una plataforma y, debajo, cuatro opciones: Rayo, Bruma, Trueno y Jade. Cada una muestra su nombre y una muestra de sus colores.
+Tras elegir el modo y pulsar «Siguiente» aparece «Elige tu coche». Ves el coche elegido girando sobre una plataforma y, debajo, cuatro opciones: Rayo, Bruma, Trueno y Jade. Cada una muestra su nombre y una muestra de sus colores.
 
 - Con el ratón: haz clic en la opción que quieras.
 - Con el teclado: usa las flechas izquierda y derecha para pasar de un coche a otro. Al llegar al último, vuelves al primero.
 - La opción elegida se ve resaltada y es la que gira en la plataforma. Si vienes del menú, está elegido el primero; si vienes de «Elegir otra carrera», el de tu última carrera.
-- «Siguiente» (o Intro) guarda el coche y pasa a elegir circuito (ver «Elegir circuito y vueltas»).
-- «Volver» te lleva de nuevo al menú. Al volver al menú, la elección se borra: si vuelves a pulsar «Empezar», parte otra vez del coche por defecto (el primero).
+- «Siguiente» (o Intro) guarda el coche y pasa a elegir circuito (ver «Elegir circuito y vueltas») o, en Contrarreloj, ruta (ver «Elegir ruta»).
+- «Volver» te lleva de nuevo a elegir el modo. Si desde ahí vuelves al menú, la elección se borra: al pulsar otra vez «Empezar», parte del modo y el coche por defecto («Circuito» y el primer coche).
 
-Los cuatro coches se distinguen por el color y la forma (cabina, franja y alerón), pero **se conducen exactamente igual**: la misma velocidad, aceleración y giro. Elegir uno u otro es solo cuestión de gusto. Los nombres y el aspecto son provisionales y pueden cambiar.
+Los cuatro coches se distinguen por el color y la forma (cabina, franja y alerón), pero **se conducen exactamente igual**: la misma velocidad, aceleración y giro, en los dos modos. Elegir uno u otro es solo cuestión de gusto. Los nombres y el aspecto son provisionales y pueden cambiar.
 
 ## Elegir circuito y vueltas
 
@@ -61,16 +78,194 @@ En la misma pantalla, bajo los circuitos, aparece «Vueltas» con cuatro opcione
 
 La vuelta preseleccionada puede cambiar tras probar el juego.
 
+## Elegir ruta
+
+Solo en modo Contrarreloj. Tras elegir coche y pulsar «Siguiente» aparece «Elige tu ruta», con cuatro opciones. Cada una muestra su nombre, su dificultad, su longitud de la salida a la meta y su número de tramos. Aquí no se eligen vueltas: la ruta se recorre una sola vez.
+
+| Ruta | Dificultad | Longitud | Tramos |
+|---|---|---|---|
+| Bahía | Muy fácil | 4856 m | 5 |
+| Pinar | Fácil | 4510 m | 5 |
+| Acantilado | Medio | 3666 m | 5 |
+| Cumbre | Difícil | 3412 m | 5 |
+
+- Con el ratón: haz clic en la ruta que quieras.
+- Con el teclado: usa las flechas izquierda y derecha para pasar de una a otra.
+- La opción elegida se ve resaltada. Si vienes del menú, está elegida «Bahía»; con «Elegir otra carrera», la de tu última partida.
+- «Siguiente» (o Intro) pasa al resumen (ver «Resumen y salida»).
+- «Volver» te lleva de nuevo a elegir coche.
+
+Cada ruta tiene su propio trazado. Cuanto más difícil, más estrecha es la carretera y más curvas tiene; el coche no influye. Los nombres, las longitudes y el número de tramos son provisionales y pueden cambiar.
+
 ## Resumen y salida
 
-Tras pulsar «Siguiente» en la pantalla del circuito aparece «Tu carrera», un resumen con lo que has elegido: el coche, el circuito, su dificultad y las vueltas.
+Tras pulsar «Siguiente» en la pantalla del circuito o de la ruta aparece «Tu carrera», un resumen con lo que has elegido: el modo, el coche, el circuito o la ruta, su dificultad y, solo en modo Circuito, las vueltas.
 
-- «¡A correr!» (o Intro) empieza la carrera con exactamente esa configuración. Verás el circuito con tu coche en la parrilla, visto desde una cámara situada detrás, junto a los coches de tus nueve rivales (ver «Parrilla y rivales»), y enseguida la cuenta atrás (ver «Salida y cronómetro»). Está seleccionado al abrirse el resumen.
-- «Volver» retrocede un paso: del resumen al circuito y las vueltas, y de ahí al coche. Cada paso conserva lo que habías elegido, así que puedes cambiar el coche, el circuito o las vueltas y avanzar de nuevo.
+- «¡A correr!» (o Intro) empieza la partida con exactamente esa configuración. En modo Circuito verás el circuito con tu coche en la parrilla, visto desde una cámara situada detrás, junto a los coches de tus nueve rivales (ver «Parrilla y rivales»), y enseguida la cuenta atrás (ver «Salida y cronómetro»). En Contrarreloj verás tu coche solo en la salida de la ruta (ver «Modo Contrarreloj»). Está seleccionado al abrirse el resumen.
+- «Volver» retrocede un paso: del resumen al circuito y las vueltas (o a la ruta), de ahí al coche y de ahí al modo. Cada paso conserva lo que habías elegido, así que puedes cambiar cualquier cosa y avanzar de nuevo.
 - Con el ratón, haz clic en los botones. Con el teclado, Tab cambia de botón e Intro o Espacio lo pulsa.
 - Mantener Intro pulsada no se salta pasos.
 
-Puedes jugar cualquiera de las 64 combinaciones de 4 coches, 4 circuitos y 4 duraciones (1, 3, 5 o 10 vueltas).
+En modo Circuito puedes jugar cualquiera de las 64 combinaciones de 4 coches, 4 circuitos y 4 duraciones (1, 3, 5 o 10 vueltas). En Contrarreloj, cualquiera de las 16 combinaciones de 4 coches y 4 rutas.
+
+## Modo Contrarreloj
+
+El modo Contrarreloj está en desarrollo. Ya tiene reloj, final, marcadores en pantalla, minimapa, tráfico con el que se puede chocar, puntos y resultados. Ya tiene el nuevo paisaje soleado y costero, que cambia en cada tramo (ver «Paisaje»), más sensación de velocidad (ver «Sensación de velocidad») y las pantallas con aspecto arcade retro (ver «Aspecto de las pantallas»).
+
+- Corres solo: no hay rivales ni posiciones. Por la carretera circulan otros coches, pero no compiten contigo (ver «Tráfico»).
+- Cada ruta es abierta: la salida y la meta están en sitios distintos. No se dan vueltas.
+- La ruta está dividida en 5 tramos por 4 puntos de control. Se ven en la carretera como arcos naranjas con una franja en el suelo. La meta es un arco con una pancarta y una franja a cuadros.
+- Antes de salir hay la misma cuenta atrás 3, 2, 1 que en los circuitos (ver «Salida y cronómetro»). Durante la cuenta atrás el coche no se mueve.
+- Se conduce igual que en los circuitos (ver «Controles»). Salirte de la calzada te frena (ver «Salirse de la calzada»), y el muro exterior y los obstáculos son sólidos (ver «Muro y obstáculos»). El tráfico también es sólido (ver «Choques con el tráfico»). Un golpe fuerte destruye tu coche, que reaparece en la carretera a los 3 segundos (ver «Coche destruido»).
+- Tienes que llegar a la meta antes de que se acabe el tiempo (ver «Reloj de la contrarreloj»).
+- En pantalla ves el tiempo que te queda, el tramo en el que vas, el tiempo total, tus puntos, la velocidad y un minimapa de la ruta (ver «Información en pantalla en contrarreloj»).
+- Puedes pausar con Esc o P (ver «Pausa»). «Reiniciar» te devuelve a la salida con una nueva cuenta atrás y el reloj lleno de nuevo, y «Abandonar» te lleva al menú.
+
+### Reloj de la contrarreloj
+
+Cuando termina la cuenta atrás, empiezas con un tiempo que depende de la ruta. Ese tiempo baja mientras conduces. Cada punto de control que cruzas te da tiempo extra.
+
+| Ruta | Tiempo al salir | Tiempo extra por punto de control |
+|---|---|---|
+| Bahía | 75 s | +30 s |
+| Pinar | 65 s | +25 s |
+| Acantilado | 60 s | +20 s |
+| Cumbre | 55 s | +18 s |
+
+- Durante la cuenta atrás el reloj no baja.
+- El reloj sigue bajando mientras tu coche está destruido, así que cada accidente te cuesta tiempo.
+- En pausa el reloj se para. Al reanudar sigue donde estaba (ver «Pausa»).
+- Tienes que cruzar los puntos de control en orden. Cada uno da tiempo extra solo la primera vez que lo cruzas hacia delante.
+- Volver a cruzar un punto de control, cruzarlo marcha atrás o saltártelo no da tiempo.
+- Al ganar tiempo ves arriba, justo debajo del tiempo que te queda y donde sale la cuenta atrás, un aviso como «Checkpoint +30 s» durante un segundo y medio, y oyes un pitido agudo (ver «Sonido»).
+- Nunca puedes tener más de 99 segundos. Si el tiempo extra te haría pasar de ahí, lo que sobra se pierde.
+- La meta no da tiempo extra: termina la ruta.
+
+El tiempo que te queda se ve arriba en el centro mientras conduces (ver «Información en pantalla en contrarreloj»). Los tiempos de cada ruta, el tiempo extra y el máximo de 99 segundos son valores iniciales y pueden cambiar tras probar el juego.
+
+### Información en pantalla en contrarreloj
+
+Desde la cuenta atrás ves estos datos:
+
+| Dato | Dónde | Ejemplo |
+|---|---|---|
+| El tiempo que te queda (ver «Reloj de la contrarreloj») | Arriba en el centro, en grande | Tiempo 75,0 s |
+| Tus puntos (ver «Puntos en contrarreloj») | Arriba a la izquierda | Puntos 200 (provisional) |
+| El tramo en el que vas y el total de tramos | Debajo de los puntos | Tramo 1/5 |
+| El tiempo total desde la salida (ver «Fin de la contrarreloj») | Debajo del tramo | Total 00:12.34 |
+| La velocidad de tu coche | Abajo a la derecha | 120 km/h |
+
+- El tiempo que te queda es el dato más grande de la pantalla. Se muestra con una décima y nunca enseña más tiempo del que tienes de verdad.
+- Cuando quedan menos de 10 segundos, el tiempo se pone en rojo, con marco blanco, y late para avisarte. Si tu ordenador tiene activada la opción de reducir el movimiento, solo cambian los colores.
+- El tramo empieza en «Tramo 1/5» y sube uno cada vez que un punto de control te da tiempo extra. Al cruzar el último punto de control pasa a «Tramo 5/5». Volver a cruzar un punto de control, cruzarlo marcha atrás o saltártelo no lo hace subir.
+- El tiempo total no cuenta la pausa, pero sí el tiempo con el coche destruido.
+- Los puntos empiezan en «Puntos 0». Suben con cada tramo completado y bajan cada vez que tu coche queda destruido. Llevan «(provisional)» porque la bonificación por el tiempo que te sobra solo se suma al final (ver «Puntos en contrarreloj»).
+- No hay posición, diferencia con el líder ni vueltas, porque corres solo.
+- El aviso «Checkpoint +30 s» sale arriba, justo debajo del tiempo que te queda, en el mismo sitio que la cuenta atrás. Queda en la parte alta de la pantalla, así que no tapa tu coche ni la carretera de delante, ni tampoco el tiempo que te queda, tus datos o el minimapa. Su tamaño se ajusta a la ventana para que se vea entero.
+- Todos estos datos y el minimapa cambian de tamaño con la ventana, igual que en modo Circuito (ver «Tamaño de los datos en pantalla»).
+
+**Minimapa de la ruta:** arriba a la derecha ves la ruta entera, de la salida a la meta, sin cortes.
+
+- Cada punto de control es una raya blanca que cruza la carretera.
+- La meta es una raya rosa, más gruesa.
+- Tu coche es el punto amarillo con borde oscuro. No hay más coches en el mapa: el tráfico no sale.
+- El mapa no distingue los puntos de control que ya has cruzado de los que te faltan.
+- Por lo demás funciona como el de los circuitos (ver «Minimapa»).
+
+El aviso de los 10 segundos, los textos y los colores son valores iniciales y pueden cambiar tras probar el juego.
+
+### Tráfico
+
+En las cuatro rutas circulan otros coches por la carretera: turismos y furgonetas de varios colores. Tienes que esquivarlos.
+
+- Van en tu mismo sentido y más despacio que tu coche a toda velocidad. Cada uno lleva su propia velocidad.
+- Circulan por carriles y de vez en cuando cambian de carril.
+- Siempre dejan un hueco por el que puedes pasar: nunca cierran toda la carretera.
+- Cuanto más difícil es la ruta, más tráfico hay. Bahía tiene poco y Cumbre, bastante más.
+- Ya hay coches en la carretera al empezar, aunque los primeros metros tras la salida están libres. Durante la cuenta atrás no se mueven.
+- Los coches nuevos aparecen a lo lejos o fuera de la pantalla, nunca de golpe delante de ti. En las rutas, el fondo de la carretera se pierde en una neblina del mismo color que el horizonte, y los coches salen poco a poco de ella.
+- El tráfico no es un rival: no tiene nombre ni posición, y no sale en los marcadores, en el minimapa ni en los resultados.
+- En pausa el tráfico se queda quieto y al reanudar sigue donde estaba (ver «Pausa»).
+- Al reiniciar o repetir la ruta, el tráfico vuelve a empezar.
+- En modo Circuito no hay tráfico ni neblina.
+
+La cantidad de tráfico, su velocidad y la distancia de la neblina son valores iniciales y pueden cambiar tras probar el juego.
+
+### Choques con el tráfico
+
+Los coches de tráfico son sólidos: tu coche no los atraviesa. Chocar con ellos funciona igual que chocar con un rival en los circuitos (ver «Choques entre coches» y «Golpes y daños»).
+
+- **Golpe leve:** pierdes velocidad y tu coche queda con marcas, pero sigues conduciendo. El coche de tráfico sale empujado o frenado y luego vuelve poco a poco a su carril y a su velocidad. Los coches de tráfico no quedan con marcas.
+- **Golpe fuerte:** tu coche y el de tráfico quedan destruidos, con piezas, chispas, humo y explosión (ver «Cómo se ve la destrucción»).
+- El coche de tráfico no frena ni se aparta para evitarte: eres tú quien tiene que esquivarlo.
+- Los coches de tráfico también chocan entre sí.
+
+**Si tu coche queda destruido:**
+
+- No puedes conducir durante 3 segundos (ver «Coche destruido»).
+- El reloj sigue bajando todo ese tiempo. Si llega a cero antes de que reaparezcas, la partida termina con «Tiempo agotado».
+- En pausa se paran el reloj y la espera.
+- Reapareces sobre la carretera, junto al último punto en el que tu avance contaba, mirando hacia la meta y lejos del tráfico y de los restos (ver «Reaparición»). Después parpadeas unos 2 segundos protegido (ver «Protección tras reaparecer»).
+- Conservas el tramo, los puntos de control ya cruzados, el tiempo total y las penalizaciones. Reaparecer no te da tiempo ni tramos.
+
+**Restos del tráfico:**
+
+- Un coche de tráfico destruido se queda en la carretera, aplastado y casi negro, mientras lo ves. Sus restos no son sólidos: puedes pasar a través de ellos.
+- Cuando ya no los ves, los restos desaparecen.
+- Más adelante llegan otros coches para sustituirlo, siempre fuera de tu vista y nunca encima del accidente.
+
+**Puntos:** golpear o destruir tráfico no da ni quita puntos. Solo cuenta como accidente que tu coche quede destruido (ver «Puntos en contrarreloj»).
+
+Los golpes con el tráfico se oyen como los choques con los rivales, más bajos cuanto más lejos están (ver «Sonido»). La fuerza de los golpes y el umbral del golpe fuerte son los de los circuitos; son valores iniciales y pueden cambiar tras probar el juego.
+
+### Fin de la contrarreloj
+
+La partida termina de una de estas dos formas:
+
+- **Ruta completada:** cruzas la meta después de pasar por los 4 puntos de control, en orden, y te queda tiempo. Si cruzas la meta sin haberlos pasado todos, no cuenta y sigues conduciendo.
+- **Tiempo agotado:** el reloj llega a cero antes de que llegues a la meta.
+
+En los dos casos tus flechas dejan de controlar el coche, que rueda un poco por inercia y se detiene. Tus puntos quedan cerrados en ese momento: lo que pase mientras el coche rueda ya no cuenta. Entonces se abre la pantalla de resultados con el título «Contrarreloj terminada». Muestra:
+
+- El final de tu partida, destacado: «Ruta completada» o «Tiempo agotado».
+- **Tiempo total:** lo que has tardado desde la salida, en minutos, segundos y centésimas (00:12.34). No cuenta el tiempo en pausa, pero sí el que pasaste con el coche destruido. Si se agota el tiempo, es justo el momento en que el reloj llegó a cero.
+- **Tramos completados:** los tramos que has terminado sobre el total, por ejemplo «5/5» si completas la ruta o «1/5» si se agota el tiempo tras el primer punto de control.
+- **Distancia recorrida:** lo que has avanzado por la ruta desde la salida, en kilómetros con dos decimales (por ejemplo, «1,25 km»). Solo cuenta el avance hacia la meta: ir marcha atrás, hacer eses o volver a pasar por donde ya estuviste no la aumenta. Nunca pasa de la longitud de la ruta.
+- **Tus puntos:** el total y de dónde sale (ver «Puntos en contrarreloj»).
+
+No hay ganador, puesto, clasificación, tiempos estimados ni puntos provisionales, porque corres solo. Tiene los mismos tres botones que en los circuitos: «Repetir», «Elegir otra carrera» y «Menú» (ver «Fin de carrera y resultados»).
+
+- **Repetir:** vuelves a la salida de la misma ruta con el mismo coche. Todo empieza de cero: el reloj lleno, los tramos, el tiempo total, la distancia, los daños, el tráfico y los puntos.
+- **Elegir otra carrera:** vuelves a la elección del modo, sin recargar la página, con tu elección anterior marcada. La partida nueva empieza de cero.
+
+### Puntos en contrarreloj
+
+Tus puntos salen de sumar los puntos por tramos y la bonificación por tiempo restante, y restar los accidentes:
+
+| Componente | Puntos |
+|---|---|
+| Cada tramo completado | +100 |
+| Cada segundo entero que te queda al completar la ruta | +5 |
+| Cada vez que tu coche queda destruido | −10 |
+
+- Un tramo se completa al cruzar su punto de control, en orden, la primera vez. El último tramo se completa al cruzar la meta. Volver a cruzar un punto de control, cruzarlo marcha atrás o saltártelo no suma.
+- La bonificación por tiempo restante solo se da si completas la ruta. Cuenta los segundos enteros: si te quedan 12,9 s, sumas 12 × 5 = 60 puntos. Con «Tiempo agotado» vale 0.
+- Cada destrucción de tu coche resta 10 puntos una sola vez, también si chocas contra el tráfico.
+- Esquivar, golpear o destruir tráfico no da ni quita puntos.
+- El total puede ser negativo.
+
+Durante la partida, el marcador muestra los tramos menos los accidentes, con «(provisional)» (por ejemplo, «Puntos 190 (provisional)»). La bonificación por tiempo se suma al terminar.
+
+En los resultados, el apartado «Tus puntos» muestra cada componente y el total, por ejemplo:
+
+| Concepto | Puntos |
+|---|---|
+| Tramos (5) | +500 |
+| Tiempo restante (12 s) | +60 |
+| Accidentes (1) | -10 |
+| Total | 550 |
+
+Un componente que vale 0 se muestra sin signo, como en los circuitos. Los puntos por tramo, la bonificación por segundo y la penalización son valores iniciales y pueden cambiar tras probar el juego.
 
 ## Parrilla y rivales
 
@@ -117,7 +312,7 @@ Cómo se conduce:
 - El coche solo gira cuando se mueve. A mucha velocidad gira un poco menos.
 - La marcha atrás solo se activa si pulsas abajo con el coche parado. Si frenas en marcha y mantienes la flecha, el coche se queda parado: suelta y vuelve a pulsar para ir marcha atrás.
 - Si pulsas arriba y abajo a la vez, gana el freno.
-- La cámara acompaña al coche y se mantiene detrás al girar.
+- La cámara acompaña al coche y se mantiene detrás al girar. A mucha velocidad la vista se abre un poco y la cámara se balancea suavemente (ver «Sensación de velocidad»).
 
 No puedes conducir hasta la señal de salida. Puedes chocar con el muro y los obstáculos (ver «Muro y obstáculos») y con los demás coches (ver «Choques entre coches»), y los golpes dejan daños (ver «Golpes y daños»). Un golpe fuerte destruye tu coche y las flechas dejan de responder hasta que reaparece, 3 segundos después (ver «Coche destruido»). Los valores de conducción (velocidad máxima, aceleración, giro) son iniciales y pueden cambiar tras probarlos.
 
@@ -125,7 +320,7 @@ No puedes conducir hasta la señal de salida. Puedes chocar con el muro y los ob
 
 Durante la carrera, pulsa **Esc** o **P** para pararlo todo. Aparece el menú «Pausa» con tres botones, «Reanudar», «Reiniciar» y «Abandonar», y la carrera se sigue viendo detrás, oscurecida.
 
-- Se detienen los diez coches, el cronómetro, las esperas de los coches destruidos, la protección tras reaparecer, los efectos y los plazos de los puntos extra.
+- Se detienen los diez coches, el cronómetro, las esperas de los coches destruidos, la protección tras reaparecer, los efectos y los plazos de los puntos extra. En Contrarreloj también se para el reloj de tiempo restante (ver «Reloj de la contrarreloj») y se queda quieto el tráfico (ver «Tráfico»).
 - Las flechas no mueven tu coche mientras dura la pausa.
 - Para elegir una opción, haz clic en ella. Con el teclado, Tab pasa de un botón a otro e Intro o Espacio pulsa el seleccionado. «Reanudar» está seleccionado al abrirse el menú.
 - Para seguir, usa «Reanudar» o vuelve a pulsar Esc o P.
@@ -137,6 +332,7 @@ Durante la carrera, pulsa **Esc** o **P** para pararlo todo. Aparece el menú «
 - Las combinaciones con Ctrl, Alt o la tecla Meta (por ejemplo, Ctrl+P) no pausan: siguen siendo atajos del navegador.
 - El juego no abre el menú de pausa por su cuenta al cambiar de pestaña o de ventana.
 - En pausa no se oye nada. Al reanudar vuelve el sonido (ver «Sonido»).
+- En pausa la cámara se queda quieta: no vibra ni cambia la vista (ver «Sensación de velocidad»).
 
 ### Reiniciar o abandonar
 
@@ -190,6 +386,84 @@ Para volver a la pista, gira y sigue. Si te quedas atascado de frente, suelta la
 - Los golpes dejan daños en el coche (ver «Golpes y daños»), y uno fuerte lo destruye (ver «Coche destruido»). Solo restan puntos si el golpe destruye tu coche (ver «Puntos»). Los golpes se oyen (ver «Sonido»).
 
 La forma de los obstáculos, su posición y la fuerza del rebote son iniciales y pueden cambiar tras probar el juego.
+
+## Paisaje
+
+Los cuatro circuitos y las cuatro rutas tienen un aspecto arcade, soleado y costero, con colores vivos:
+
+- Un cielo azul, más intenso arriba y más claro en el horizonte, con un sol bajo y brillante. Lo ves cuando vas en su dirección.
+- Hierba alrededor de la carretera, una playa y una orilla que baja hasta el mar. El mar llega hasta el horizonte.
+- Palmeras y arbustos.
+
+En los circuitos, la playa, el mar y la vegetación están por fuera del muro exterior. En las rutas, el mar se ve a los lados de la carretera y la neblina lejana tiene el mismo color que el horizonte, así que se funde con él (ver «Tráfico»).
+
+### Paisaje de cada tramo en las rutas
+
+En Contrarreloj, cada tramo de la ruta tiene su propio paisaje, con su color de suelo y su decoración. Hay siete paisajes:
+
+| Paisaje | Qué ves |
+|---|---|
+| Playa de palmeras | Hierba verde y palmeras. |
+| Dunas | Suelo dorado con matas secas. |
+| Pueblo costero | Suelo color teja y casas blancas con tejado azul, de cara a la carretera. |
+| Pinar | Hierba verde oscura y pinos. |
+| Acantilado | Tierra roja con peñas. |
+| Pradera | Hierba verde clara y cipreses. |
+| Lavanda | Hierba verde y matas moradas. |
+
+Cada ruta tiene su propia combinación, del primer tramo al último:
+
+| Ruta | Tramo 1 | Tramo 2 | Tramo 3 | Tramo 4 | Tramo 5 |
+|---|---|---|---|---|---|
+| Bahía | Playa de palmeras | Pueblo costero | Dunas | Playa de palmeras | Pradera |
+| Pinar | Pinar | Pradera | Pinar | Lavanda | Pueblo costero |
+| Acantilado | Acantilado | Playa de palmeras | Acantilado | Pinar | Dunas |
+| Cumbre | Pinar | Acantilado | Lavanda | Acantilado | Pradera |
+
+- Dos tramos seguidos siempre tienen paisajes distintos.
+- El cambio es gradual: empieza unos 40 m antes de cada punto de control (el arco naranja) y termina unos 40 m después. Nada aparece de golpe delante del coche.
+- El cielo, el sol, el mar y la neblina son iguales en toda la ruta.
+- En algunas zonas donde la carretera pasa cerca de otro tramo, sobre todo en Cumbre, puede verse a lo lejos un borde entre dos suelos de color distinto.
+- Los circuitos no cambian de paisaje: se ven como se describe arriba.
+
+### Solo decoración
+
+- El paisaje es solo decoración. Las palmeras, los arbustos, los pinos, los cipreses, las casas y las peñas del paisaje no son sólidos: no puedes chocar con ellos y no tapan la carretera.
+- Los trazados, el muro, los obstáculos y la dificultad son los mismos de siempre.
+- Si en una ruta te alejas mucho de la carretera, verás tu coche sobre la orilla o el mar. Es solo lo que se ve: no cambia nada de la partida.
+
+Los colores, las decoraciones, el reparto de paisajes y la posición del sol pueden cambiar.
+
+## Sensación de velocidad
+
+En los cuatro circuitos y las cuatro rutas, varios detalles te ayudan a notar lo rápido que vas:
+
+- **Bordillo y línea central:** a los dos lados de la carretera hay un bordillo de bloques rojos y blancos, y por el centro, una línea blanca discontinua. Cuanto más rápido vas, más deprisa pasan bajo tu coche.
+- **La vista se abre:** al acelerar, la imagen se abre poco a poco y ves un poco más a los lados. Al frenar vuelve a cerrarse. El cambio es suave, sin saltos. Parado, la vista es la de siempre.
+- **Vibración:** a partir del 85 % de la velocidad máxima, la cámara se balancea un poco, de forma suave y lenta, sin temblar. Cuanto más cerca de la velocidad máxima, más se nota. La imagen no gira: el horizonte y el paisaje lejano se quedan quietos. El marcador y el minimapa no se mueven. Estos valores pueden cambiar tras probarlos.
+
+Qué no cambia:
+
+- Tu coche se conduce igual que antes: la velocidad máxima, la aceleración y el giro son los mismos, y los cuatro coches siguen siendo iguales.
+- El bordillo y la línea central son pintura en el suelo: no se choca con ellos y no frenan.
+- En pausa, la cámara se queda quieta: ni vibra ni cambia la vista (ver «Pausa»).
+- Cada carrera nueva empieza con la vista de siempre.
+
+## Aspecto de las pantallas
+
+En los dos modos, todas las pantallas tienen el mismo aspecto arcade retro: el menú, la elección de modo, coche, circuito y vueltas o ruta, el resumen, la cuenta atrás, los datos en pantalla, el minimapa, la pausa, los resultados y el aviso de navegador sin gráficos 3D.
+
+- **Títulos:** letra gruesa, inclinada y en mayúsculas, amarilla, con una sombra roja y otra oscura.
+- **Botones:** rojos con marco amarillo. El botón seleccionado, o con el ratón encima, se vuelve naranja con texto oscuro. En la selección, la opción elegida también es roja con marco amarillo.
+- **Datos en pantalla:** cada dato va en una placa de color índigo oscuro con una franja amarilla a la izquierda. Los números usan una letra en la que todas las cifras ocupan lo mismo, como en un marcador, así que no bailan al cambiar. Las placas y el minimapa cambian de tamaño con la ventana (ver «Tamaño de los datos en pantalla»).
+- **Marcos:** la velocidad, el minimapa, el tiempo que te queda en Contrarreloj, la cuenta atrás, la clasificación y el resumen llevan un marco amarillo.
+- **Cuenta atrás y aviso de punto de control:** salen arriba, en el centro, en la parte alta de la pantalla, para no tapar tu coche ni la carretera (ver «Salida y cronómetro» y «Reloj de la contrarreloj»).
+
+Lo que muestra cada pantalla no cambia: los mismos datos, textos y botones de antes.
+
+El juego usa las letras que ya tiene tu ordenador. Por eso el aspecto puede variar algo de un equipo a otro, aunque todo se lee igual de bien. Los colores, las letras y los marcos pueden cambiar tras probar el juego.
+
+Cuánto se abre la vista, cuánto vibra la cámara y los colores de las marcas son valores iniciales y pueden cambiar tras probar el juego.
 
 ## Choques entre coches
 
@@ -309,7 +583,7 @@ Los tiempos de espera y de protección, la forma de elegir el sitio (incluida la
 
 ## Información en pantalla
 
-Durante la carrera, incluida la cuenta atrás, ves seis datos y el mapa del circuito (ver «Minimapa»):
+Durante la carrera, incluida la cuenta atrás, ves seis datos y el mapa del circuito (ver «Minimapa»). En Contrarreloj los datos son otros (ver «Información en pantalla en contrarreloj»).
 
 | Dato | Dónde | Ejemplo |
 |---|---|---|
@@ -397,6 +671,20 @@ No se muestra la diferencia con los demás pilotos.
 
 La disposición, la unidad, el formato y el aspecto de estos datos, y la forma de calcular y suavizar la diferencia con el líder, pueden cambiar tras probar el juego.
 
+### Tamaño de los datos en pantalla
+
+En los dos modos, todos los datos en pantalla y el minimapa cambian de tamaño con la ventana, todos a la vez y en la misma proporción. Esto incluye la cuenta atrás y el aviso «Checkpoint +N s».
+
+- Si haces la ventana más pequeña, también durante la partida, los datos se hacen más pequeños. Si la haces más grande, crecen.
+- Desde una ventana de 720×405 los datos no se montan unos sobre otros ni sobre el minimapa, aunque marquen cifras largas (por ejemplo, «Pos 10/10», «Vuelta 10/10» o puntos negativos). Vale para pantallas panorámicas, 16:10, 4:3 y 5:4.
+- En ventanas más pequeñas que 720×405, los datos dejan de encoger y pueden montarse unos sobre otros.
+- En una pantalla muy ancha (por ejemplo, 2560×1080), los datos miden lo mismo que en una de 1920×1080: no crecen más de la cuenta.
+- En pantallas 4:3 y 5:4 (por ejemplo, 1280×1024 o 1024×768) los datos y el minimapa se ven algo más pequeños que en una panorámica del mismo alto.
+- El tamaño de letra que elijas en tu navegador y el zoom (Ctrl +) no agrandan los datos en pantalla. Sí afectan a los menús, la pausa y los resultados.
+- Lo que muestran no cambia: los mismos datos, textos y colores.
+
+Los tamaños pueden cambiar tras probar el juego.
+
 ## Minimapa
 
 Arriba a la derecha hay un mapa pequeño que flota sobre la escena. Muestra el circuito entero y dónde está cada uno de los diez coches.
@@ -409,13 +697,17 @@ Arriba a la derecha hay un mapa pequeño que flota sobre la escena. Muestra el c
 - Cuando varios coches van muy juntos, por ejemplo en la parrilla, los puntos se tapan entre sí y puede que no distingas los diez.
 - No se dibujan la línea de meta, el muro ni los obstáculos.
 - Se ve desde la parrilla, durante la cuenta atrás y la carrera. Desaparece al salir los resultados.
-- Cambia de tamaño según la ventana. Se ha comprobado en 1280×720, 1366×768, 1440×900, 1920×1080, 2560×1440 y 2560×1080: siempre queda arriba a la derecha, con el circuito entero y sin tapar los datos. En ventanas más pequeñas que 1280×720 no está garantizado.
+- Cambia de tamaño con la ventana, en la misma proporción que los datos en pantalla (ver «Tamaño de los datos en pantalla»). Siempre queda arriba a la derecha, con el circuito entero. Desde una ventana de 720×405 no tapa los datos ni ellos lo tapan a él; en ventanas más pequeñas no está garantizado.
+
+En Contrarreloj el minimapa muestra la ruta, sus puntos de control y la meta, y solo tu coche (ver «Información en pantalla en contrarreloj»).
 
 El tamaño, los colores y la orientación pueden cambiar tras probar el juego.
 
 ## Salida y cronómetro
 
 Al pulsar «¡A correr!», tu coche espera en la parrilla con los de los rivales y aparece en pantalla una cuenta atrás: 3, 2, 1. Cada número dura un segundo. Después se muestra «¡YA!» durante un segundo y ya puedes conducir.
+
+La cuenta atrás sale arriba, en el centro, en letra grande amarilla dentro de un marco. Queda en la parte alta de la pantalla, así que no tapa tu coche ni la carretera. Sale en el mismo sitio en los dos modos: en Contrarreloj, justo debajo del tiempo que te queda. Su tamaño se ajusta a la ventana. La posición y el tamaño pueden cambiar tras probar el juego.
 
 - Durante la cuenta atrás ningún coche se mueve, aunque pulses las flechas. Si mantienes una flecha pulsada, el coche responde en cuanto se da la salida.
 - Arriba a la izquierda, bajo la posición, los puntos, la diferencia con el líder y la vuelta, hay un cronómetro con formato minutos:segundos.centésimas (por ejemplo, 00:12.34). Marca 00:00.00 durante la cuenta atrás y empieza a contar en la señal de salida.
@@ -429,11 +721,13 @@ El juego tiene efectos de sonido y no tiene música. En el menú, en la selecci�
 
 - **Cuenta atrás:** un pitido con cada número: 3, 2 y 1.
 - **Salida:** un pitido más agudo y largo, a la vez que aparece «¡YA!».
+- **Punto de control en Contrarreloj:** un pitido agudo y corto cada vez que ganas tiempo extra (ver «Reloj de la contrarreloj»).
 - **Motor:** desde la señal de salida oyes el motor de tu coche, también cuando está parado. Su tono y su volumen suben al ir más rápido y bajan al frenar. Los motores de los rivales no se oyen.
 - **Derrape:** tu coche chirría al girar con fuerza a mucha velocidad (desde unos 100 km/h) o cuando un golpe lo desplaza con fuerza de costado. Suena mientras dura el derrape. Los derrapes de los rivales no se oyen.
 - **Golpes:** suenan los choques contra otros coches, el muro y los obstáculos. Cuanto más rápido es el impacto, más fuerte suena. El golpe fuerte suena además más grave y largo. Un contacto muy suave no suena.
 - **Explosión:** cada coche destruido, tuyo o rival, suena con una explosión, una sola vez por accidente. Por eso un golpe fuerte se oye junto con la explosión.
 - **Rivales:** sus golpes y explosiones suenan más bajos cuanto más lejos están de ti. Muy lejos (desde unos 180 m) no se oyen.
+- **Tráfico:** en Contrarreloj, los golpes y las explosiones de los coches de tráfico suenan igual que los de los rivales, también según lo lejos que estén.
 - **Coche destruido:** tu motor calla hasta que reapareces.
 - **Coche protegido:** mientras parpadea tras reaparecer no se destruye, así que un golpe fuerte le suena como uno leve y sin explosión.
 - **Pausa:** todo calla. Al reanudar vuelve el motor, y el derrape si tu coche sigue derrapando. Los golpes y explosiones que sonaban al pausar no se repiten. Puede oírse el resto del final de un derrape o del pitido de salida, si pausas justo entonces.
@@ -488,9 +782,10 @@ Si la ventana es baja y no cabe todo, puedes desplazar la pantalla. Con los tama
 ### Legibilidad en pantallas de escritorio
 
 - Los textos de los datos de carrera, la pausa, los resultados y los botones tienen fondo oscuro y buen contraste, también cuando detrás hay zonas claras de la escena.
-- La cuenta atrás y «¡YA!» llevan su propio fondo oscuro. Si pausas durante «¡YA!», la señal se oculta mientras dura la pausa y vuelve al reanudar, si le quedaba tiempo.
+- La cuenta atrás y «¡YA!» llevan su propio fondo oscuro, con marco amarillo. Si pausas durante «¡YA!», la señal se oculta mientras dura la pausa y vuelve al reanudar, si le quedaba tiempo.
 - El botón seleccionado, o con el ratón encima, es naranja con texto oscuro.
-- En pantallas de más de 1080 píxeles de alto (por ejemplo, 2560×1440), la letra crece para no quedar pequeña. En ventanas más bajas no cambia.
+- En los menús, la pausa y los resultados, la letra crece en pantallas de más de 1080 píxeles de alto (por ejemplo, 2560×1440) para no quedar pequeña. En ventanas más bajas no cambia.
+- Los datos que ves mientras conduces y el minimapa siguen otra regla: crecen y encogen con la ventana (ver «Tamaño de los datos en pantalla»).
 - Los colores y tamaños son iniciales y pueden cambiar tras probar el juego.
 
 ### Clasificación de los diez
@@ -542,8 +837,8 @@ Los resultados se fijan en el momento en que se abren. La tabla no cambia despu�
 En la pantalla de resultados hay tres botones: «Repetir», «Elegir otra carrera» y «Menú». Se activan con el ratón o con el teclado (Tab cambia de botón; Intro o Espacio lo pulsa). «Repetir» está seleccionado al abrirse.
 
 - **Repetir:** empieza una carrera nueva con la misma configuración: el mismo coche, el mismo circuito y el mismo número de vueltas. El coche vuelve a la parrilla, hay una nueva cuenta atrás y el cronómetro y las vueltas empiezan de cero. Los daños y los puntos también se ponen a cero. Los rivales vuelven a conducir con pequeñas variaciones.
-- **Elegir otra carrera:** te lleva directamente a elegir coche, sin pasar por el menú ni recargar la página. El coche, el circuito y las vueltas de tu última carrera siguen marcados, así que puedes cambiar solo lo que quieras. Los pasos son los de siempre: coche, circuito y vueltas, y resumen. La carrera nueva empieza de cero. Si pulsas «Volver» en la pantalla del coche, vas al menú y la selección se borra.
-- **Menú:** vuelve al menú principal sin recargar la página. No se conserva nada de la carrera anterior. La selección se borra: si vuelves a empezar sin recargar, el coche, el circuito y las vueltas parten de nuevo de sus valores por defecto (primer coche, «Ribera» y 1 vuelta).
+- **Elegir otra carrera:** te lleva directamente a elegir el modo, sin pasar por el menú ni recargar la página. El modo, el coche, el circuito y las vueltas de tu última carrera siguen marcados, así que puedes cambiar solo lo que quieras. Los pasos son los de siempre: modo, coche, circuito y vueltas (o ruta), y resumen. La carrera nueva empieza de cero. Si pulsas «Volver» en la pantalla del modo, vas al menú y la selección se borra.
+- **Menú:** vuelve al menú principal sin recargar la página. No se conserva nada de la carrera anterior. La selección se borra: si vuelves a empezar sin recargar, todo parte de nuevo de sus valores por defecto («Circuito», primer coche, «Ribera» y 1 vuelta, y «Bahía» en Contrarreloj).
 
 Mantener Intro pulsada sobre «Menú» o «Elegir otra carrera» no salta a la pantalla siguiente.
 
@@ -551,6 +846,10 @@ El juego no guarda nada: si recargas la página, vuelves al menú y no queda nin
 
 ## Qué falta
 
-Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto, la clasificación de los diez con sus puntos y el desglose de los tuyos, y la carrera se puede pausar, reiniciar o abandonar, desde los resultados puedes repetirla o elegir otra, y suenan la cuenta atrás, la salida, el motor y los derrapes de tu coche, los choques y las explosiones. Se irán añadiendo en las próximas entregas.
+Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto, la clasificación de los diez con sus puntos y el desglose de los tuyos, y la carrera se puede pausar, reiniciar o abandonar, desde los resultados puedes repetirla o elegir otra, y suenan la cuenta atrás, la salida, el motor y los derrapes de tu coche, los choques y las explosiones.
+
+El modo Contrarreloj ya tiene reloj, tiempo extra en cada punto de control, final al cruzar la meta o al acabarse el tiempo, y en pantalla el tiempo que te queda, el tramo, el tiempo total, la velocidad y el minimapa de la ruta, tráfico que hay que esquivar y con el que se puede chocar, puntos y resultados completos, y se puede pausar, reiniciar y abandonar.
+
+Los circuitos y las rutas ya tienen el paisaje soleado y costero, en las rutas cada tramo tiene su propio paisaje (ver «Paisaje») y la conducción transmite más sensación de velocidad (ver «Sensación de velocidad»). Todas las pantallas tienen ya el aspecto arcade retro (ver «Aspecto de las pantallas»). Con esto, el nuevo estilo visual de la entrega E9 está completo. Falta comprobar que todas las combinaciones de los dos modos funcionan de principio a fin.
 
 Para abrir el juego, mira el [README](../../README.md).

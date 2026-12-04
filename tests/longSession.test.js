@@ -13,6 +13,7 @@ import { ParticipantStatus } from '../src/logic/race.js';
 import { createRaceFromSetup } from '../src/logic/raceSetup.js';
 import { createSeededRandom } from '../src/logic/random.js';
 import { crashable, crashIntoRocks, DT } from './helpers/accidents.js';
+import { GameMode } from '../src/logic/gameMode.js';
 import { openGame } from './helpers/connectedGame.js';
 import { findByClass, withFakeDocument, withFakeWindow } from './helpers/fakeDocument.js';
 import { createdBetween, createHarness, creationMark } from './helpers/sceneHarness.js';
@@ -27,11 +28,11 @@ const circuit = (index) => CONFIG.tracks.circuits[index].id;
 // Cada «elegir otra carrera» y cada abandono pasan a la configuración siguiente, que siempre cambia de
 // circuito. Son cinco: tras diez cambios se vuelve a la primera, así la última carrera es igual que la primera.
 const SETUPS = Object.freeze([
-  { carModelId: car(0), trackId: circuit(0), laps: 1 },
-  { carModelId: car(1), trackId: circuit(1), laps: 1 },
-  { carModelId: car(2), trackId: circuit(2), laps: 1 },
-  { carModelId: car(3), trackId: circuit(3), laps: 1 },
-  { carModelId: car(1), trackId: circuit(1), laps: 3 },
+  { mode: GameMode.CIRCUITO, carModelId: car(0), trackId: circuit(0), laps: 1 },
+  { mode: GameMode.CIRCUITO, carModelId: car(1), trackId: circuit(1), laps: 1 },
+  { mode: GameMode.CIRCUITO, carModelId: car(2), trackId: circuit(2), laps: 1 },
+  { mode: GameMode.CIRCUITO, carModelId: car(3), trackId: circuit(3), laps: 1 },
+  { mode: GameMode.CIRCUITO, carModelId: car(1), trackId: circuit(1), laps: 3 },
 ].map(Object.freeze));
 
 // Cómo termina cada carrera, por turno.

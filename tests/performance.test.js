@@ -1,8 +1,9 @@
 // Rendimiento con diez coches y varios accidentes a la vez (RNF-03, con CA-04 y CA-05): el escenario de medición
 // (`src/dev/perfScenario.js`: circuito difícil, diez participantes y destrucciones simultáneas con semilla fija),
 // el presupuesto de un paso de la lógica derivado del objetivo de FPS, los máximos de partículas y de sonidos de
-// choque, las llamadas de dibujo y el modo de medición de desarrollo, que el build publicado no incluye. Sin
-// navegador: la lógica sola y el juego conectado de `tests/helpers/connectedGame.js`.
+// choque, las llamadas de dibujo y el modo de medición de desarrollo, que el build publicado no incluye. Desde
+// #164 (RNF-10), también el escenario de la contrarreloj: la ruta difícil, la de más tráfico, con el estilo arcade
+// y los efectos. Sin navegador: la lógica sola y el juego conectado de `tests/helpers/connectedGame.js`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -14,20 +15,27 @@ import {
   createAutopilot,
   createCrashSchedule,
   logicStepBudgetMs,
+  perfScenarioMode,
   perfScenarioSetup,
   startPerfScenario,
 } from '../src/dev/perfScenario.js';
+import { GameMode } from '../src/logic/gameMode.js';
 import { GameState, GameStateMachine } from '../src/logic/gameState.js';
 import { ParticipantStatus } from '../src/logic/race.js';
+import { ClockPhase } from '../src/logic/raceClock.js';
 import { RaceSession } from '../src/logic/raceSession.js';
 import { createRaceFromSetup } from '../src/logic/raceSetup.js';
 import { createSeededRandom } from '../src/logic/random.js';
+import { requireRouteDefinition, routeDefinitions } from '../src/logic/routeCatalog.js';
+import { TimeTrialOutcome } from '../src/logic/timeTrialClock.js';
 import { requireTrackDefinition } from '../src/logic/trackCatalog.js';
+import { trafficTargets } from '../src/logic/traffic.js';
 import { DT } from './helpers/accidents.js';
 import { openGame } from './helpers/connectedGame.js';
 import { withFakeDocument, withFakeWindow } from './helpers/fakeDocument.js';
 
 const SCENARIO = CONFIG.performance.scenario;
+const TIME_TRIAL = SCENARIO.timeTrial;
 const { DESTRUIDO, EN_CARRERA } = ParticipantStatus;
 const MAX_STEPS = 60 * 600;
 
@@ -45,10 +53,10 @@ const withScenario = (overrides) => ({
  * El escenario sobre la lógica sola, como lo juega el modo de medición: la sesión real con la semilla del
  * escenario, el piloto automático y las destrucciones programadas. `step(dt)` es un fotograma.
  */
-function scenarioSession(config = CONFIG) {
+function scenarioSession(config = CONFIG, mode = GameMode.CIRCUITO) {
   const machine = new GameStateMachine();
   const session = new RaceSession(machine, CONFIG, { random: createSeededRandom(SCENARIO.seed) });
-  startPerfScenario(session, machine, CONFIG);
+  startPerfScenario(session, machine, CONFIG, mode);
   const { race } = session;
   const drive = createAutopilot(race, CONFIG, createSeededRandom(SCENARIO.seed));
   const schedule = createCrashSchedule(race, config);
@@ -180,12 +188,12 @@ test('a 30, 60 y 144 FPS las destrucciones simultáneas llegan a su hora de carr
  * El escenario con el juego conectado como en `game.js` (sesión, interfaz, sonido y escena reales sobre dobles
  * sin navegador) hasta `seconds` de carrera; `onFrame(game, race)` se llama tras cada fotograma.
  */
-function playConnectedScenario(config, seconds, onFrame) {
+function playConnectedScenario(config, seconds, onFrame, mode = GameMode.CIRCUITO) {
   return withFakeWindow(() =>
     withFakeDocument((container) => {
       const game = openGame(container, { seed: SCENARIO.seed });
       game.click('menu__start', CONFIG.ui.menu.startLabel);
-      game.startFromSelection(SCENARIO.seed, perfScenarioSetup(CONFIG));
+      game.startFromSelection(SCENARIO.seed, perfScenarioSetup(CONFIG, mode));
       const { race } = game.session;
       const drive = createAutopilot(race, CONFIG, createSeededRandom(SCENARIO.seed));
       const schedule = createCrashSchedule(race, config);
@@ -262,6 +270,133 @@ test('en el escenario, las llamadas de dibujo no crecen con los obstáculos y ca
   assert.ok(sceneryMeshes <= 4 + 1 + CONFIG.render.obstacles.tyres.colors.length, `${sceneryMeshes} mallas del escenario`);
   // Marcas leves, marcas fuertes, chispas y humo de cada coche, y las tres clases del efecto de destrucción.
   assert.ok(peak <= atStart + 4 * CONFIG.race.maxParticipants + 3, `${peak} llamadas frente a ${atStart} al empezar`);
+});
+
+// ---------------------------------------------------------------------------------------------------------
+// Contrarreloj (RNF-10, #164): la ruta difícil con la densidad máxima de tráfico, el estilo y los efectos.
+
+const TIME_TRIAL_SETUP = perfScenarioSetup(CONFIG, GameMode.CONTRARRELOJ);
+const timeTrialSession = (config = CONFIG) => scenarioSession(config, GameMode.CONTRARRELOJ);
+
+test('el escenario de la contrarreloj es la ruta difícil, la de más tráfico, elegida como lo haría el jugador (RNF-10)', () => {
+  assert.equal(TIME_TRIAL_SETUP.mode, GameMode.CONTRARRELOJ);
+  assert.equal(TIME_TRIAL.difficulty, 'hard');
+  assert.equal(requireRouteDefinition(CONFIG, TIME_TRIAL_SETUP.routeId).difficulty, TIME_TRIAL.difficulty);
+  const { density } = CONFIG.timeTrial.traffic;
+  assert.equal(density[TIME_TRIAL_SETUP.routeId], Math.max(...routeDefinitions(CONFIG).map((route) => density[route.id])), 'la densidad máxima');
+  const impossible = withScenario({ timeTrial: { ...TIME_TRIAL, difficulty: 'imposible' } });
+  assert.throws(() => perfScenarioSetup(impossible, GameMode.CONTRARRELOJ), /ruta de dificultad imposible/);
+  // La dirección elige el modo: `?medicion` (o con otro valor) es el circuito y `?medicion=contrarreloj`, la ruta.
+  for (const [search, mode] of [
+    [`?${SCENARIO.urlParam}`, GameMode.CIRCUITO],
+    [`?${SCENARIO.urlParam}=1`, GameMode.CIRCUITO],
+    [`?${SCENARIO.urlParam}=${TIME_TRIAL.urlValue}`, GameMode.CONTRARRELOJ],
+  ]) {
+    assert.equal(perfScenarioMode(new URLSearchParams(search), CONFIG), mode, search);
+  }
+
+  const { machine, session, race } = timeTrialSession();
+  assert.equal(machine.state, GameState.PARRILLA);
+  assert.deepEqual(session.confirmedSetup, TIME_TRIAL_SETUP);
+  assert.equal(race.participants.length, 1, 'solo el jugador');
+  assert.equal(race.traffic.density, density[TIME_TRIAL_SETUP.routeId]);
+  assert.deepStrictEqual(race, createRaceFromSetup(CONFIG, TIME_TRIAL_SETUP, createSeededRandom(SCENARIO.seed)));
+});
+
+test('en el escenario de la contrarreloj el piloto recorre la ruta con el tráfico de su densidad y se destruye cada cierto tiempo', () => {
+  const { machine, race, schedule, step, stepUntil } = timeTrialSession();
+  const { ahead, behind } = trafficTargets(race.traffic.density, CONFIG.timeTrial.traffic.zone);
+  stepUntil(() => schedule.crashes() === 1);
+  assert.equal(race.player.status, DESTRUIDO, 'la primera destrucción, a su hora');
+  assert.ok(Math.abs(race.clock.raceTime - TIME_TRIAL.firstCrashAt) <= 2 * DT);
+  let busiest = 0;
+  for (let i = 0; i < MAX_STEPS && machine.state !== GameState.RESULTADOS; i++) {
+    step();
+    if (race.clock.raceTime > TIME_TRIAL.firstCrashAt) busiest = Math.max(busiest, race.traffic.vehicles.length);
+  }
+  assert.equal(machine.state, GameState.RESULTADOS);
+  assert.equal(race.timer.outcome, TimeTrialOutcome.ROUTE_COMPLETED, 'recorre todos los tramos (y sus paisajes)');
+  assert.ok(schedule.crashes() >= 3, `${schedule.crashes()} destrucciones`);
+  assert.equal(race.player.score.accidents, schedule.crashes(), 'cada destrucción provocada cuenta como accidente');
+  assert.ok(busiest >= ahead + behind, `${busiest} coches de tráfico a la vez, para una densidad de ${ahead + behind}`);
+});
+
+test('el escenario de la contrarreloj es reproducible: la misma semilla da la misma partida paso a paso', () => {
+  const first = timeTrialSession();
+  const second = timeTrialSession();
+  const until = TIME_TRIAL.firstCrashAt + 2 * TIME_TRIAL.crashInterval + CONFIG.destruction.lockDuration;
+  first.stepUntil(() => first.race.clock.raceTime >= until);
+  second.stepUntil(() => second.race.clock.raceTime >= until);
+  assert.equal(first.schedule.crashes(), 3);
+  assert.equal(second.schedule.crashes(), 3);
+  assert.deepStrictEqual(first.race, second.race);
+});
+
+test('un paso de la lógica de la contrarreloj en la ruta difícil, con tráfico y destrucciones, cuesta menos que el presupuesto (RNF-10)', (t) => {
+  const budget = logicStepBudgetMs(CONFIG.performance);
+  const playAll = ({ machine, step }, onStep = () => {}) => {
+    for (let i = 0; i < MAX_STEPS && machine.state !== GameState.RESULTADOS; i++) onStep(step);
+  };
+  // Una partida de calentamiento, para medir el código ya optimizado por el compilador.
+  const warmUp = timeTrialSession();
+  playAll(warmUp, (step) => step());
+
+  const measured = timeTrialSession();
+  const { race, schedule } = measured;
+  const all = [];
+  const destroyed = []; // pasos con el jugador destruido (efecto de destrucción y reaparición)
+  playAll(measured, (step) => {
+    const start = performance.now();
+    step();
+    const elapsed = performance.now() - start;
+    if (race.clock.phase !== ClockPhase.RUNNING) return;
+    all.push(elapsed);
+    if (race.player.status === DESTRUIDO) destroyed.push(elapsed);
+  });
+  const report = { mean: mean(all), p99: percentile(all, 0.99), destroyedMean: mean(destroyed), destroyedP99: percentile(destroyed, 0.99) };
+  t.diagnostic(
+    `${all.length} pasos en ${race.track.id}, ${schedule.crashes()} destrucciones; ms por paso: media ${report.mean.toFixed(3)}, ` +
+      `p99 ${report.p99.toFixed(3)}; destruido: media ${report.destroyedMean.toFixed(3)}, p99 ${report.destroyedP99.toFixed(3)}; ` +
+      `presupuesto ${budget.toFixed(3)}`,
+  );
+  assert.ok(destroyed.length > 0, 'se ha medido con el jugador destruido');
+  for (const [name, value] of Object.entries(report)) {
+    assert.ok(value <= budget, `${name}: ${value.toFixed(3)} ms supera el presupuesto de ${budget.toFixed(3)} ms`);
+  }
+});
+
+test('en el escenario de la contrarreloj las llamadas de dibujo, las partículas, los sonidos y la memoria de la GPU no crecen con el tráfico (RNF-10)', (t) => {
+  const effect = CONFIG.render.destructionEffect;
+  const seconds = TIME_TRIAL.firstCrashAt + 2 * TIME_TRIAL.crashInterval + CONFIG.destruction.lockDuration;
+  let atStart = null;
+  let gpuAtStart = null;
+  let peak = 0;
+  let trafficMeshes = null;
+  const most = { vehicles: 0, sounds: 0, fragments: 0, sparks: 0, smoke: 0 };
+  const crashes = playConnectedScenario(CONFIG, seconds, (game, race) => {
+    const calls = drawCalls(game.scene);
+    atStart ??= calls;
+    gpuAtStart ??= game.footprint().gpu;
+    peak = Math.max(peak, calls);
+    trafficMeshes ??= game.scene.getObjectByName('traffic').children.length;
+    most.vehicles = Math.max(most.vehicles, race.traffic.vehicles.length);
+    for (const [name, count] of Object.entries(effectCounts(game.scene))) {
+      assert.ok(count <= effect[name].maxTotal, `${name}: ${count} de ${effect[name].maxTotal}`);
+      most[name] = Math.max(most[name], count);
+    }
+    const sounds = crashSounds(game.context);
+    assert.ok(sounds <= CONFIG.audio.maxCrashSounds, `${sounds} choques sonando`);
+    most.sounds = Math.max(most.sounds, sounds);
+    // Conducir, con el tráfico apareciendo y retirándose, no crea ni libera nada en la GPU.
+    assert.deepEqual(game.footprint().gpu, gpuAtStart, 'la memoria de la GPU no cambia durante la partida');
+  }, GameMode.CONTRARRELOJ);
+  t.diagnostic(`llamadas de dibujo: ${atStart} al empezar, ${peak} como mucho; ${crashes} destrucciones; como mucho: ${JSON.stringify(most)}`);
+  assert.ok(crashes >= 2);
+  assert.equal(trafficMeshes, 3, 'el tráfico son tres mallas instanciadas con cualquier cantidad de coches');
+  assert.ok(most.vehicles >= 10, `${most.vehicles} coches de tráfico a la vez`);
+  assert.ok(most.sounds > 0 && most.fragments > 0 && most.sparks > 0 && most.smoke > 0, 'se oyen y se ven las destrucciones');
+  // El coche dañado del jugador (marcas leves y fuertes, chispas y humo) y las tres clases del efecto de destrucción.
+  assert.ok(peak <= atStart + 4 + 3, `${peak} llamadas frente a ${atStart} al empezar`);
 });
 
 test('el medidor de fotogramas da los FPS, el tiempo por fotograma y el de la lógica de los últimos segundos', () => {
@@ -359,6 +494,40 @@ test('el panel resume lo medido en líneas legibles, con coma decimal y el presu
   assert.equal(lines[1], 'FPS: 59,9 (objetivo 60)');
   assert.equal(lines[2], 'Fotograma: media 16,7 ms, máximo 20,0 ms');
   assert.equal(lines[4], `Lógica: media 0,06 ms, máximo 0,31 ms (presupuesto ${goals.budgetMs.toFixed(2).replace('.', ',')} ms)`);
+});
+
+test('con ?medicion=contrarreloj el modo de medición arranca la ruta difícil, la conduce y el panel cuenta el tráfico', () => {
+  withFakeDocument((container) => {
+    const perf = createPerfMode(`?${SCENARIO.urlParam}=${TIME_TRIAL.urlValue}`, CONFIG, container, () => 0);
+    assert.equal(perf.mode, GameMode.CONTRARRELOJ);
+    const panel = container.children[0];
+    const machine = new GameStateMachine();
+    const session = new RaceSession(machine, CONFIG, { random: perf.random });
+    perf.start(session, machine);
+    assert.equal(machine.state, GameState.PARRILLA);
+    assert.deepEqual(session.confirmedSetup, TIME_TRIAL_SETUP);
+    const { race } = session;
+    const reference = timeTrialSession();
+    assert.deepStrictEqual(race, reference.race, 'la partida del escenario');
+    let time = 0;
+    while (reference.schedule.crashes() < 1) {
+      perf.beginFrame((time += 1000 / 60));
+      const input = perf.playerInput(race, DT);
+      perf.step(race, () => session.step(DT, { player: input }));
+      perf.endFrame({ calls: 50, triangles: 9000 }, race);
+      reference.step();
+    }
+    assert.deepStrictEqual(race, reference.race, 'medir no cambia la partida');
+    assert.equal(race.player.status, DESTRUIDO);
+    perf.beginFrame((time += 1000));
+    perf.endFrame({ calls: 50, triangles: 9000 }, race);
+    const traffic = `Tráfico: ${race.traffic.vehicles.length} coches, ${race.traffic.wrecks.length} restos`;
+    assert.ok(panel.textContent.includes(traffic), `«${traffic}» en\n${panel.textContent}`);
+    assert.match(panel.textContent, /Destruidos ahora: 1, destrucciones provocadas: 1/);
+  });
+  // Sin tráfico (modo Circuito), el panel no tiene esa línea.
+  const lines = perfPanelLines(null, { drawCalls: 1, triangles: 1, destroyed: 0, crashes: 0 }, { targetFps: 60, budgetMs: 4 });
+  assert.ok(lines.every((line) => !line.startsWith('Tráfico')));
 });
 
 test('el jugador del build publicado no ve ningún indicador: game.js solo crea el modo de medición en desarrollo y el build lo deja fuera', async () => {

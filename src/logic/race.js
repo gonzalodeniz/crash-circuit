@@ -19,6 +19,7 @@ import { awardFastLap, createScore, penalizeAccident, updateScores } from './sco
 import { createOvertakeTracker, stepOvertakes } from './overtakes.js';
 import { createLapTimes, stepLapTimes } from './lapTimes.js';
 import { buildFinalClassification, createPace, stepPaces } from './estimation.js';
+import { GameMode } from './gameMode.js';
 
 /**
  * Estado de cada participante, distinto de los estados de la partida.
@@ -110,6 +111,7 @@ export function createRace(
   const standings = standingsOf({ participants });
 
   return {
+    mode: GameMode.CIRCUITO, // la partida de contrarreloj es otra (`timeTrial.js`)
     track,
     scenery: buildScenery(track, definition),
     car: config.race.car,
@@ -137,10 +139,11 @@ export function createRace(
  * Mientras dura la cuenta atrás nadie se mueve (RF-020). En el paso en que termina, todos los
  * participantes pasan a `EN_CARRERA` a la vez (RF-021) y el cronómetro arranca desde cero; el sobrante
  * de ese paso cuenta ya como tiempo de carrera (RF-045).
+ * La comparte la contrarreloj (`timeTrial.js`), que tiene el mismo reloj y la misma lista de participantes.
  * @returns {{started: boolean, drivingTime: number}} `started` es verdadero solo en el paso de la señal
  *   de salida; `drivingTime` es el tiempo de carrera transcurrido en este paso (cero en la cuenta atrás)
  */
-function advanceClock(race, step, config) {
+export function advanceClock(race, step, config) {
   const previous = race.clock;
   race.clock = stepRaceClock(previous, step, config.race.countdown);
   const started = previous.phase !== race.clock.phase;
@@ -264,13 +267,14 @@ function stepWrecked(participant, drivingTime, config) {
 
 /**
  * Devuelve a la pista un coche cuyo bloqueo ha terminado (RF-039, RN-04): nuevo, intacto, protegido y
- * en un sitio libre junto a su último avance válido. Conserva piloto, modelo, vueltas, checkpoints y
+ * en un sitio libre junto a su último avance válido, también de los coches neutrales (`neutralCars`: el tráfico
+ * de una ruta y sus restos). Conserva piloto, modelo, vueltas, checkpoints y
  * resultado (RF-040, RF-027): solo cambia lo del coche y dónde está. Quien ya había terminado no vuelve a
  * conducir, así que reaparece pegado a un borde de la calzada. Si no hay ningún sitio libre, sigue
  * destruido y se vuelve a intentar en el paso siguiente.
  */
-function respawnParticipant(race, participant, config) {
-  const others = race.participants.filter((other) => other !== participant);
+function respawnParticipant(race, participant, config, neutralCars) {
+  const others = [...race.participants.filter((other) => other !== participant), ...neutralCars];
   const spot = findRespawnSpot(race, participant.progress, others, config.respawn, { aside: participant.finished });
   if (spot === null) return;
   Object.assign(participant, createCarState(spot), {
@@ -294,9 +298,21 @@ function respawnParticipant(race, participant, config) {
  * Los destruidos en pasos anteriores solo avanzan su bloqueo (`stepWrecked`) y, si se agota, reaparecen al
  * final del paso, cuando ya se sabe dónde están todos; vuelven a moverse en el siguiente.
  * Quien ya ha terminado se mueve por inercia, pero su progreso y su tiempo ya no cambian (RF-025, RF-027).
+ * La comparte la contrarreloj (`timeTrial.js`): la conducción, la superficie, los choques, la destrucción y la
+ * reaparición son las mismas en los dos modos; solo cambia cómo se actualiza el progreso (`progressUpdate`).
+ * En la contrarreloj hay además coches neutrales (`neutral`, el tráfico, RF-069): no son participantes, pero
+ * chocan con ellos en los mismos contactos y con las mismas reglas, y la reaparición los esquiva.
+ * @param {object} [options]
+ * @param {(race: object, participant: object, config: object) => boolean} [options.progressUpdate] actualiza el
+ *   progreso de un participante que no ha terminado y devuelve si termina en este paso (por defecto, las
+ *   vueltas del circuito)
+ * @param {{moves: Array<{previous: object, next: object}>, settle: (states: object[]) => void,
+ *   cars: () => ReadonlyArray<object>}} [options.neutral] coches neutrales: sus movimientos del paso (`moves`,
+ *   como los de `resolveCarContacts`), quién aplica cómo terminan tras los contactos (`settle`) y los coches que
+ *   ocupan la calzada después (`cars`), que la reaparición no pisa
  * @returns {string[]} los que terminan en este paso
  */
-function stepParticipants(race, inputs, drivingTime, config) {
+export function stepParticipants(race, inputs, drivingTime, config, { progressUpdate = updateProgress, neutral = null } = {}) {
   if (drivingTime <= 0) return [];
   // Antes de mover a nadie: el coche que se destruya en este paso empieza a contar en el siguiente.
   for (const participant of race.participants) {
@@ -304,16 +320,17 @@ function stepParticipants(race, inputs, drivingTime, config) {
   }
   const racing = race.participants.filter((participant) => participant.status === ParticipantStatus.EN_CARRERA);
   const moves = racing.map((participant) => moveParticipant(race, participant, inputs, drivingTime, config));
-  const states = resolveCarContacts(moves, race, drivingTime, config);
+  const states = resolveCarContacts(neutral ? [...moves, ...neutral.moves] : moves, race, drivingTime, config);
+  if (neutral) neutral.settle(states.slice(moves.length));
   race.hits = racing
     .map((participant, index) => settleParticipant(participant, states[index], drivingTime, config))
     .filter((hit) => hit !== null);
   const finished = racing
-    .filter((participant) => !participant.finished && updateProgress(race, participant, config))
+    .filter((participant) => !participant.finished && progressUpdate(race, participant, config))
     .map((participant) => participant.id);
   // De uno en uno: cada sitio elegido tiene en cuenta a los que acaban de reaparecer.
   for (const participant of race.participants) {
-    if (participant.wreck?.readyToRespawn) respawnParticipant(race, participant, config);
+    if (participant.wreck?.readyToRespawn) respawnParticipant(race, participant, config, neutral?.cars() ?? []);
   }
   return finished;
 }

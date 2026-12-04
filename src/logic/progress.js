@@ -12,7 +12,12 @@
 //   dejó el recorrido válido o cruzar en orden el checkpoint pendiente, que valida todo lo anterior.
 // - Los coches salen por detrás de la meta: antes de cruzarla por primera vez no tienen vuelta
 //   empezada y su distancia es negativa (lo que les falta hasta la meta).
-import { crossesGateForward, nearestOnCenterline, signedDistance, wrapDistance } from './track.js';
+//
+// En una ruta abierta de contrarreloj (`buildRoute`) valen las mismas reglas con una sola «vuelta» de la salida a
+// la meta: el coche sale ya en ella (`started`), los checkpoints se cruzan en orden y la meta es la última puerta,
+// que solo cuenta tras todos ellos. `checkpointIndex` son entonces las puertas cruzadas, meta incluida (los
+// tramos completados de RN-08), y `laps` no cambia.
+import { crossesGateForward, isOpenTrack, nearestOnCenterline, signedDistance, wrapDistance } from './track.js';
 
 /**
  * Semiancho (m) del tramo del trazado donde se busca el punto más cercano, alrededor de la posición
@@ -31,7 +36,7 @@ export function createProgress(track, pose) {
   // Detrás de la meta (mitad final de la vuelta) la posición es negativa.
   const lapPosition = signedDistance(track, along);
   return {
-    started: false, // ha cruzado la meta de salida
+    started: isOpenTrack(track), // ha cruzado la meta de salida (en una ruta se sale ya dentro del recorrido)
     laps: 0, // vueltas válidas completadas
     checkpointIndex: 0, // checkpoints válidos cruzados en la vuelta actual (el siguiente es este índice)
     lapPosition, // posición continua (sin saltos al cruzar la meta) respecto al inicio de la vuelta, en m
@@ -44,11 +49,15 @@ export function createProgress(track, pose) {
 
 /**
  * Tope de la distancia válida en la vuelta: sin haber salido, la meta; con la vuelta empezada, el siguiente
- * checkpoint pendiente (o la meta, al final).
+ * checkpoint pendiente (o la meta, al final). En una ruta, tras todos los checkpoints el tope es la meta y, tras
+ * cruzarla, el final de la ruta.
  */
 export function validDistanceCap({ started, checkpointIndex }, track) {
   if (!started) return 0;
-  return checkpointIndex < track.checkpoints.length ? track.checkpoints[checkpointIndex].distance : track.length;
+  const count = track.checkpoints.length;
+  if (checkpointIndex < count) return track.checkpoints[checkpointIndex].distance;
+  if (isOpenTrack(track) && checkpointIndex === count) return track.finish.distance;
+  return track.length;
 }
 
 /**
@@ -87,7 +96,13 @@ export function stepProgress(state, track, pose, offRoad) {
     lapDistance = Math.max(lapDistance, track.checkpoints[checkpointIndex].distance);
     checkpointIndex += 1;
   }
-  if (crossesGateForward(track.finish, from, pose)) {
+  if (isOpenTrack(track)) {
+    // Ruta: la meta es la última puerta y solo cuenta tras todos los checkpoints, una vez.
+    if (checkpointIndex === checkpointCount && crossesGateForward(track.finish, from, pose)) {
+      lapDistance = Math.max(lapDistance, track.finish.distance);
+      checkpointIndex += 1;
+    }
+  } else if (crossesGateForward(track.finish, from, pose)) {
     if (!started) {
       started = true;
       lapDistance = Math.max(lapDistance, 0);

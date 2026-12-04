@@ -1,30 +1,62 @@
-/* Colores de los textos y sus fondos (RNF-08). Todos los colores del HUD, la pausa, los resultados y los
-   botones salen de aquí; los del minimapa están en `ui.minimap` de la configuración. `tests/contrast.test.js`
-   calcula el contraste de cada pareja de texto y fondo (4,5:1, o 3:1 en textos grandes); los fondos
-   semitransparentes se comprueban sobre la escena más clara y la más oscura. Un color nuevo necesita su
-   pareja en esa prueba. */
+/* Estética arcade retro (RF-076): todas las pantallas comparten las mismas tipografías, colores y marcos, y
+   todos salen de aquí. Las reglas de abajo solo usan `var(--…)`; los colores del minimapa están en
+   `ui.minimap` de la configuración.
+   Colores de los textos y sus fondos (RNF-08): `tests/contrast.test.js` calcula el contraste de cada pareja de
+   texto y fondo (4,5:1, o 3:1 en textos grandes); los fondos semitransparentes se comprueban sobre la escena
+   más clara y la más oscura. Un color nuevo necesita su pareja en esa prueba. */
 :root {
+  /* Tipografías (RNF-11): solo familias del sistema del jugador, sin ficheros de letra ni descargas (RF-060,
+     RNF-06). Si no tiene ninguna de la lista, el navegador usa la genérica del final. */
+  --font-display: "Arial Black", "Helvetica Neue", Arial, "Liberation Sans", system-ui, sans-serif; /* rótulos */
+  --font-body: system-ui, sans-serif; /* textos largos: datos de las opciones, leyenda y aviso */
+  --font-digits: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace; /* HUD y tiempos, como un marcador */
+
+  /* Marcos: borde grueso, esquinas casi rectas y sombra dura desplazada, como los rótulos de los salones
+     recreativos */
+  --frame-width: 3px;
+  --frame-radius: 0.25rem;
+  --frame-offset: 0.25rem;
+
+  --page-bg: #000; /* detrás del lienzo */
   --text: #fff;
-  --text-shadow: rgba(0, 0, 0, 0.8);
-  --hud-bg: rgba(0, 0, 0, 0.6); /* fondo de cada dato del HUD y de la señal de salida */
-  --menu-overlay: rgba(0, 0, 0, 0.55);
-  --pause-overlay: rgba(0, 0, 0, 0.55);
-  --results-overlay: rgba(0, 0, 0, 0.75);
-  --results-banner: #ffd166;
+  --shadow: #12082e; /* sombra dura de textos y marcos */
+  --title-text: #ffd166; /* rótulos, señal de salida y aviso de victoria: amarillo sol */
+  --title-shadow: #e63946; /* primera sombra de los rótulos */
+  --frame: #ffd166; /* marco de paneles, botones y minimapa */
+  --highlight: #fff; /* contorno de foco, opción con el ratón encima y aviso de poco tiempo */
+  --panel-bg: rgba(22, 14, 58, 0.8); /* fondo de cada dato del HUD, de la señal de salida y de la selección */
+  --hud-warning-text: #fff; /* tiempo restante con el aviso de poco tiempo (contrarreloj) */
+  --hud-warning-bg: #c1121f;
+  --menu-overlay: rgba(22, 14, 58, 0.65);
+  --pause-overlay: rgba(22, 14, 58, 0.7);
+  --results-overlay: rgba(22, 14, 58, 0.85);
   --results-estimated: #8fd3ff; /* tiempos estimados y puntos provisionales */
   --results-player-text: #06121f;
   --results-player-bg: #ffd166;
-  --button-text: #fff;
+  --button-text: #fff; /* también la opción elegida de la selección */
   --button-bg: #d62828;
-  --button-border: #fff;
   --button-active-text: #06121f; /* con el ratón encima o con el foco */
   --button-active-bg: #f77f00;
+  --notice-bg: #160e3a; /* aviso de navegador sin WebGL (opaco) */
 }
 
 /* La letra crece con la ventana en pantallas grandes (unos 16 px hasta 1080 px de alto, más a partir de
-   ahí) y nunca baja del tamaño que elige el jugador en su navegador (RNF-08). Todo lo demás se mide en rem. */
+   ahí) y nunca baja del tamaño que elige el jugador en su navegador (RNF-08). Todo lo demás se mide en rem,
+   salvo el HUD y el minimapa, que siguen a la ventana con `--hud-unit`. */
 html {
   font-size: clamp(100%, 1.5vmin, 150%);
+}
+
+/* Escala del HUD y del minimapa (RF-076, RNF-08): todos sus tamaños, márgenes y separaciones son múltiplos de
+   `--hud-unit`, el 1 % del alto de un marco 16:9 que cabe en la ventana (1vh en 16:9 y en pantallas más
+   anchas; 0,5625vw en las más estrechas, como 4:3 o 5:4). Así el HUD entero crece y encoge con la ventana sin
+   cambiar sus proporciones, y lo que cabe en 16:9 cabe en cualquier proporción. No baja de 0,25rem (4 px con
+   la letra del navegador por defecto) para que el texto más pequeño se siga leyendo: por debajo de unos
+   720×405 la escala ya no encoge. El minimapa usa las mismas medidas desde `ui.minimap` de la configuración. */
+:root {
+  --hud-unit: max(0.25rem, min(1vh, 0.5625vw));
+  --hud-edge: calc(1.5 * var(--hud-unit)); /* separación del borde superior y del inferior */
+  --hud-side: calc(2 * var(--hud-unit)); /* separación de los bordes izquierdo y derecho */
 }
 
 html,
@@ -32,13 +64,64 @@ body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: #000;
+  background: var(--page-bg);
 }
 
 #game-canvas {
   display: block;
   width: 100vw;
   height: 100vh;
+}
+
+/* Rótulos (títulos de menú, selección, pausa y resultados): letra gruesa, inclinada y en mayúsculas, amarilla
+   con dos sombras duras, roja y oscura */
+.menu__title,
+.selection__title,
+.selection__subtitle,
+.pause__title,
+.results__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--title-text);
+  text-shadow: 0.05em 0.05em 0 var(--title-shadow), 0.1em 0.1em 0 var(--shadow);
+}
+
+/* Botones de todas las pantallas: rojo con marco amarillo y sombra dura; naranja con el ratón encima o con el
+   foco */
+.menu__start,
+.selection__button,
+.results__button,
+.pause__button {
+  padding: 0.7rem 2.5rem;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--button-text);
+  background: var(--button-bg);
+  border: var(--frame-width) solid var(--frame);
+  border-radius: var(--frame-radius);
+  box-shadow: var(--frame-offset) var(--frame-offset) 0 var(--shadow);
+  cursor: pointer;
+}
+
+.menu__start:hover,
+.menu__start:focus-visible,
+.selection__button:hover,
+.selection__button:focus-visible,
+.results__button:hover,
+.results__button:focus-visible,
+.pause__button:hover,
+.pause__button:focus-visible {
+  color: var(--button-active-text);
+  background: var(--button-active-bg);
+  outline: 3px solid var(--highlight);
+  outline-offset: 3px;
 }
 
 /* Menú principal */
@@ -49,9 +132,9 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2rem;
+  gap: 2.5rem;
   background: var(--menu-overlay);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-body);
   color: var(--text);
 }
 
@@ -60,30 +143,12 @@ body {
 }
 
 .menu__title {
-  margin: 0;
-  font-size: 4rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-shadow: 0 0 12px var(--text-shadow);
+  font-size: 4.5rem;
 }
 
 .menu__start {
   padding: 0.8rem 3rem;
   font-size: 1.6rem;
-  font-weight: bold;
-  color: var(--button-text);
-  background: var(--button-bg);
-  border: 3px solid var(--button-border);
-  border-radius: 0.5rem;
-  cursor: pointer;
-}
-
-.menu__start:hover,
-.menu__start:focus-visible {
-  color: var(--button-active-text);
-  background: var(--button-active-bg);
-  outline: 3px solid var(--button-border);
-  outline-offset: 3px;
 }
 
 /* Aviso de navegador sin gráficos 3D (WebGL): ocupa la ventana en lugar del juego */
@@ -97,16 +162,19 @@ body {
   gap: 1rem;
   padding: 2rem;
   box-sizing: border-box;
-  background: #1b1b1b;
-  font-family: system-ui, sans-serif;
-  color: #fff;
+  background: var(--notice-bg);
+  font-family: var(--font-body);
+  color: var(--text);
   text-align: center;
 }
 
 .webgl-notice__title {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 2.4rem;
-  color: #f77f00;
+  font-weight: 900;
+  color: var(--title-text);
+  text-shadow: 0.05em 0.05em 0 var(--title-shadow);
 }
 
 .webgl-notice__message,
@@ -118,34 +186,65 @@ body {
 }
 
 /* HUD de la carrera: cuenta atrás, posición, puntos, diferencia con el líder, vuelta, cronómetro y
-   velocidad */
+   velocidad; en contrarreloj, tiempo restante, tramo y tiempo total. Letra de marcador, de cifras de ancho
+   fijo, para que los números no bailen. */
 .hud {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-digits);
+  font-weight: bold;
   color: var(--text);
-  text-shadow: 0 0 8px var(--text-shadow);
+  text-shadow: 0.08em 0.08em 0 var(--shadow);
+  /* Tiempo restante (arriba en el centro): la señal se coloca justo debajo de él con estas mismas medidas, en
+     los dos modos aunque en Circuito no se vea. */
+  --hud-remaining-size: calc(6.5 * var(--hud-unit));
+  --hud-remaining-line: 1.2;
+  --hud-remaining-padding-y: calc(0.15 * var(--hud-unit));
+  --hud-remaining-padding-x: calc(1.25 * var(--hud-unit));
+  --hud-signal-gap: calc(2.5 * var(--hud-unit)); /* de sobra para el latido del aviso de poco tiempo y la sombra del marco */
+  --hud-signal-size: calc(8 * var(--hud-unit));
+  /* Panel de datos (arriba a la izquierda) y cada una de sus placas */
+  --hud-panel-size: calc(3 * var(--hud-unit));
+  --hud-panel-gap: calc(0.5 * var(--hud-unit));
+  --hud-item-padding-y: calc(0.3 * var(--hud-unit));
+  --hud-item-padding-left: calc(0.75 * var(--hud-unit));
+  --hud-item-padding-right: calc(1 * var(--hud-unit));
+  --hud-item-stripe: calc(0.5 * var(--hud-unit));
+  /* Velocidad (abajo a la derecha) */
+  --hud-speed-size: calc(5 * var(--hud-unit));
+  --hud-speed-padding-y: calc(0.2 * var(--hud-unit));
+  --hud-speed-padding-x: calc(1.25 * var(--hud-unit));
 }
 
 .hud[hidden] {
   display: none;
 }
 
-/* Señal de la cuenta atrás: centrada y con fondo, para leerse también sobre el cielo. Sin señal (texto
-   vacío) o con la pausa abierta, no se ve. */
+/* Señal de la cuenta atrás (y aviso de checkpoint de la contrarreloj): centrada, con fondo y marco, para leerse
+   también sobre el cielo. Va en el tercio superior, justo debajo del tiempo restante, para no tapar el coche ni
+   la carretera cercana, y en el mismo sitio en los dos modos. Su tamaño sigue a la ventana con la escala del
+   HUD, así que es igual de grande respecto al marco 16:9 en cualquier proporción, y el aviso más largo
+   («Checkpoint +30 s») cabe entre el panel de datos y el minimapa. Sin señal (texto vacío) o con la pausa
+   abierta, no se ve. */
 .hud__signal {
   position: absolute;
-  top: 30%;
+  top: calc(var(--hud-edge) + var(--hud-remaining-size) * var(--hud-remaining-line) + 2 * var(--hud-remaining-padding-y) + 2 * var(--frame-width) + var(--hud-signal-gap));
   left: 50%;
   transform: translateX(-50%);
   padding: 0 0.3em;
-  font-size: 9rem;
-  font-weight: bold;
+  font-family: var(--font-display);
+  font-size: var(--hud-signal-size);
+  font-style: italic;
+  font-weight: 900;
   line-height: 1.2;
   white-space: nowrap;
-  background: var(--hud-bg);
-  border-radius: 0.15em;
+  color: var(--title-text);
+  text-shadow: 0.05em 0.05em 0 var(--title-shadow), 0.1em 0.1em 0 var(--shadow);
+  background: var(--panel-bg);
+  border: var(--frame-width) solid var(--frame);
+  border-radius: var(--frame-radius);
+  box-shadow: var(--frame-offset) var(--frame-offset) 0 var(--shadow);
 }
 
 .hud__signal:empty,
@@ -156,49 +255,109 @@ body {
 /* Los tamaños siguen a la ventana para leerse igual en pantallas grandes y pequeñas (RNF-08). */
 .hud__panel {
   position: absolute;
-  top: 1rem;
-  left: 1.5rem;
+  top: var(--hud-edge);
+  left: var(--hud-side);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.4rem;
-  font-size: clamp(1.4rem, 3.4vmin, 2.6rem);
+  gap: var(--hud-panel-gap);
+  font-size: var(--hud-panel-size);
   font-variant-numeric: tabular-nums;
 }
 
+/* Cada dato, en su placa: fondo oscuro (contraste suficiente también sobre fondos claros) con una franja del
+   color del marco a la izquierda */
 .hud__position,
 .hud__points,
 .hud__gap,
+.hud__section,
 .hud__lap,
 .hud__timer,
 .hud__speed {
-  padding: 0.3rem 0.8rem;
+  padding: var(--hud-item-padding-y) var(--hud-item-padding-right) var(--hud-item-padding-y) var(--hud-item-padding-left);
   white-space: nowrap;
-  background: var(--hud-bg); /* contraste suficiente también sobre fondos claros */
-  border-radius: 0.4rem;
+  background: var(--panel-bg);
+  border-left: var(--hud-item-stripe) solid var(--frame);
+  border-radius: var(--frame-radius);
+}
+
+/* Un dato sin texto no se ve (p. ej. la posición y las vueltas en modo Contrarreloj). */
+.hud__panel > :empty {
+  display: none;
 }
 
 .hud__position {
   font-size: 1.4em;
-  font-weight: bold;
 }
 
 .hud__speed {
   position: absolute;
-  right: 1.5rem;
-  bottom: 1rem;
-  font-size: clamp(2rem, 5vmin, 3.8rem);
-  font-weight: bold;
+  right: var(--hud-side);
+  bottom: var(--hud-edge);
+  padding: var(--hud-speed-padding-y) var(--hud-speed-padding-x);
+  font-size: var(--hud-speed-size);
   font-variant-numeric: tabular-nums;
+  border: var(--frame-width) solid var(--frame);
+  box-shadow: var(--frame-offset) var(--frame-offset) 0 var(--shadow);
 }
 
-/* Minimapa: flota sobre la escena en la esquina superior derecha; tamaño, posición y colores vienen de la
-   configuración */
+/* Tiempo restante de la contrarreloj (RF-070): el dato más destacado, arriba en el centro, entre el panel y el
+   minimapa, más grande que la velocidad y con marco completo. En Circuito no tiene texto y no se ve. */
+.hud__remaining {
+  position: absolute;
+  top: var(--hud-edge);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: var(--hud-remaining-padding-y) var(--hud-remaining-padding-x);
+  font-size: var(--hud-remaining-size);
+  line-height: var(--hud-remaining-line);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: var(--panel-bg);
+  border: var(--frame-width) solid var(--frame);
+  border-radius: var(--frame-radius);
+  box-shadow: var(--frame-offset) var(--frame-offset) 0 var(--shadow);
+}
+
+.hud__remaining:empty {
+  display: none;
+}
+
+/* Aviso de poco tiempo: fondo rojo opaco, marco blanco y un latido, para notarlo sin apartar la vista de la
+   carretera; es lo único del HUD que cambia de color. */
+.hud__remaining--low {
+  color: var(--hud-warning-text);
+  background: var(--hud-warning-bg);
+  border-color: var(--highlight);
+  animation: hud-low-time 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes hud-low-time {
+  from {
+    transform: translateX(-50%) scale(1);
+  }
+  to {
+    transform: translateX(-50%) scale(1.12);
+  }
+}
+
+/* Quien pide menos movimiento ve el aviso solo por el color. */
+@media (prefers-reduced-motion: reduce) {
+  .hud__remaining--low {
+    animation: none;
+  }
+}
+
+/* Minimapa: flota sobre la escena en la esquina superior derecha, con el mismo marco que el HUD; tamaño,
+   posición, fondo y colores del dibujo vienen de la configuración */
 .minimap {
   position: fixed;
+  box-sizing: border-box;
   aspect-ratio: 1;
   pointer-events: none;
-  border-radius: 0.6rem;
+  border: var(--frame-width) solid var(--frame);
+  border-radius: var(--frame-radius);
+  box-shadow: var(--frame-offset) var(--frame-offset) 0 var(--shadow);
 }
 
 .minimap[hidden] {
@@ -222,21 +381,22 @@ body {
   gap: 0.6rem;
   overflow-y: auto; /* con diez participantes la tabla puede no caber en ventanas bajas */
   background: var(--results-overlay);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-body);
   color: var(--text);
 }
 
+/* Lo que solo se ve en un modo (ganador, puesto, clasificación y leyenda en un circuito; tramos y distancia en
+   contrarreloj) se oculta con `hidden`, que las reglas con `display` de abajo anularían. */
 .results[hidden],
-.results__banner[hidden] {
+.results__banner[hidden],
+.results__line[hidden],
+.results__classification[hidden],
+.results__legend[hidden] {
   display: none;
 }
 
 .results__title {
-  margin: 0;
   font-size: 2.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  text-shadow: 0 0 12px var(--text-shadow);
 }
 
 .results__label {
@@ -244,16 +404,21 @@ body {
 }
 
 .results__time {
+  font-family: var(--font-digits);
   font-size: 3rem;
   font-weight: bold;
   font-variant-numeric: tabular-nums;
+  text-shadow: 0.06em 0.06em 0 var(--shadow);
 }
 
 .results__banner {
+  font-family: var(--font-display);
   font-size: 2rem;
-  font-weight: bold;
-  color: var(--results-banner);
-  text-shadow: 0 0 12px var(--text-shadow);
+  font-style: italic;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--title-text);
+  text-shadow: 0.06em 0.06em 0 var(--shadow);
 }
 
 .results__line {
@@ -264,6 +429,7 @@ body {
 }
 
 .results__value {
+  font-family: var(--font-digits);
   font-weight: bold;
   font-variant-numeric: tabular-nums;
 }
@@ -289,6 +455,7 @@ body {
 }
 
 .results__score-row span:last-child {
+  font-family: var(--font-digits);
   text-align: right;
 }
 
@@ -329,19 +496,25 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Clasificación: tabla de marcador, con marco y la letra de las cifras */
 .results__classification {
   border-collapse: collapse;
-  font-size: 1.1rem;
+  font-family: var(--font-digits);
+  font-size: 1.05rem;
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
+  border: var(--frame-width) solid var(--frame);
+  box-shadow: var(--frame-offset) var(--frame-offset) 0 var(--shadow);
 }
 
 .results__headings th {
   padding: 0.2rem 0.6rem;
-  font-size: 0.9rem;
-  font-weight: normal;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 900;
+  text-transform: uppercase;
   text-align: left;
-  border-bottom: 1px solid var(--text);
+  border-bottom: var(--frame-width) solid var(--frame);
 }
 
 /* Columnas: 1 puesto, 2 piloto, 3 tiempo, 4 marca «estimado», 5 puntos, 6 marca «provisional» */
@@ -395,18 +568,6 @@ body {
   margin-top: 0.6rem;
 }
 
-.results__button,
-.pause__button {
-  padding: 0.7rem 2.5rem;
-  font-size: 1.4rem;
-  font-weight: bold;
-  color: var(--button-text);
-  background: var(--button-bg);
-  border: 3px solid var(--button-border);
-  border-radius: 0.5rem;
-  cursor: pointer;
-}
-
 /* Ventanas bajas: se compacta para que la tabla y los botones quepan sin desplazarse */
 @media (max-height: 48rem) {
   .results {
@@ -432,16 +593,6 @@ body {
   min-width: 16rem;
 }
 
-.results__button:hover,
-.results__button:focus-visible,
-.pause__button:hover,
-.pause__button:focus-visible {
-  color: var(--button-active-text);
-  background: var(--button-active-bg);
-  outline: 3px solid var(--button-border);
-  outline-offset: 3px;
-}
-
 /* Menú de pausa: sobre la escena detenida, el HUD y el minimapa */
 .pause {
   position: fixed;
@@ -452,7 +603,7 @@ body {
   justify-content: center;
   gap: 1.5rem;
   background: var(--pause-overlay);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-body);
   color: var(--text);
 }
 
@@ -461,14 +612,11 @@ body {
 }
 
 .pause__title {
-  margin: 0;
-  font-size: 3rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  text-shadow: 0 0 12px var(--text-shadow);
+  font-size: 3.2rem;
 }
 
-/* Selección de coche y de circuito y resumen: la escena 3D va de fondo; aquí van el título y las opciones */
+/* Selección de modo, coche, circuito o ruta y resumen: la escena 3D va de fondo; aquí van el título y las
+   opciones, cada uno en su placa para leerse sobre el cielo */
 .selection {
   position: fixed;
   inset: 0;
@@ -479,7 +627,7 @@ body {
   padding: 2rem 1rem;
   box-sizing: border-box;
   pointer-events: none; /* deja ver la escena; solo los controles reciben el ratón */
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-body);
   color: var(--text);
 }
 
@@ -487,12 +635,15 @@ body {
   display: none;
 }
 
+.selection__title,
+.selection__subtitle {
+  padding: 0.1em 0.6em 0.15em;
+  background: var(--panel-bg);
+  border-radius: var(--frame-radius);
+}
+
 .selection__title {
-  margin: 0;
   font-size: 3rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  text-shadow: 0 0 12px var(--text-shadow);
 }
 
 .selection__body {
@@ -503,11 +654,7 @@ body {
 }
 
 .selection__subtitle {
-  margin: 0;
   font-size: 1.6rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  text-shadow: 0 0 12px var(--text-shadow);
 }
 
 .selection__options,
@@ -527,26 +674,31 @@ body {
   min-width: 9rem;
   padding: 0.8rem 1rem;
   font: inherit;
+  font-family: var(--font-display);
   font-size: 1.3rem;
-  font-weight: bold;
+  font-weight: 900;
   color: var(--text);
-  background: rgba(0, 0, 0, 0.6);
-  border: 3px solid transparent;
-  border-radius: 0.6rem;
+  background: var(--panel-bg);
+  border: var(--frame-width) solid transparent;
+  border-radius: var(--frame-radius);
   cursor: pointer;
 }
 
 .selection__option:hover {
-  border-color: #aaa;
+  border-color: var(--highlight);
 }
 
-.selection__option--selected {
-  background: rgba(214, 40, 40, 0.85);
-  border-color: #fff;
+/* La opción elegida: del rojo de los botones, con marco amarillo y sombra dura */
+.selection__option--selected,
+.selection__option--selected:hover {
+  color: var(--button-text);
+  background: var(--button-bg);
+  border-color: var(--frame);
+  box-shadow: var(--frame-offset) var(--frame-offset) 0 var(--shadow);
 }
 
 .selection__option:focus-visible {
-  outline: 3px solid #f77f00;
+  outline: 3px solid var(--button-active-bg);
   outline-offset: 3px;
 }
 
@@ -557,8 +709,10 @@ body {
   margin: 0;
   padding: 1.2rem 2rem;
   font-size: 1.5rem;
-  background: rgba(0, 0, 0, 0.6);
-  border-radius: 0.6rem;
+  background: var(--panel-bg);
+  border: var(--frame-width) solid var(--frame);
+  border-radius: var(--frame-radius);
+  box-shadow: var(--frame-offset) var(--frame-offset) 0 var(--shadow);
 }
 
 .selection__summary dt {
@@ -567,10 +721,12 @@ body {
 
 .selection__summary dd {
   margin: 0;
-  font-weight: bold;
+  font-family: var(--font-display);
+  font-weight: 900;
 }
 
 .selection__fact {
+  font-family: var(--font-body);
   font-size: 1rem;
   font-weight: normal;
 }
@@ -583,25 +739,6 @@ body {
 .selection__chip {
   width: 1.6rem;
   height: 1.6rem;
-  border: 2px solid #fff;
+  border: 2px solid var(--highlight);
   border-radius: 50%;
-}
-
-.selection__button {
-  padding: 0.7rem 2.5rem;
-  font-size: 1.4rem;
-  font-weight: bold;
-  color: var(--button-text);
-  background: var(--button-bg);
-  border: 3px solid var(--button-border);
-  border-radius: 0.5rem;
-  cursor: pointer;
-}
-
-.selection__button:hover,
-.selection__button:focus-visible {
-  color: var(--button-active-text);
-  background: var(--button-active-bg);
-  outline: 3px solid var(--button-border);
-  outline-offset: 3px;
 }

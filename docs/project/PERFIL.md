@@ -4,7 +4,7 @@ Reglas propias de este proyecto para todos los roles. Los agentes de `.claude/ag
 
 ## Producto
 
-**Crash Circuit** es un juego de carreras arcade 3D para navegador de escritorio, construido con HTML5, CSS3, JavaScript y Three.js. El jugador compite desde una cámara de seguimiento contra 9 pilotos controlados por IA (10 participantes) en circuitos cerrados.
+**Crash Circuit** es un juego de carreras arcade 3D para navegador de escritorio, construido con HTML5, CSS3, JavaScript y Three.js. El jugador compite desde una cámara de seguimiento contra 9 pilotos controlados por IA (10 participantes) en circuitos cerrados. Desde E9 hay además un modo **Contrarreloj** en rutas abiertas con tráfico neutral, y todo el juego tiene un estilo visual arcade soleado.
 
 **Usuario final:** quien juega. En este proyecto, «usuario» equivale a «jugador», y «comprobarlo usando el producto» equivale a «comprobarlo jugando».
 
@@ -22,7 +22,7 @@ En orden de autoridad:
 |---|---|
 | `docs/product/01_VISION_DEL_PRODUCTO.md` | Alcance, exclusiones, decisiones confirmadas y parámetros abiertos. |
 | `docs/product/02_REQUISITOS_FUNCIONALES.md` | Requisitos, reglas de negocio, propuestas de configuración, requisitos no funcionales y casos de aceptación. |
-| `docs/product/03_ROADMAP.md` | Entregas E1…E8, en orden. Cada entrega lista sus IDs en una línea `**Requisitos:**`. |
+| `docs/product/03_ROADMAP.md` | Entregas E1…E9, en orden. Cada entrega lista sus IDs en una línea `**Requisitos:**`. |
 
 **Identificadores** (estables, nunca se reutilizan):
 
@@ -40,9 +40,10 @@ Los valores marcados como **propuesta** están en la sección 4 de `02_REQUISITO
 - **Sin persistencia ni backend** (RF-060, RNF-06, RNF-07): ni `localStorage`, ni `sessionStorage`, ni IndexedDB, ni cookies, ni llamadas a servidores. Todo el estado vive en memoria y se reinicia al recargar.
 - **Stack** (RNF-02): aplicación estática con HTML5, CSS3, JavaScript y Three.js, con el mínimo de dependencias.
 - **Lógica separada del renderizado** (RNF-05): la lógica de competición se puede probar sin navegador.
-- **Liberación de recursos** (RNF-04): geometrías, materiales, partículas y sonidos se liberan al reiniciar o cambiar de circuito.
-- **Contenido fijo:** 4 modelos de coche (rendimiento idéntico, aspecto distinto), 4 circuitos (muy fácil, fácil, medio, difícil), 1/3/5/10 vueltas y 9 pilotos IA con nombres fijos. Son 64 combinaciones jugables y todas deben funcionar.
-- **La dificultad viene del circuito** (trazado y parámetros de la IA), nunca de las estadísticas del coche (RN-07, RF-031).
+- **Liberación de recursos** (RNF-04, RNF-10): geometrías, materiales, partículas, tráfico y sonidos se liberan al reiniciar o cambiar de circuito, de ruta o de modo.
+- **Contenido fijo:** 4 modelos de coche (rendimiento idéntico, aspecto distinto), 4 circuitos (muy fácil, fácil, medio, difícil), 1/3/5/10 vueltas y 9 pilotos IA con nombres fijos. Son 64 combinaciones jugables y todas deben funcionar. En modo Contrarreloj (E9): 4 rutas abiertas (muy fácil, fácil, medio, difícil), sin vueltas ni rivales IA, con tráfico neutral; son 16 combinaciones más que también deben funcionar.
+- **La dificultad viene del circuito o la ruta** (trazado, parámetros de la IA, tiempos y densidad de tráfico), nunca de las estadísticas del coche (RN-07, RN-11, RF-031).
+- **Contenido original** (RNF-11): el estilo se inspira en los arcades de conducción clásicos, pero no reproduce nombres, vehículos de marcas reales, música, trazados ni gráficos de ningún juego existente.
 - **Controles:** solo flechas del teclado, y no deben disparar acciones del navegador durante la carrera (RF-010). Sin música, solo efectos de sonido. Sin soporte móvil.
 - **Ubicación del código:** el código del juego va en `src/` y las pruebas automáticas en `tests/`. En la raíz solo van los ficheros de configuración que las herramientas exijan (p. ej. `package.json`). `docs/technical/ARQUITECTURA.md` puede detallar la estructura interna de esas carpetas, pero no cambiar esta regla.
 - **Las entregas anteriores siguen funcionando** a medida que se añaden las siguientes.
@@ -58,6 +59,10 @@ Estas reglas afectan a varios sistemas y deben mantenerse coherentes:
 - **Resultados proyectados (RN-05):** los IA sin llegada real se estiman con la distancia válida restante y el ritmo reciente suavizado. Se etiquetan como «estimado» y las puntuaciones que dependen de ellos, como provisionales. Los tiempos reales nunca se sobrescriben (RF-027).
 - **Destrucción y reaparición (RN-04, RF-038…RF-042):** un impacto fuerte (umbral parametrizado) destruye el coche y lo bloquea 3 segundos de tiempo *activo*. Reaparece en un lugar seguro y conserva vueltas, checkpoints, penalizaciones y resultados. Se aplica igual a los 10 participantes.
 - **Puntuación (RN-06):** `points = positionPoints + overtakeBonus + fastLapBonus - accidentPenalty`, con todos los componentes parametrizados y reglas anti-abuso para adelantamientos (RF-052) y vueltas rápidas.
+- **Modo de juego:** `CIRCUITO` o `CONTRARRELOJ`, elegido en `SELECCION`; ambos usan los mismos estados del juego. Las reglas de clasificación, fin de carrera y resultados proyectados (RN-02, RN-03, RN-05) solo se aplican en modo Circuito.
+- **Contrarreloj (RN-08, RN-09):** los checkpoints de la ruta se cruzan en orden y solo el primer cruce válido de cada uno suma tiempo. El tiempo restante baja con el tiempo activo, también mientras el jugador está destruido, y se congela en pausa. Al llegar a cero termina la partida; al cruzar la meta, la ruta queda completada.
+- **Puntuación en contrarreloj (RN-10):** `points = sectionPoints + remainingTimeBonus - accidentPenalty`, con componentes parametrizados. Esquivar o golpear tráfico no da puntos.
+- **Tráfico (RN-12):** no es participante ni entra en clasificaciones. Le afectan las colisiones, pero si se destruye se retira y se repone fuera de la vista del jugador.
 - **Pausa:** congela la simulación y todos los relojes, incluido el temporizador de reaparición.
 
 ## Configuración

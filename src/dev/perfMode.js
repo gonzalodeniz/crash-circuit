@@ -1,20 +1,24 @@
 // Modo de medición del rendimiento (RNF-03), solo para desarrollo: con `npm run dev` y `?medicion` (el
 // `performance.scenario.urlParam` de CONFIG) en la dirección, el juego arranca directamente el escenario de
 // medición (`perfScenario.js`) y muestra un panel con los FPS, el tiempo por fotograma, el coste de la lógica y
-// las llamadas de dibujo. `game.js` solo lo crea si `import.meta.env.DEV`; en el build publicado Vite deja fuera
-// toda la carpeta `dev/`, así que el jugador nunca ve el panel. No decide nada de la competición.
+// las llamadas de dibujo. Con `?medicion=contrarreloj` el escenario es el de la contrarreloj (#164), y el panel
+// suma los coches de tráfico y sus restos. `game.js` solo lo crea si `import.meta.env.DEV`; en el build publicado
+// Vite deja fuera toda la carpeta `dev/`, así que el jugador nunca ve el panel. No decide nada de la competición.
 import { createSeededRandom } from '../logic/random.js';
 import { ParticipantStatus } from '../logic/race.js';
 import { createFrameMeter } from './frameMeter.js';
-import { createAutopilot, createCrashSchedule, logicStepBudgetMs, startPerfScenario } from './perfScenario.js';
+import {
+  createAutopilot, createCrashSchedule, logicStepBudgetMs, perfScenarioMode, startPerfScenario,
+} from './perfScenario.js';
 
 const decimals = (value, digits) => value.toFixed(digits).replace('.', ',');
 
 /**
  * Textos del panel, una línea cada uno.
  * @param {ReturnType<ReturnType<typeof createFrameMeter>['summary']>} summary resumen del medidor (o `null`)
- * @param {{drawCalls: number, triangles: number, destroyed: number, crashes: number}} scene lo dibujado en el
- *   último fotograma y las destrucciones (en este momento y provocadas desde el principio de la carrera)
+ * @param {{drawCalls: number, triangles: number, destroyed: number, crashes: number,
+ *   traffic?: {vehicles: number, wrecks: number}}} scene lo dibujado en el último fotograma, las destrucciones (en
+ *   este momento y provocadas desde el principio de la carrera) y, en contrarreloj, el tráfico que hay ahora
  * @param {{targetFps: number, budgetMs: number}} goals objetivo de FPS y presupuesto de la lógica (ms)
  */
 export function perfPanelLines(summary, scene, { targetFps, budgetMs }) {
@@ -32,6 +36,7 @@ export function perfPanelLines(summary, scene, { targetFps, budgetMs }) {
     `Llamadas de dibujo: ${scene.drawCalls}, triángulos: ${scene.triangles}`,
     `Destruidos ahora: ${scene.destroyed}, destrucciones provocadas: ${scene.crashes}`,
   );
+  if (scene.traffic) lines.push(`Tráfico: ${scene.traffic.vehicles} coches, ${scene.traffic.wrecks} restos`);
   return lines;
 }
 
@@ -44,7 +49,9 @@ export function perfPanelLines(summary, scene, { targetFps, budgetMs }) {
  */
 export function createPerfMode(search, config, container, now = () => performance.now()) {
   const { scenario, targetFps } = config.performance;
-  if (!new URLSearchParams(search).has(scenario.urlParam)) return null;
+  const params = new URLSearchParams(search);
+  if (!params.has(scenario.urlParam)) return null;
+  const mode = perfScenarioMode(params, config);
   const goals = { targetFps, budgetMs: logicStepBudgetMs(config.performance) };
   const meter = createFrameMeter(scenario.sampleWindow);
 
@@ -75,9 +82,11 @@ export function createPerfMode(search, config, container, now = () => performanc
   return {
     /** Fuente de azar de los rivales, con la semilla del escenario. */
     random: createSeededRandom(scenario.seed),
+    /** Modo del escenario que pide la dirección (`GameMode`). */
+    mode,
     /** Lleva la partida del menú a la parrilla del escenario. */
     start(session, stateMachine) {
-      startPerfScenario(session, stateMachine, config);
+      startPerfScenario(session, stateMachine, config, mode);
     },
     /** Al empezar cada fotograma, con el instante que recibe `requestAnimationFrame` (ms). */
     beginFrame(time) {
@@ -108,6 +117,7 @@ export function createPerfMode(search, config, container, now = () => performanc
       const destroyed = race ? race.participants.filter((p) => p.status === ParticipantStatus.DESTRUIDO).length : 0;
       const crashes = race && run?.race === race ? run.schedule.crashes() : 0;
       const scene = { drawCalls: render.calls, triangles: render.triangles, destroyed, crashes };
+      if (race?.traffic) scene.traffic = { vehicles: race.traffic.vehicles.length, wrecks: race.traffic.wrecks.length };
       panel.textContent = perfPanelLines(meter.summary(), scene, goals).join('\n');
     },
   };

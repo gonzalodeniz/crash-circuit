@@ -10,6 +10,7 @@ import {
   DirectionalLight,
   DodecahedronGeometry,
   Euler,
+  Fog,
   Group,
   InstancedMesh,
   Matrix4,
@@ -24,11 +25,15 @@ import {
   SRGBColorSpace,
   Vector3,
 } from 'three';
-import { rightOf } from '../logic/track.js';
+import { isOpenTrack, rightOf } from '../logic/track.js';
 import { ParticipantStatus } from '../logic/race.js';
+import { createSky, createWorld } from './arcadeWorld.js';
 import { createCarMesh } from './carMesh.js';
 import { createDamageVisuals } from './damageVisuals.js';
 import { createDestructionEffects } from './destructionEffects.js';
+import { createRoadMarks } from './roadMarks.js';
+import { createTrafficMeshes, trafficLook } from './trafficMeshes.js';
+import { skyDirection } from './worldLayout.js';
 
 export class SceneRenderer {
   #config;
@@ -42,11 +47,15 @@ export class SceneRenderer {
   #carMeshes = new Map();
   #carDamage = new Map();
   #destructionEffects = null;
+  #traffic = null; // mallas del tráfico de una ruta (`trafficMeshes.js`), o `null` en un circuito
+  #trafficWreckIds = new Set(); // restos de tráfico con efecto de destrucción anotado (`traffic-<id>`)
+  #raceSky = null; // cielo de la carrera (`arcadeWorld.js`), que acompaña a la cámara
   // Vista previa de la selección: plataforma fija y coche giratorio, con recursos aparte (RNF-04).
   #previewGroup = null;
   #previewDisposables = [];
   #previewCar = null;
   #previewCarDisposables = [];
+  #previewSky = null;
   #viewport;
   #removeResizeListener;
 
@@ -68,16 +77,19 @@ export class SceneRenderer {
     this.#renderer.setPixelRatio(Math.min(viewport.pixelRatio(), renderConfig.maxPixelRatio));
 
     this.#scene = new Scene();
-    this.#scene.background = new Color(renderConfig.backgroundColor);
+    // Fuera de la carrera y de la vista previa (menú) solo se ve el fondo, del color del horizonte.
+    this.#scene.background = new Color(renderConfig.style.palette.skyHorizon);
 
     const cam = renderConfig.camera;
     this.#camera = new PerspectiveCamera(cam.fov, 1, cam.near, cam.far);
     this.#camera.position.set(...cam.position);
     this.#camera.lookAt(...cam.lookAt);
 
-    const { light } = renderConfig;
+    // La luz del sol llega desde el mismo rumbo que el sol visible (`style.sun`), pero más alta.
+    const { light, sun: sunLook } = renderConfig.style;
     const sun = new DirectionalLight(light.sunColor, light.sunIntensity);
-    sun.position.set(...light.sunPosition);
+    const toSun = skyDirection(sunLook.azimuth, light.elevation);
+    sun.position.set(toSun.x * light.distance, toSun.y * light.distance, toSun.z * light.distance);
     this.#scene.add(sun);
     this.#scene.add(new AmbientLight(light.ambientColor, light.ambientIntensity));
 
@@ -96,29 +108,42 @@ export class SceneRenderer {
   }
 
   /**
-   * Crea la escena de la carrera: suelo, calzada, meta, límites, obstáculos, un coche por participante,
-   * con su daño visual, y la reserva de los efectos de destrucción.
-   * Si ya había una, la libera antes.
-   * @param {{track: object, scenery: object, participants: object[], car: {length: number, width: number}}} race
-   *   estado de la carrera (lógica)
+   * Crea la escena de la carrera: el mundo arcade (cielo con sol, terreno con playa, mar y vegetación; RF-074),
+   * calzada, meta, límites, obstáculos, un coche por participante, con su daño visual, y la reserva de los efectos de
+   * destrucción. En una ruta de contrarreloj (abierta) la calzada no se cierra, los checkpoints y la meta tienen un
+   * arco visible (RF-063), hay niebla a lo lejos (`render.routeFog`, del color del horizonte) y se dibuja el tráfico
+   * (RF-068). Si ya había una, la libera antes.
+   * @param {{track: object, scenery: object, participants: object[], car: {length: number, width: number},
+   *   traffic?: object}} race estado de la carrera (lógica)
    */
   buildRace(race) {
     this.disposeRace();
-    const { ground, road, layers } = this.#config;
+    const { road, layers, style } = this.#config;
     this.#raceGroup = new Group();
 
-    const groundGeometry = this.#disposable(new PlaneGeometry(ground.size, ground.size));
-    const groundMaterial = this.#disposable(new MeshStandardMaterial({ color: ground.color }));
-    const groundMesh = new Mesh(groundGeometry, groundMaterial);
-    groundMesh.rotation.x = -Math.PI / 2;
-    groundMesh.position.y = layers.ground;
-    this.#raceGroup.add(groundMesh);
+    this.#raceSky = createSky(style);
+    this.#raceDisposables.push(...this.#raceSky.disposables);
+    this.#raceGroup.add(this.#raceSky.mesh);
+    this.#raceSky.follow(this.#camera.position.toArray());
+    const world = createWorld(race.track, race.scenery, this.#config);
+    this.#raceDisposables.push(...world.disposables);
+    this.#raceGroup.add(world.group);
 
     // Borde blanco (más ancho y ligeramente más bajo) y calzada encima.
     this.#addRibbon(race.track, race.track.width + road.borderExtra * 2, layers.border, road.borderColor);
     this.#addRibbon(race.track, race.track.width, layers.road, road.color);
-    this.#addFinishLine(race.track);
+    // Bordillo y línea central, que pasan rápido bajo la cámara (RF-075).
+    const marks = createRoadMarks(race.track, this.#config);
+    this.#raceDisposables.push(...marks.disposables);
+    this.#raceGroup.add(marks.group);
+    const finishTexture = this.#addFinishLine(race.track);
+    if (isOpenTrack(race.track)) {
+      this.#addRouteGates(race.track, finishTexture);
+      const { near, far } = this.#config.routeFog;
+      this.#scene.fog = new Fog(style.palette.skyHorizon, near, far);
+    }
     this.#addScenery(race.scenery);
+    if (race.traffic) this.#addTraffic(race);
 
     this.#addDestructionEffects(race.car);
     for (const participant of race.participants) this.#addCar(participant, race);
@@ -136,22 +161,58 @@ export class SceneRenderer {
     this.#raceGroup.add(this.#destructionEffects.group);
   }
 
-  // Cinta plana siguiendo la línea central, con la anchura indicada y a la altura `y`.
+  // Tráfico de la ruta (RF-068): una reserva fija para `race.traffic.capacity` coches, liberada con la carrera.
+  #addTraffic(race) {
+    this.#traffic = createTrafficMeshes(race.car, this.#config, race.traffic.capacity);
+    this.#raceDisposables.push(...this.#traffic.disposables);
+    this.#raceGroup.add(this.#traffic.group);
+    this.updateTraffic(race.traffic);
+  }
+
+  /**
+   * Coloca los coches de tráfico y los restos de los destruidos donde los ha dejado la lógica (`race.traffic`) y
+   * anota el efecto de destrucción de cada resto (RF-069), con los colores de su coche. Sin tráfico no hace nada.
+   */
+  updateTraffic(traffic) {
+    if (!this.#traffic) return;
+    this.#traffic.update(traffic.vehicles, traffic.wrecks);
+    const effects = this.#destructionEffects;
+    if (!effects || (traffic.wrecks.length === 0 && this.#trafficWreckIds.size === 0)) return;
+    const { cabinColor } = this.#config.traffic;
+    const shown = new Set();
+    for (const { id, look, x, z, heading, wreck } of traffic.wrecks) {
+      const key = `traffic-${id}`;
+      const { color } = trafficLook(look, this.#config.traffic);
+      effects.track({ id: key, x, z, heading, wreck }, { bodyColor: color, cabinColor, accentColor: color });
+      shown.add(key);
+    }
+    // Los restos retirados dejan de mostrar su efecto.
+    for (const key of this.#trafficWreckIds) {
+      if (!shown.has(key)) effects.track({ id: key, wreck: null }, null);
+    }
+    this.#trafficWreckIds = shown;
+  }
+
+  // Cinta plana siguiendo la línea central, con la anchura indicada y a la altura `y`. En un circuito se cierra
+  // sobre sí misma; en una ruta empieza en el primer punto y acaba en el último.
   #addRibbon(track, width, y, color) {
     const count = track.points.length;
+    const open = isOpenTrack(track);
     const positions = new Float32Array(count * 2 * 3);
     const indices = [];
     for (let i = 0; i < count; i++) {
       const heading = track.headings[i];
-      // La normal de un vértice es la media de los rumbos de sus dos tramos vecinos.
-      const previous = track.headings[(i - 1 + count) % count];
+      // La normal de un vértice es la media de los rumbos de sus dos tramos vecinos (el primero de una ruta solo
+      // tiene uno).
+      const previous = open && i === 0 ? heading : track.headings[(i - 1 + count) % count];
       const mean = Math.atan2(Math.sin(heading) + Math.sin(previous), Math.cos(heading) + Math.cos(previous));
       const right = rightOf(mean);
       const point = track.points[i];
       const half = width / 2;
       positions.set([point.x - right.x * half, y, point.z - right.z * half], i * 6);
       positions.set([point.x + right.x * half, y, point.z + right.z * half], i * 6 + 3);
-      const next = (i + 1) % count; // el último tramo cierra la cinta con el primero
+      if (open && i === count - 1) break; // la ruta no vuelve al principio
+      const next = (i + 1) % count; // en un circuito, el último tramo cierra la cinta con el primero
       indices.push(i * 2, i * 2 + 1, next * 2, i * 2 + 1, next * 2 + 1, next * 2);
     }
     const geometry = this.#disposable(new BufferGeometry());
@@ -163,7 +224,8 @@ export class SceneRenderer {
     this.#raceGroup.add(new Mesh(geometry, material));
   }
 
-  // Línea de meta a cuadros, atravesada en la calzada en el punto de meta.
+  // Línea de meta a cuadros, atravesada en la calzada en el punto de meta. Devuelve su textura, que reutiliza la
+  // pancarta de la meta de una ruta.
   #addFinishLine(track) {
     const { finishLine } = this.#config.road;
     const columns = finishLine.checkerColumns;
@@ -190,6 +252,48 @@ export class SceneRenderer {
     mesh.rotation.y = track.finish.heading;
     mesh.position.set(track.finish.x, this.#config.layers.finishLine, track.finish.z);
     this.#raceGroup.add(mesh);
+    return texture;
+  }
+
+  // Puertas visibles de una ruta (RF-063): cada checkpoint, una franja de color de lado a lado de la calzada y un
+  // arco con una pancarta del mismo color; la meta, ya pintada a cuadros, un arco con la pancarta a cuadros. Todas
+  // comparten geometrías y materiales, y se liberan con la carrera.
+  #addRouteGates(track, finishTexture) {
+    const gates = this.#config.routeGates;
+    const group = new Group();
+    group.name = 'route-gates';
+    const span = track.width + 2 * gates.postWidth; // los postes quedan justo fuera de la calzada
+    const stripeGeometry = this.#disposable(new PlaneGeometry(track.width, gates.stripeDepth));
+    const postGeometry = this.#disposable(new BoxGeometry(gates.postWidth, gates.postHeight, gates.postWidth));
+    const bannerGeometry = this.#disposable(new BoxGeometry(span + gates.postWidth, gates.bannerHeight, gates.bannerThickness));
+    const postMaterial = this.#disposable(new MeshStandardMaterial({ color: gates.postColor }));
+    const checkpointMaterial = this.#disposable(new MeshStandardMaterial({ color: gates.checkpointColor }));
+    const finishMaterial = this.#disposable(new MeshStandardMaterial({ map: finishTexture }));
+
+    const addArch = (gate, bannerMaterial) => {
+      const arch = new Group();
+      arch.position.set(gate.x, 0, gate.z);
+      arch.rotation.y = gate.heading; // el eje X local queda atravesado en la calzada
+      for (const side of [-1, 1]) {
+        const post = new Mesh(postGeometry, postMaterial);
+        post.position.set((side * span) / 2, gates.postHeight / 2, 0);
+        arch.add(post);
+      }
+      const banner = new Mesh(bannerGeometry, bannerMaterial);
+      banner.position.y = gates.postHeight - gates.bannerHeight / 2;
+      arch.add(banner);
+      group.add(arch);
+    };
+    for (const checkpoint of track.checkpoints) {
+      const stripe = new Mesh(stripeGeometry, checkpointMaterial);
+      stripe.rotation.order = 'YXZ';
+      stripe.rotation.set(-Math.PI / 2, checkpoint.heading, 0);
+      stripe.position.set(checkpoint.x, this.#config.layers.finishLine, checkpoint.z);
+      group.add(stripe);
+      addArch(checkpoint, checkpointMaterial);
+    }
+    addArch(track.finish, finishMaterial);
+    this.#raceGroup.add(group);
   }
 
   // Límite exterior y obstáculos (RF-015), tal y como los da la lógica. Los obstáculos se dibujan con mallas
@@ -310,10 +414,10 @@ export class SceneRenderer {
     const preview = this.#config.carPreview;
     if (!this.#previewGroup) {
       this.#previewGroup = new Group();
-      const { ground } = this.#config;
+      const { ground, style } = this.#config;
       const groundMesh = new Mesh(
         this.#previewResource(new PlaneGeometry(ground.size, ground.size)),
-        this.#previewResource(new MeshStandardMaterial({ color: ground.color })),
+        this.#previewResource(new MeshStandardMaterial({ color: style.palette.grass })),
       );
       groundMesh.rotation.x = -Math.PI / 2;
       groundMesh.position.y = this.#config.layers.ground;
@@ -322,7 +426,9 @@ export class SceneRenderer {
         this.#previewResource(new MeshStandardMaterial({ color: preview.platformColor })),
       );
       platform.position.y = -preview.platformHeight / 2; // la cara superior queda a y = 0
-      this.#previewGroup.add(groundMesh, platform);
+      this.#previewSky = createSky(style);
+      this.#previewDisposables.push(...this.#previewSky.disposables);
+      this.#previewGroup.add(this.#previewSky.mesh, groundMesh, platform);
       this.#scene.add(this.#previewGroup);
     }
     this.#disposePreviewCar();
@@ -357,12 +463,22 @@ export class SceneRenderer {
     for (const resource of this.#previewDisposables) resource.dispose();
     this.#previewDisposables = [];
     this.#previewGroup = null;
+    this.#previewSky = null;
   }
 
-  /** Coloca la cámara con la posición y el punto de mira calculados por la lógica. */
-  setCamera({ position, target }) {
+  /**
+   * Coloca la cámara con la posición y el punto de mira calculados por la lógica y, si se indica, el campo de visión
+   * (grados; en la carrera lo abre la velocidad, RF-075; si no, el de `render.camera`). El cielo la acompaña.
+   */
+  setCamera({ position, target, fov = this.#config.camera.fov }) {
     this.#camera.position.set(...position);
     this.#camera.lookAt(...target);
+    if (this.#camera.fov !== fov) {
+      this.#camera.fov = fov;
+      this.#camera.updateProjectionMatrix();
+    }
+    this.#raceSky?.follow(position);
+    this.#previewSky?.follow(position);
   }
 
   /** Adapta el lienzo y la cámara al tamaño de la ventana. */
@@ -387,6 +503,10 @@ export class SceneRenderer {
     this.#carMeshes.clear();
     this.#carDamage.clear();
     this.#destructionEffects = null;
+    this.#traffic = null;
+    this.#trafficWreckIds = new Set();
+    this.#raceSky = null;
+    this.#scene.fog = null;
     this.#raceGroup = null;
   }
 

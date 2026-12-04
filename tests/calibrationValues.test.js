@@ -44,6 +44,16 @@ const REQUIRED_PATHS = [
   'race.aiDrivers', // rótulos provisionales de pilotos, coches y circuitos
   'cars.models',
   'tracks.circuits',
+  'timeTrial.sectionCount', // tramos por ruta del modo Contrarreloj (E9, propuesta)
+  'timeTrial.routes', // rótulos provisionales de las rutas (E9)
+  'timeTrial.initialTime', // tiempo inicial por ruta (E9, propuesta)
+  'timeTrial.checkpointBonus', // bonificación por checkpoint por ruta (E9, propuesta)
+  'timeTrial.maxRemainingTime', // tope del tiempo restante (E9, propuesta)
+  'timeTrial.lowTimeThreshold', // umbral del aviso de poco tiempo (E9, propuesta)
+  'timeTrial.traffic.density', // densidad de tráfico por ruta (E9, propuesta: creciente con la dificultad)
+  'timeTrial.scoring.sectionPoints', // puntos por tramo completado (E9, propuesta)
+  'timeTrial.scoring.remainingTimeBonus', // puntos por segundo restante al completar la ruta (E9, propuesta)
+  'timeTrial.scoring.accidentPenalty', // penalización por destrucción en contrarreloj (E9, propuesta)
 ];
 
 function valueAt(path) {
@@ -74,6 +84,11 @@ test('la configuración mantiene las propuestas de la sección 4 de los requisit
   assert.equal(CONFIG.performance.targetFps, 60);
   assert.ok(CONFIG.respawn.protectionDuration > 0, 'la protección tras reaparecer debe existir');
   assert.equal(CONFIG.destruction.lockDuration, 3);
+  assert.deepEqual(CONFIG.timeTrial.initialTime, { bahia: 75, pinar: 65, acantilado: 60, cumbre: 55 });
+  assert.deepEqual(CONFIG.timeTrial.checkpointBonus, { bahia: 30, pinar: 25, acantilado: 20, cumbre: 18 });
+  assert.equal(CONFIG.timeTrial.maxRemainingTime, 99);
+  assert.equal(CONFIG.timeTrial.lowTimeThreshold, 10);
+  assert.deepEqual({ ...CONFIG.timeTrial.scoring }, { sectionPoints: 100, remainingTimeBonus: 5, accidentPenalty: 10 });
 });
 
 test('los rótulos provisionales son los de la configuración: nueve pilotos, cuatro coches y cuatro circuitos', () => {
@@ -136,7 +151,9 @@ const NAMED_PATHS = [
   'scoring.fastLapMinImprovement', 'scoring.accidentPenalty', 'impact.strongSpeed', 'destruction.lockDuration',
   'respawn.protectionDuration', 'performance.targetFps', 'performance.logicBudgetShare',
   'leaderGap.smoothingTime', 'estimation.smoothingTime', 'estimation.minPace', 'estimation.maxPace',
-  'estimation.minRemainingTime',
+  'estimation.minRemainingTime', 'timeTrial.sectionCount', 'timeTrial.maxRemainingTime',
+  'timeTrial.lowTimeThreshold', 'timeTrial.scoring.sectionPoints', 'timeTrial.scoring.remainingTimeBonus',
+  'timeTrial.scoring.accidentPenalty',
 ];
 
 /** Las formas que no pueden aparecer en el código del juego, con un nombre legible cada una. */
@@ -287,6 +304,30 @@ test('las únicas dependencias son Three.js y Vite, ambas con licencia MIT docum
   assert.match(section, /Three\.js[^\n]*MIT/);
   assert.match(section, /Vite[^\n]*MIT/);
   assert.match(section, /sintetiza/i);
+});
+
+test('la revisión de assets y licencias de E9 (RNF-11) nombra todo el contenido visible y las licencias instaladas son MIT', async () => {
+  const doc = await readFile(ARCHITECTURE, 'utf8');
+  const section = doc.split(/^## /m).find((part) => part.startsWith('Licencias y assets'));
+  const review = section.split(/^\*\*/m).find((part) => part.startsWith('Revisión de assets y licencias de E9'));
+  assert.ok(review, '«Licencias y assets» debe tener la «Revisión de assets y licencias de E9»');
+  // Cada nombre que ve el jugador está revisado: uno nuevo obliga a revisarlo y anotarlo.
+  const names = [
+    CONFIG.ui.menu.title,
+    ...CONFIG.cars.models.map((model) => model.name),
+    ...CONFIG.race.aiDrivers.map((driver) => driver.name),
+    ...CONFIG.tracks.circuits.map((circuit) => circuit.name),
+    ...CONFIG.timeTrial.routes.map((route) => route.name),
+    ...Object.keys(CONFIG.render.style.landscapes.themes),
+  ];
+  for (const name of names) assert.ok(review.includes(name), `la revisión no nombra «${name}»`);
+  for (const kind of ['Modelos', 'Texturas', 'Tipografías', 'Sonidos', 'Música', 'Trazados', 'Nombres', 'Dependencias']) {
+    assert.match(review, new RegExp(`\\| ${kind}`), `la revisión no tiene la fila «${kind}»`);
+  }
+  for (const dependency of ['three', 'vite']) {
+    const installed = JSON.parse(await readFile(join(ROOT, 'node_modules', dependency, 'package.json'), 'utf8'));
+    assert.equal(installed.license, 'MIT', dependency);
+  }
 });
 
 // ---------------------------------------------------------------------------------------------------------

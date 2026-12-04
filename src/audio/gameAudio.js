@@ -169,6 +169,7 @@ export class GameAudio {
   #playEvent(event) {
     if (event.type === SoundCue.COUNTDOWN) this.#playBeep(this.#config.countdown);
     else if (event.type === SoundCue.GO) this.#playBeep(this.#config.go);
+    else if (event.type === SoundCue.CHECKPOINT) this.#playBeep(this.#config.checkpoint);
     else if (event.type === SoundCue.SKID_START) this.#startSkid();
     else if (event.type === SoundCue.SKID_END) this.#endSkid();
     else if (event.type === SoundCue.HIT) this.#playHit(event);

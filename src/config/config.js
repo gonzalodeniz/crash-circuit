@@ -64,8 +64,9 @@ export const CONFIG = deepFreeze({
     // la carrera; el resto queda para dibujar y para el sonido. Con 60 FPS y 0,25, unos 4,2 ms. Es el
     // presupuesto que comprueba `tests/performance.test.js` (`logicStepBudgetMs` de `dev/perfScenario.js`).
     logicBudgetShare: 0.25,
-    // Escenario de medición (solo en desarrollo: `npm run dev` y `?medicion` en la dirección; el build publicado
-    // no lo incluye). Carrera en el circuito de dificultad `difficulty` con los diez participantes, el jugador
+    // Escenario de medición (solo en desarrollo: `npm run dev` y `?medicion` en la dirección, o
+    // `?medicion=contrarreloj` para la variante de la contrarreloj, `timeTrial`; el build publicado no lo incluye).
+    // Carrera en el circuito de dificultad `difficulty` con los diez participantes, el jugador
     // conducido por un piloto automático y, cada `crashInterval` s de carrera desde `firstCrashAt`, los
     // `simultaneousCrashes` coches más cercanos al jugador (él incluido) destruidos a la vez. `seed` fija el
     // azar de los rivales y del piloto. `crash` es cómo se provoca cada destrucción: una roca de `rockRadius`
@@ -83,6 +84,36 @@ export const CONFIG = deepFreeze({
       crash: { rockRadius: 1, rockGap: 0.1, extraSpeed: 10 },
       refreshInterval: 0.5,
       sampleWindow: 2,
+      // Variante de la contrarreloj (RNF-10, #164): con `?medicion=contrarreloj` (`urlValue`) el escenario es la
+      // ruta de dificultad `difficulty` (la de más tráfico), con su tráfico, el estilo arcade y los efectos, y el
+      // jugador conducido por un piloto de ruta (`pilot`). Solo está el jugador, así que cada destrucción es la
+      // suya: la primera a los `firstCrashAt` s y después cada `crashInterval` s, con la misma roca de `crash`.
+      // `pilot`: mira `lookahead` m por delante, va a `topSpeed` m/s (a `cornerSpeed` si el rumbo se desvía más de
+      // `tightCorner` rad), gira con zona muerta `deadZone` rad y frena si se pasa `brakeMargin` m/s. Elige el carril
+      // con el coche de tráfico más lejano entre `scanBehind` m por detrás y `scanAhead` m por delante (un coche
+      // ocupa un carril si está a menos de `laneTolerance` m de él), con `laneChangeCost` m de penalización por
+      // metro de cambio; si el más cercano de su carril está a menos de `followDistance` m, va `followMargin` m/s
+      // más despacio que él.
+      timeTrial: {
+        urlValue: 'contrarreloj',
+        difficulty: 'hard',
+        firstCrashAt: 5,
+        crashInterval: 20,
+        pilot: {
+          lookahead: 15,
+          topSpeed: 40,
+          cornerSpeed: 20,
+          tightCorner: 0.25,
+          deadZone: 0.03,
+          brakeMargin: 4,
+          scanAhead: 70,
+          scanBehind: 6,
+          laneTolerance: 3,
+          laneChangeCost: 0.5,
+          followDistance: 25,
+          followMargin: 2,
+        },
+      },
     },
   },
 
@@ -94,6 +125,8 @@ export const CONFIG = deepFreeze({
     // de onda del oscilador y `fade`, lo que tarda en entrar y en salir (menos de la mitad de `duration`).
     countdown: { wave: 'square', frequency: 440, duration: 0.18, volume: 0.2, fade: 0.01 },
     go: { wave: 'square', frequency: 880, duration: 0.6, volume: 0.25, fade: 0.02 },
+    // Aviso de checkpoint válido en Contrarreloj (RF-065): un pitido agudo y corto, distinto de la cuenta atrás.
+    checkpoint: { wave: 'triangle', frequency: 1320, duration: 0.25, volume: 0.25, fade: 0.02 },
     // Motor del coche del jugador: cada rango va de parado (`idle`) a la velocidad máxima (`max`).
     engine: {
       wave: 'sawtooth',
@@ -304,7 +337,19 @@ export const CONFIG = deepFreeze({
       hint: 'Prueba con la versión actual de Chrome, Edge o Firefox y comprueba que la aceleración por hardware '
         + 'está activada en sus ajustes. Después, vuelve a cargar la página.',
     },
-    // Pantalla de selección de coche (RF-002): primer paso, al que sigue el del circuito.
+    // Elección del modo de juego (RF-061): primer paso de la selección, antes del coche. `modes` tiene el nombre y
+    // la descripción de cada modo, por su identificador (`GameMode` de `logic/gameMode.js`).
+    modeSelection: {
+      title: 'Elige el modo',
+      confirmLabel: 'Siguiente',
+      backLabel: 'Volver',
+      groupLabel: 'Modos de juego',
+      modes: {
+        CIRCUITO: { name: 'Circuito', description: 'Carrera por vueltas contra nueve rivales.' },
+        CONTRARRELOJ: { name: 'Contrarreloj', description: 'Ruta de la salida a la meta, sin rivales.' },
+      },
+    },
+    // Pantalla de selección de coche (RF-002): segundo paso, al que sigue el del circuito o el de la ruta.
     selection: {
       title: 'Elige tu coche',
       confirmLabel: 'Siguiente',
@@ -326,12 +371,27 @@ export const CONFIG = deepFreeze({
       lapsGroupLabel: 'Número de vueltas',
       difficultyLabels: { veryEasy: 'Muy fácil', easy: 'Fácil', medium: 'Medio', hard: 'Difícil' },
     },
-    // Resumen de la selección (RF-007): tercer paso; al confirmar empieza la carrera. La dificultad se
-    // muestra con las etiquetas de `trackSelection.difficultyLabels`.
+    // Pantalla de selección de ruta del modo Contrarreloj (RF-062): en lugar del circuito, sin vueltas; al
+    // confirmar se pasa al resumen. La dificultad se muestra con `trackSelection.difficultyLabels`.
+    routeSelection: {
+      title: 'Elige tu ruta',
+      confirmLabel: 'Siguiente',
+      backLabel: 'Volver',
+      groupLabel: 'Rutas',
+      difficultyLabel: 'Dificultad',
+      lengthLabel: 'Longitud',
+      lengthUnit: 'm',
+      sectionsLabel: 'Tramos',
+    },
+    // Resumen de la selección (RF-007): último paso; al confirmar empieza la partida. La dificultad se
+    // muestra con las etiquetas de `trackSelection.difficultyLabels`. En Contrarreloj se muestra la ruta en lugar
+    // del circuito y no hay vueltas.
     summary: {
       title: 'Tu carrera',
+      modeLabel: 'Modo',
       carLabel: 'Coche',
       trackLabel: 'Circuito',
+      routeLabel: 'Ruta',
       difficultyLabel: 'Dificultad',
       lapsLabel: 'Vueltas',
       confirmLabel: '¡A correr!',
@@ -387,6 +447,35 @@ export const CONFIG = deepFreeze({
         penaltyFormat: '-{points}',
       },
     },
+    // Resultados de la contrarreloj (RF-066, RF-067, RF-072): el estado final, el tiempo total, los tramos
+    // completados sobre el total, la distancia válida recorrida y la puntuación desglosada (RN-10). Se muestran en la
+    // misma pantalla de resultados, con sus botones, sin clasificación, estimaciones ni puntos provisionales.
+    timeTrialResults: {
+      title: 'Contrarreloj terminada',
+      outcomeLabels: { ROUTE_COMPLETED: 'Ruta completada', TIME_UP: 'Tiempo agotado' },
+      timeLabel: 'Tiempo total',
+      sectionsLabel: 'Tramos completados',
+      sectionsFormat: '{sections}/{total}',
+      // Distancia (supuesto de la issue #158: la misma familia de unidades que la velocidad del HUD, km/h → km).
+      // `factor` convierte los metros de la simulación a `unit`; se redondea a `decimals` decimales.
+      distanceLabel: 'Distancia recorrida',
+      distance: { unit: 'km', factor: 0.001, decimals: 2, decimalSeparator: ',', format: '{distance} {unit}' },
+      // Desglose de la puntuación (RN-10), en el orden de la fórmula. `{label}` y `{count}` (tramos o accidentes) se
+      // sustituyen en `countFormat`; `{label}` y `{seconds}` (segundos enteros que puntúan), en
+      // `remainingTimeFormat`; `{points}`, en los formatos de bonificación y penalización. Un componente a cero se
+      // muestra sin signo, como en los resultados de un circuito.
+      score: {
+        title: 'Tus puntos',
+        sectionsLabel: 'Tramos',
+        remainingTimeLabel: 'Tiempo restante',
+        accidentsLabel: 'Accidentes',
+        totalLabel: 'Total',
+        countFormat: '{label} ({count})',
+        remainingTimeFormat: '{label} ({seconds} s)',
+        bonusFormat: '+{points}',
+        penaltyFormat: '-{points}',
+      },
+    },
     // Menú de pausa (RF-026).
     pause: {
       title: 'Pausa',
@@ -399,14 +488,27 @@ export const CONFIG = deepFreeze({
       goLabel: '¡YA!',
       lapLabel: 'Vuelta', // contador «Vuelta X/Y» (RF-044)
       positionFormat: 'Pos {position}/{total}', // posición en la clasificación en vivo (RF-043)
-      // Puntuación del jugador (RF-047); puede ser negativa. Es provisional hasta cruzar la meta: sube y baja con
-      // el puesto, así que el HUD lo avisa.
+      // Puntuación del jugador (RF-047; en contrarreloj, RF-070 y RN-10); puede ser negativa. Es provisional hasta
+      // terminar: en un circuito sube y baja con el puesto y en contrarreloj aún falta la bonificación por tiempo
+      // restante, así que el HUD lo avisa.
       pointsFormat: 'Puntos {points} (provisional)',
       // Velocidad del jugador (RF-046), redondeada a entero. Propuesta: km/h. `factor` convierte los m/s
       // de la simulación a la unidad que se muestra.
       speed: { unit: 'km/h', factor: 3.6, format: '{speed} {unit}' },
       // Diferencia con el líder (RF-048). Propuesta: en segundos con un decimal, con coma.
       gap: { format: 'Líder +{gap} s', decimals: 1, decimalSeparator: ',' },
+      // Aviso de checkpoint válido en Contrarreloj (RF-065): se muestra en el sitio de la señal de salida durante
+      // `duration` segundos de tiempo activo (la pausa no lo consume). `{bonus}` son los segundos sumados.
+      checkpointNotice: { format: 'Checkpoint +{bonus} s', duration: 1.5 },
+      // HUD de la contrarreloj (RF-070, RF-063 parcial). El tiempo restante es el dato más destacado: se muestra
+      // truncado a `decimals` decimales (nunca enseña más tiempo del que queda) y cambia de aspecto por debajo de
+      // `timeTrial.lowTimeThreshold`. El tramo es «tramos completados + 1» sobre el total. El tiempo total es el
+      // tiempo activo desde la salida, en `mm:ss.cc`. Los puntos usan `pointsFormat`.
+      timeTrial: {
+        remaining: { format: 'Tiempo {seconds} s', decimals: 1, decimalSeparator: ',' },
+        sectionFormat: 'Tramo {section}/{total}',
+        totalTimeFormat: 'Total {time}',
+      },
     },
     // Minimapa (RF-049, RF-050, RNF-08): arriba a la derecha, con el circuito entero y los diez coches.
     // Valores iniciales (propuestas), pendientes de calibrar jugando; el pulido final es de E8.
@@ -416,20 +518,33 @@ export const CONFIG = deepFreeze({
       // unidades libres por lado (no menos que el radio y el borde del marcador del jugador).
       size: 200,
       padding: 10,
-      // Pantalla: lado del cuadrado, que sigue a la ventana, y separación de la esquina (valores CSS).
-      screenSize: 'clamp(10rem, 32vmin, 22rem)',
-      top: '1rem',
-      right: '1.5rem',
+      // Pantalla: lado del cuadrado y separación de la esquina (valores CSS). Siguen a la ventana con la misma escala
+      // que el HUD (`--hud-unit`, `--hud-edge` y `--hud-side` de `:root` en `styles.css`), para que encojan con él y
+      // no se le monten encima (#182).
+      screenSize: 'calc(32 * var(--hud-unit))',
+      top: 'var(--hud-edge)',
+      right: 'var(--hud-side)',
       // Colores (RNF-08): `tests/contrast.test.js` comprueba un contraste de 3:1 entre la calzada y el fondo,
       // entre cada marcador y el fondo y entre el borde de cada marcador y la calzada, con el fondo
       // semitransparente sobre la escena más clara y la más oscura.
-      background: 'rgba(0, 0, 0, 0.75)',
+      // Fondo del mismo índigo que las placas del HUD (`--panel-bg` de `styles.css`, RF-076), más opaco.
+      background: 'rgba(22, 14, 58, 0.85)',
       // Calzada: a escala, pero nunca más fina que `minWidth` unidades en los circuitos grandes.
       road: { color: '#a4a8b5', minWidth: 5 },
       // Marcadores (radio y borde en unidades del dibujo): el del jugador es mayor, de otro color y va encima.
       // Los dos llevan borde oscuro para destacar sobre la calzada, que es clara.
       rival: { color: '#4cc9f0', radius: 4, outlineColor: '#06121f', outlineWidth: 1 },
       player: { color: '#ffd400', radius: 7, outlineColor: '#06121f', outlineWidth: 2 },
+      // Contrarreloj (RF-071, RF-063 parcial): la ruta entera, abierta, con sus checkpoints y la meta, dibujados
+      // como rayas que cruzan la calzada y sobresalen `overhang` unidades por cada lado. Cada raya lleva debajo
+      // otra más ancha y oscura (`outlineColor`, `outlineWidth` unidades más por lado) para destacar sobre la
+      // calzada clara; la de la meta es más ancha y de otro color. Sus colores pasan `tests/contrast.test.js`.
+      routeLabel: 'Minimapa de la ruta', // texto accesible en contrarreloj
+      gates: {
+        overhang: 4,
+        checkpoint: { color: '#ffffff', width: 2, outlineColor: '#06121f', outlineWidth: 1 },
+        finish: { color: '#ff7b9c', width: 3.5, outlineColor: '#06121f', outlineWidth: 1 },
+      },
     },
   },
 
@@ -599,6 +714,174 @@ export const CONFIG = deepFreeze({
     ],
   },
 
+  // Modo Contrarreloj (E9, RF-061…RF-063, RN-11): rutas abiertas de punto a punto, sin vueltas ni rivales. La
+  // dificultad sale de la ruta (trazado, anchura, tiempos y densidad de tráfico), nunca del coche
+  // (RN-07, RN-11). Los nombres de las rutas son provisionales, como los de los circuitos.
+  timeTrial: {
+    defaultRouteId: 'bahia', // ruta preseleccionada al elegir el modo Contrarreloj
+    // Propuesta (sección 4 de los requisitos): tramos de cada ruta. La salida y la meta los limitan y entre ellos
+    // hay `sectionCount - 1` checkpoints visibles, a igual distancia (RF-063).
+    sectionCount: 5,
+    // Reloj de tiempo restante (RF-064…RF-067, RN-09, RN-11). Propuestas (sección 4 de los requisitos), por id de
+    // ruta: segundos con los que arranca el reloj tras la cuenta atrás (`initialTime`) y que suma el primer cruce
+    // válido de cada checkpoint (`checkpointBonus`; la meta no suma, termina la ruta). El tiempo restante nunca
+    // pasa de `maxRemainingTime` segundos: lo que sobra de una bonificación se pierde.
+    initialTime: { bahia: 75, pinar: 65, acantilado: 60, cumbre: 55 },
+    checkpointBonus: { bahia: 30, pinar: 25, acantilado: 20, cumbre: 18 },
+    maxRemainingTime: 99,
+    // Propuesta (sección 4 de los requisitos): por debajo de estos segundos de tiempo restante el HUD avisa de que
+    // queda poco tiempo (RF-070). Sin aviso con el reloj justo en el umbral.
+    lowTimeThreshold: 10,
+    // Puntuación de la contrarreloj (RN-10, `logic/timeTrialScoring.js`): `points = sectionPoints +
+    // remainingTimeBonus - accidentPenalty`. Propuestas (sección 4 de los requisitos): puntos por tramo completado,
+    // puntos por segundo entero que quede al completar la ruta (con «Tiempo agotado» no hay bonificación) y puntos que
+    // resta cada destrucción del jugador. Esquivar o golpear tráfico no da puntos. Sus textos están en
+    // `ui.hud.pointsFormat` (HUD) y `ui.timeTrialResults.score` (resultados).
+    scoring: {
+      sectionPoints: 100,
+      remainingTimeBonus: 5,
+      accidentPenalty: 10,
+    },
+    // Tráfico neutral de las rutas (RF-068, RN-11, RN-12; véase `logic/traffic.js`). No es participante: no tiene
+    // nombre ni aparece en el HUD, el minimapa ni los resultados. Circula en el mismo sentido que el jugador, por
+    // carriles de la calzada y más despacio que la velocidad máxima de su coche (supuesto de la issue #156).
+    // Distancias en metros por la ruta, velocidades en m/s y tiempos en s de tiempo activo.
+    traffic: {
+      // Propuesta (sección 4 de los requisitos: «creciente con la dificultad de la ruta»), por id de ruta: coches de
+      // tráfico por kilómetro de ruta alrededor del jugador.
+      density: { bahia: 4, pinar: 7, acantilado: 10, cumbre: 13 },
+      // Una ruta tiene tantos carriles de esta anchura como caben en su calzada, centrados. Un carril libre deja
+      // pasar de sobra al coche del jugador (`race.car.width`).
+      laneWidth: 4,
+      speed: { min: 14, max: 24 }, // velocidad de crucero de cada coche, al azar entre estos valores
+      acceleration: 3, // m/s² con los que un coche cambia de velocidad (al frenar tras otro o al cambiar de crucero)
+      // Cambios de carril: cada coche lo intenta a intervalos al azar entre `minInterval` y `maxInterval`; si no puede
+      // (cerraría la calzada o no cabe), lo reintenta a los `retryDelay`. Se desplaza de lado a `lateralSpeed`.
+      laneChange: { minInterval: 5, maxInterval: 12, retryDelay: 1, lateralSpeed: 1.5 },
+      minHeadway: 14, // distancia mínima entre dos coches que comparten carril
+      // Dos coches a menos de esta distancia por la ruta van «a la par»: entre todos los que lo están nunca ocupan
+      // todos los carriles, así que siempre queda uno libre para el jugador (RN-12).
+      passSpan: 24,
+      // Zona alrededor del jugador en la que se mantiene la densidad: por delante y por detrás de él en la ruta.
+      zone: { ahead: 900, behind: 200 },
+      startClearance: 60, // al empezar, metros libres de tráfico por delante de la salida
+      endMargin: 10, // los coches no pasan de estos metros antes del final de la ruta
+      // Un coche solo aparece o se retira fuera de la vista del jugador: a más de `depth` metros por delante de la
+      // cámara (ocultos por la niebla de las rutas, `render.routeFog`) o a más de `angle` rad de su dirección (fuera
+      // del campo de visión). `tests/traffic.test.js` comprueba que estos valores cubren la niebla y la cámara.
+      hidden: { depth: 480, angle: 1.23 },
+      maxVehicles: 24, // coches de tráfico como mucho a la vez, contando los restos de los destruidos (reserva fija del dibujo)
+      // Choques (RF-069): los golpes leves y fuertes son los de `impact`, como en los circuitos. Un coche de tráfico
+      // destruido queda como restos, que no son sólidos y se retiran cuando el jugador deja de verlos; el que lo
+      // sustituye aparece fuera de su vista y nunca a menos de estos metros por la ruta de unos restos.
+      wreckClearance: 80,
+      spawnAttempts: 4, // sitios que se prueban en cada paso para reponer un coche
+      headingSpan: 3, // metros por delante y por detrás con los que se calcula el rumbo de un coche (curvas suaves)
+    },
+    // Valores comunes a todas las rutas: se combinan con cada entrada de `routes` (y con `tracks.common`, del que
+    // se toman `obstacleTypes` y `minObstacleGap`).
+    common: {
+      samplesPerSegment: 12,
+      checkpointMargin: 6, // metros que cada puerta sobresale a cada lado de la calzada
+      startDistance: 12, // metros desde el principio de la ruta hasta el coche en la salida
+      finishRunoff: 80, // metros de carretera que quedan después de la meta
+      limitMargin: 35, // límite exterior: metros desde el borde de la calzada en sus puntos extremos
+    },
+    // Coordenadas [x, z] en metros; la salida es el primer punto y la meta está cerca del último. `difficulty` es
+    // el identificador de la etiqueta (`ui.trackSelection.difficultyLabels`). `obstacles` como en los circuitos,
+    // con `at` como fracción de la ruta desde su principio.
+    routes: [
+      {
+        id: 'bahia',
+        name: 'Bahía',
+        difficulty: 'veryEasy',
+        width: 20,
+        controlPoints: [
+          [0, -2300], [0, -2000], [80, -1700], [250, -1450], [300, -1150], [180, -850], [0, -600], [-80, -300],
+          [0, 0], [200, 250], [300, 550], [250, 850], [100, 1100], [50, 1400], [150, 1700], [350, 1900], [450, 2200],
+        ],
+        obstacles: [
+          { type: 'rock', at: 0.12, side: -1, gap: 8 },
+          { type: 'tyres', at: 0.27, side: 1, gap: 8, count: 10 },
+          { type: 'rock', at: 0.41, side: 1, gap: 7 },
+          { type: 'tyres', at: 0.55, side: -1, gap: 8, count: 10 },
+          { type: 'rock', at: 0.7, side: -1, gap: 7 },
+          { type: 'tyres', at: 0.86, side: 1, gap: 8, count: 10 },
+        ],
+      },
+      {
+        id: 'pinar',
+        name: 'Pinar',
+        difficulty: 'easy',
+        width: 16,
+        controlPoints: [
+          [-600, -1700], [-600, -1450], [-500, -1200], [-250, -1100], [0, -1150], [200, -1000], [200, -750],
+          [50, -550], [-150, -400], [-200, -150], [-50, 50], [200, 50], [400, 200], [450, 450], [350, 700],
+          [150, 850], [100, 1100], [250, 1300], [450, 1350],
+        ],
+        obstacles: [
+          { type: 'rock', at: 0.08, side: 1, gap: 6 },
+          { type: 'tyres', at: 0.19, side: -1, gap: 7, count: 8 },
+          { type: 'rock', at: 0.3, side: 1, gap: 6 },
+          { type: 'tyres', at: 0.42, side: 1, gap: 6, count: 8 },
+          { type: 'rock', at: 0.53, side: -1, gap: 6 },
+          { type: 'tyres', at: 0.64, side: -1, gap: 6, count: 8 },
+          { type: 'rock', at: 0.76, side: 1, gap: 6 },
+          { type: 'tyres', at: 0.88, side: -1, gap: 6, count: 8 },
+        ],
+      },
+      {
+        id: 'acantilado',
+        name: 'Acantilado',
+        difficulty: 'medium',
+        width: 14,
+        controlPoints: [
+          [600, -1100], [600, -900], [500, -700], [300, -700], [150, -800], [0, -700], [0, -500], [150, -350],
+          [350, -300], [400, -100], [250, 50], [50, 0], [-150, 50], [-250, 250], [-150, 450], [50, 450], [200, 600],
+          [150, 800], [0, 900],
+        ],
+        obstacles: [
+          { type: 'rock', at: 0.06, side: -1, gap: 5 },
+          { type: 'tyres', at: 0.14, side: -1, gap: 6, count: 8 },
+          { type: 'tyres', at: 0.24, side: 1, gap: 5, count: 8 },
+          { type: 'rock', at: 0.33, side: -1, gap: 5 },
+          { type: 'tyres', at: 0.42, side: -1, gap: 5, count: 10 },
+          { type: 'rock', at: 0.5, side: 1, gap: 5 },
+          { type: 'tyres', at: 0.59, side: -1, gap: 5, count: 8 },
+          { type: 'rock', at: 0.68, side: 1, gap: 5 },
+          { type: 'tyres', at: 0.78, side: 1, gap: 5, count: 10 },
+          { type: 'rock', at: 0.9, side: -1, gap: 5 },
+        ],
+      },
+      {
+        id: 'cumbre',
+        name: 'Cumbre',
+        difficulty: 'hard',
+        width: 12,
+        controlPoints: [
+          [-500, -900], [-500, -750], [-420, -650], [-300, -690], [-220, -780], [-100, -760], [-90, -640],
+          [-200, -560], [-260, -440], [-160, -350], [-40, -390], [60, -470], [180, -430], [190, -300], [80, -220],
+          [-20, -100], [20, 20], [150, 20], [260, -60], [380, -20], [390, 110], [270, 170], [150, 230], [120, 360],
+          [240, 440], [360, 410], [450, 500],
+        ],
+        obstacles: [
+          { type: 'rock', at: 0.05, side: 1, gap: 4.5 },
+          { type: 'tyres', at: 0.11, side: -1, gap: 4.5, count: 8 },
+          { type: 'rock', at: 0.18, side: 1, gap: 4.5 },
+          { type: 'tyres', at: 0.25, side: 1, gap: 4.5, count: 8 },
+          { type: 'rock', at: 0.33, side: -1, gap: 4.5 },
+          { type: 'tyres', at: 0.41, side: -1, gap: 4.5, count: 8 },
+          { type: 'rock', at: 0.49, side: 1, gap: 4.5 },
+          { type: 'tyres', at: 0.57, side: 1, gap: 4.5, count: 8 },
+          { type: 'rock', at: 0.65, side: -1, gap: 4.5 },
+          { type: 'tyres', at: 0.73, side: -1, gap: 4.5, count: 8 },
+          { type: 'rock', at: 0.81, side: 1, gap: 4.5 },
+          { type: 'tyres', at: 0.9, side: 1, gap: 4.5, count: 8 },
+        ],
+      },
+    ],
+  },
+
   // Parrilla de salida: posiciones por detrás de la meta, en filas de dos coches (RF-019).
   grid: {
     // Hueco del jugador en la parrilla (0 = pole, 9 = último). Propuesta: sale el último, para tener
@@ -656,14 +939,179 @@ export const CONFIG = deepFreeze({
 
   // Parámetros de la escena de arranque y de la carrera (no son «propuesta» de producto).
   render: {
-    backgroundColor: 0x87ceeb,
     camera: { fov: 60, near: 0.1, far: 1000, position: [0, 8, 14], lookAt: [0, 0, 0] },
     // Cámara de seguimiento (RF-009): detrás y por encima del coche, mirando hacia delante.
     chaseCamera: { distance: 9, height: 4, lookAhead: 6, lookHeight: 1 },
-    ground: { size: 1200, color: 0x3a7d44 },
+    // Sensación de velocidad (E9, RF-075; `render/speedFeel.js` y `render/roadMarks.js`), en los dos modos. Es solo
+    // cámara y dibujo: no cambia la física, la velocidad máxima ni el rendimiento de los coches (RN-07), ni nada de
+    // la partida, y la lógica no la conoce (RNF-05). Las velocidades son fracciones de `carPerformance.maxSpeed`, la
+    // misma para los cuatro coches. No son «propuesta» de producto; se calibran jugando.
+    speedFeel: {
+      // Campo de visión vertical (grados) de la cámara de seguimiento: `min` parado y hasta `fromSpeed`; desde ahí se
+      // abre con una curva suave hasta `max` en `toSpeed`. La cámara se acerca a ese valor con el tiempo de respuesta
+      // `response` (segundos; exponencial, igual a cualquier FPS), así que nunca salta. `max` no debe pasar de lo que
+      // cubre la zona oculta del tráfico (`timeTrial.traffic.hidden.angle`; lo comprueba `tests/traffic.test.js`).
+      fov: { min: 60, max: 66, fromSpeed: 0.2, toSpeed: 1, response: 0.35 },
+      // Vibración suave de la cámara a alta velocidad (#179): desde `fromSpeed` crece hasta `side` metros de lado y
+      // `up` en vertical a la velocidad máxima, como suma de dos ondas de `frequencies` Hz. Las frecuencias son
+      // bajas, de balanceo y no de temblor, y no pasan de `maxFrequency` Hz (lo comprueba `tests/speedFeel.test.js`).
+      // La cámara y su punto de mira se desplazan lo mismo, así que la imagen no gira; el HUD no se mueve. Con
+      // amplitudes 0 no hay vibración. Avanza con el tiempo de la partida: igual a cualquier FPS y quieta en la pausa.
+      shake: { fromSpeed: 0.85, side: 0.04, up: 0.025, frequencies: [1.1, 1.7], maxFrequency: 3 },
+      // Marcas repetidas en la calzada, en circuitos y rutas, que pasan rápido bajo la cámara. Son planas (pintura),
+      // así que no se pueden atravesar ni tapan la carretera, y no tienen colisión. Bordillo: bloques de `length`
+      // metros del color `color`, alternos con el borde blanco (`road.borderExtra` de ancho), a los dos lados.
+      // Línea central discontinua: trazos de `length` metros, con `gap` metros entre ellos y `width` de ancho.
+      kerb: { length: 3, color: 0xd8342c },
+      centerDash: { length: 4, gap: 8, width: 0.3, color: 0xf2f2f2 },
+    },
+    // Estilo arcade soleado y costero (E9, RF-074; `render/arcadeWorld.js` y `render/worldLayout.js`): paleta, cielo,
+    // sol, luz, costa y vegetación, los mismos en los cuatro circuitos y las cuatro rutas, y el paisaje propio de cada
+    // tramo de las rutas (`landscapes`, `render/routeLandscape.js`). Todo se genera con código
+    // (sin imágenes ni modelos de terceros, RNF-11) y es solo decoración: no cambia trazados, colisiones ni dificultad.
+    // No son «propuesta» de producto; se calibran mirando el juego.
+    style: {
+      // Colores saturados de todo el mundo. `skyHorizon` es también el color de la niebla de las rutas y del fondo:
+      // lo que la niebla tapa se funde con el horizonte.
+      palette: {
+        skyZenith: 0x1e88f0,
+        skyHorizon: 0xb4e6ff,
+        sun: 0xfff7c8,
+        sunHalo: 0xffe07a,
+        grass: 0x3fbf3a,
+        sand: 0xf6d77e,
+        seabed: 0xd9b96a, // arena bajo el agua, en la orilla
+        sea: 0x12aee0,
+        palmTrunk: 0xa86a32,
+        palmLeaves: 0x1fbf4f,
+        bush: 0x2a9e35,
+      },
+      // Cúpula del cielo que acompaña a la cámara, con un degradado de `skyHorizon` (en el horizonte y por debajo) a
+      // `skyZenith` (en lo alto); `exponent` < 1 hace que el azul intenso llegue antes. Su radio queda dentro del
+      // plano lejano de la cámara (`camera.far`) y no le afecta la niebla.
+      sky: { radius: 900, widthSegments: 32, heightSegments: 16, exponent: 0.6 },
+      // Sol visible en el cielo: rumbo (`azimuth`, rad, con la convención de `heading`: 0 mira a +Z, hacia donde
+      // avanzan las rutas) y altura sobre el horizonte (`elevation`, rad), bajo para que entre en la vista de la cámara
+      // de seguimiento. Un disco `radius` con un halo `haloRadius`, a `distance` metros de la cámara.
+      sun: { azimuth: 0.35, elevation: 0.15, distance: 820, radius: 34, haloRadius: 62, segments: 24 },
+      // Luz: la del sol llega desde el mismo rumbo que el sol visible, pero más alta (`elevation`), para que el suelo
+      // y los coches queden bien iluminados.
+      light: {
+        sunColor: 0xfff1d6,
+        sunIntensity: 2.6,
+        elevation: 0.95,
+        distance: 30,
+        ambientColor: 0xffffff,
+        ambientIntensity: 0.75,
+      },
+      // Costa: tierra firme hasta `landReach` metros de la línea central (y, en los circuitos, también hasta
+      // `boundsMargin` metros fuera del muro exterior, así que todo lo que se puede recorrer es tierra); a partir de
+      // ahí, la orilla, que baja `shoreDrop` metros en `slopeWidth` metros hasta quedar bajo el mar (`seaLevel`, altura
+      // de su superficie). La playa es la arena de los últimos `sandWidth` metros de tierra firme y de la orilla hasta
+      // el agua. El terreno es una malla de celdas de `cellSize` metros, con su color en cada vértice; el mar llega
+      // hasta `seaReach` metros más allá del terreno (no menos que `camera.far`: detrás de lo que tapa la niebla de las
+      // rutas siempre hay mar con niebla, nunca un hueco).
+      coast: {
+        landReach: 140,
+        boundsMargin: 70,
+        sandWidth: 26,
+        slopeWidth: 40,
+        shoreDrop: 3,
+        seaLevel: -0.8,
+        cellSize: 20,
+        seaReach: 1200,
+      },
+      // Vegetación (palmeras y arbustos), colocada con la semilla `seed` en una rejilla de `spacing` metros (una
+      // planta por celda con probabilidad `density`; `palmShare`, la parte de palmeras) y escalada entre `scale.min`
+      // y `scale.max`. Solo decoración, sin colisiones. Midiendo desde el borde de cada planta (su copa vista desde
+      // arriba), nunca queda a menos de `roadClearance` metros del borde de la calzada, de `obstacleClearance` de un
+      // obstáculo ni de `shoreClearance` de la orilla (sí puede haber palmeras en la playa); en las rutas, a menos de
+      // `wallGap` metros del muro y nunca a más de `maxRoadDistance` metros de la línea central (su centro); en los
+      // circuitos, solo por fuera del muro exterior y a más de
+      // `boundsClearance` metros de él (dentro no se pone nada que se pueda atravesar, y fuera queda más lejos de lo
+      // que puede alejarse la cámara de seguimiento). Nunca tapa la carretera a la cámara (`sight`): con el coche cada
+      // `step` metros del trazado, en los desplazamientos laterales `lanes` (fracciones de media calzada), nada se pone
+      // en lo que la cámara ve de la calzada en los `distance` metros siguientes (secciones cada `targetStep` metros),
+      // con `margin` metros de holgura.
+      vegetation: {
+        seed: 160,
+        spacing: 24,
+        density: 0.55,
+        palmShare: 0.6,
+        scale: { min: 0.8, max: 1.25 },
+        roadClearance: 8,
+        obstacleClearance: 6,
+        shoreClearance: 6,
+        maxRoadDistance: 120,
+        boundsClearance: 14,
+        wallGap: 4,
+        sight: { step: 5, lanes: [-0.75, 0, 0.75], distance: 60, targetStep: 10, margin: 2 },
+        // Palmera: tronco inclinado `lean` rad (cilindro de `trunkSegments` lados) y copa de `leaves` hojas que
+        // caen `leafDroop` metros en su punta. Arbusto: poliedro de `radius` y `height`. Medidas en metros.
+        palm: {
+          trunkHeight: 7, trunkRadiusTop: 0.22, trunkRadiusBottom: 0.38, trunkSegments: 6, lean: 0.12,
+          leaves: 8, leafLength: 3.6, leafWidth: 0.9, leafLift: 0.5, leafDroop: 1.4,
+        },
+        bush: { radius: 1.6, height: 1.2 },
+      },
+      // Paisaje de las rutas de contrarreloj por tramos (E9, RF-077; `render/routeLandscape.js`). Cada ruta tiene su
+      // propia sucesión de paisajes, uno por tramo, en `routes` (si hubiera más tramos que paisajes, la lista vuelve a
+      // empezar), y dos tramos seguidos nunca comparten decoración ni color del suelo (tampoco el último y el primero
+      // de la lista). El cambio es gradual y en el checkpoint: en los `transition` metros de carretera centrados en
+      // cada checkpoint el suelo funde los colores de los dos paisajes y la decoración los mezcla. El paisaje se
+      // genera una vez al empezar la ruta y no cambia durante la partida, así que nada aparece ni desaparece delante
+      // de la cámara. Los circuitos no tienen paisajes: solo el estilo general (`palette` y `vegetation`). Todo se
+      // genera con código (RNF-11) y es solo decoración, sin colisiones, colocada con las reglas de `vegetation` (no
+      // pisa ni tapa la calzada). No son «propuesta» de producto; se calibran mirando el juego.
+      landscapes: {
+        transition: 80,
+        // Cada paisaje: forma de su decoración (`decoration`: `palm` y `bush`, de `vegetation`; las demás, de
+        // `shapes`), parte de las celdas de `vegetation.spacing` que tienen una pieza (`density`), colores del suelo
+        // (`ground`, la tierra firme, y `sand`, la playa) y de cada parte de la decoración (`colors`: `trunk` y
+        // `crown` en palmeras y pinos, `crown` en arbustos y cipreses, `walls` y `roof` en las casas, `rock` en las
+        // peñas). El fondo de la orilla (`palette.seabed`) y el mar son los mismos en todos.
+        themes: {
+          // Playa de palmeras.
+          palmBeach: { decoration: 'palm', density: 0.55, ground: 0x4cc23f, sand: 0xf6d77e, colors: { trunk: 0xa86a32, crown: 0x1fbf4f } },
+          // Dunas doradas con matas secas.
+          dunes: { decoration: 'bush', density: 0.45, ground: 0xeec35e, sand: 0xfae6a0, colors: { crown: 0x8fa83a } },
+          // Pueblo costero: casas blancas de tejado azul sobre suelo de barro cocido.
+          coastalVillage: { decoration: 'house', density: 0.3, ground: 0xe8836b, sand: 0xf6d77e, colors: { walls: 0xf8f4ec, roof: 0x2f7fd0 } },
+          // Pinar.
+          pineForest: { decoration: 'pine', density: 0.6, ground: 0x268a3a, sand: 0xf2cf72, colors: { trunk: 0x7a4a26, crown: 0x145c2e } },
+          // Acantilado: tierra roja con peñas.
+          cliffs: { decoration: 'crag', density: 0.35, ground: 0xc4572d, sand: 0xe0b070, colors: { rock: 0xb07a4f } },
+          // Pradera con cipreses.
+          meadow: { decoration: 'cypress', density: 0.4, ground: 0xa6d93b, sand: 0xf6d77e, colors: { crown: 0x2f7a32 } },
+          // Campo de lavanda.
+          lavender: { decoration: 'bush', density: 0.6, ground: 0x7d9b2f, sand: 0xf2cf72, colors: { crown: 0x9b6fd6 } },
+        },
+        // Paisajes de cada ruta (por id de `timeTrial.routes`), del primer tramo al último.
+        routes: {
+          bahia: ['palmBeach', 'coastalVillage', 'dunes', 'palmBeach', 'meadow'],
+          pinar: ['pineForest', 'meadow', 'pineForest', 'lavender', 'coastalVillage'],
+          acantilado: ['cliffs', 'palmBeach', 'cliffs', 'pineForest', 'dunes'],
+          cumbre: ['pineForest', 'cliffs', 'lavender', 'cliffs', 'meadow'],
+        },
+        // Formas de la decoración que no está en `vegetation`, en metros. Pino: tronco y copa en cono. Ciprés: huso
+        // alto y estrecho. Casa: paredes de `width` × `depth` × `height` y tejado a cuatro aguas que sobresale
+        // `roofOverhang`, siempre de cara a la carretera (`faceRoad`). Peña: poliedro de `radius` y `height`.
+        shapes: {
+          pine: { trunkHeight: 3, trunkRadius: 0.32, crownRadius: 2.6, crownHeight: 6.5, segments: 7 },
+          cypress: { radius: 1.1, height: 8, segments: 6 },
+          house: { width: 7, depth: 6, height: 4, roofHeight: 2.6, roofOverhang: 0.6, faceRoad: true },
+          crag: { radius: 3.2, height: 5 },
+        },
+      },
+    },
+    // Suelo de la vista previa de la selección (cuadrado de `size` metros, del color `style.palette.grass`). En la
+    // carrera, el suelo es el terreno de la costa (`style.coast`).
+    ground: { size: 1200 },
     // Alturas (metros sobre el plano y = 0) de las capas del suelo, de menor a mayor. La
     // separación entre ellas evita que parpadeen al solaparse (z-fighting).
-    layers: { ground: -0.1, border: 0, road: 0.05, finishLine: 0.1 },
+    // `kerb` (bordillo, sobre el borde) y `roadMarks` (línea central, sobre la calzada) son las marcas de la sensación
+    // de velocidad (`speedFeel`).
+    layers: { ground: -0.1, border: 0, kerb: 0.025, road: 0.05, roadMarks: 0.075, finishLine: 0.1 },
     road: {
       color: 0x3a3a3f,
       borderColor: 0xf2f2f2,
@@ -675,6 +1123,36 @@ export const CONFIG = deepFreeze({
         lightShade: 255, // tono de las casillas claras (0-255)
         darkShade: 20, // tono de las casillas oscuras (0-255)
       },
+    },
+    // Puertas visibles de las rutas de contrarreloj (RF-063): una franja pintada de lado a lado de la calzada y un
+    // arco encima (dos postes y una pancarta). Los checkpoints van de `checkpointColor` y la meta, con las casillas
+    // de `road.finishLine` en la franja y en la pancarta. Medidas en metros. En los circuitos los checkpoints no se
+    // ven (RF-022).
+    routeGates: {
+      checkpointColor: 0xff7f11,
+      postColor: 0xf2f2f2,
+      stripeDepth: 1.5, // fondo de la franja pintada de un checkpoint
+      postWidth: 0.6,
+      postHeight: 6, // alto de los postes; la pancarta queda en lo alto
+      bannerHeight: 1.4,
+      bannerThickness: 0.3,
+    },
+    // Niebla de las rutas de contrarreloj: desde `near` metros de profundidad ante la cámara se va fundiendo con el
+    // color del horizonte (`style.palette.skyHorizon`) y desde `far` ya no se ve nada. Esconde la aparición y la retirada del
+    // tráfico (`timeTrial.traffic.hidden`). Los circuitos no tienen niebla.
+    routeFog: { near: 250, far: 450 },
+    // Aspecto de los coches de tráfico (RF-068, RNF-11): formas genéricas y originales, sin marcas, dibujadas con
+    // mallas instanciadas (una por pieza). Cada coche toma una forma de `kinds` y un color de `colors` según su
+    // `look` (de la lógica). Medidas: alturas en metros y el resto, fracciones del largo o del ancho del coche.
+    traffic: {
+      colors: [0xe8e4d8, 0x2f5d8a, 0x9c2f2f, 0x4f7f4a, 0xd9a13b, 0x6b6b70],
+      cabinColor: 0x1d2a33,
+      kinds: [
+        // Turismo: carrocería baja y cabina corta.
+        { bodyHeight: 0.55, cabinHeight: 0.45, cabinLengthRatio: 0.5, cabinWidthRatio: 0.85, cabinOffsetRatio: 0.05 },
+        // Furgoneta: carrocería alta y cabina larga.
+        { bodyHeight: 0.8, cabinHeight: 0.75, cabinLengthRatio: 0.72, cabinWidthRatio: 0.95, cabinOffsetRatio: 0.1 },
+      ],
     },
     // Aspecto de los obstáculos por tipo (su radio es `tracks.common.obstacleTypes`) y del límite exterior.
     obstacles: {
@@ -761,13 +1239,6 @@ export const CONFIG = deepFreeze({
       platformHeight: 0.1, // metros
       platformSegments: 48, // lados del cilindro de la plataforma
       platformColor: 0x55555c,
-    },
-    light: {
-      sunColor: 0xffffff,
-      sunIntensity: 2.5,
-      sunPosition: [10, 20, 10],
-      ambientColor: 0xffffff,
-      ambientIntensity: 0.6,
     },
     maxPixelRatio: 2,
   },

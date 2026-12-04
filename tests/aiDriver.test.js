@@ -295,6 +295,7 @@ test('la sesión acepta una fuente de azar: la misma semilla repite los rivales 
     const machine = new GameStateMachine();
     const session = new RaceSession(machine, CONFIG, { random: createSeededRandom(seed) });
     machine.openSelection();
+    session.confirmSelection(); // modo Circuito, preseleccionado (RF-061)
     session.confirmSelection();
     session.confirmSelection();
     session.confirmSelection();
@@ -315,6 +316,7 @@ test('la sesión acepta una fuente de azar: la misma semilla repite los rivales 
   const machine = new GameStateMachine();
   const session = new RaceSession(machine, CONFIG);
   machine.openSelection();
+  session.confirmSelection(); // modo Circuito, preseleccionado (RF-061)
   session.confirmSelection();
   session.confirmSelection();
   session.confirmSelection();

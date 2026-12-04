@@ -1,5 +1,6 @@
 // Lo que la carrera quiere que se oiga (RF-059): avisos de la cuenta atrás y de la salida, el valor que mueve
-// el motor del coche del jugador, el comienzo y el final de sus derrapes y los golpes y explosiones de los diez.
+// el motor del coche del jugador, el comienzo y el final de sus derrapes y los golpes y explosiones de los diez (y,
+// en una ruta, los del tráfico).
 // Lógica pura (RNF-05): no reproduce nada ni conoce el audio; lo hace `audio/gameAudio.js` a partir de lo que
 // aquí se decide.
 import { GameState } from './gameState.js';
@@ -16,6 +17,7 @@ export const SoundCue = Object.freeze({
   SKID_END: 'SKID_END', // y deja de hacerlo
   HIT: 'HIT', // golpe: `severity` (`ImpactSeverity`), `intensity` (de 0 a 1) y `distance` (m al jugador)
   EXPLOSION: 'EXPLOSION', // un coche queda destruido: `distance` (m al jugador)
+  CHECKPOINT: 'CHECKPOINT', // el jugador cruza un checkpoint válido en Contrarreloj y suma tiempo (RF-065)
 });
 
 // Estados en los que la carrera suena. En PAUSA, RESULTADOS y fuera de la carrera no se emite nada.
@@ -29,6 +31,7 @@ export class RaceSoundCues {
   #announced = null; // última señal de salida avisada (3, 2, 1 o `GO_SIGNAL`)
   #skidding = false;
   #lastHit = new Map(); // por participante, el instante de carrera de su último golpe avisado
+  #checkpoints = 0; // checkpoints de la contrarreloj ya avisados
 
   /** @param {object} config CONFIG (secciones `race.countdown`, `carPerformance`, `impact` y `audio`) */
   constructor(config) {
@@ -52,9 +55,15 @@ export class RaceSoundCues {
       this.#announced = null;
       this.#skidding = false;
       this.#lastHit.clear();
+      this.#checkpoints = 0;
     }
     if (race === null || !AUDIBLE_STATES.has(state)) return SILENCE;
-    const events = [...this.#signalEvents(race), ...this.#skidEvents(race.player), ...this.#crashEvents(race)];
+    const events = [
+      ...this.#signalEvents(race),
+      ...this.#checkpointEvents(race),
+      ...this.#skidEvents(race.player),
+      ...this.#crashEvents(race),
+    ];
     return { events, engine: this.#engine(state, race.player) };
   }
 
@@ -64,6 +73,15 @@ export class RaceSoundCues {
     if (signal === this.#announced) return [];
     this.#announced = signal;
     return [signal === GO_SIGNAL ? { type: SoundCue.GO } : { type: SoundCue.COUNTDOWN, value: signal }];
+  }
+
+  // Un aviso por cada checkpoint que suma tiempo en la contrarreloj (`race.timer`); los circuitos no tienen reloj.
+  #checkpointEvents(race) {
+    const passed = race.timer?.checkpoints ?? 0;
+    if (passed === this.#checkpoints) return [];
+    const events = Array.from({ length: passed - this.#checkpoints }, () => ({ type: SoundCue.CHECKPOINT }));
+    this.#checkpoints = passed;
+    return events;
   }
 
   #skidEvents(player) {
@@ -83,13 +101,18 @@ export class RaceSoundCues {
     return turning || Math.hypot(player.slideX, player.slideZ) >= minSlide * ratio;
   }
 
-  // Una explosión por cada coche destruido en este paso y un golpe por cada choque.
+  // Una explosión por cada coche destruido en este paso y un golpe por cada choque. En una ruta cuentan también los
+  // del tráfico (`race.trafficHits`, RF-069), que llevan dónde ha sido el golpe.
   #crashEvents(race) {
-    if (race.hits.length === 0) return [];
+    const trafficHits = race.trafficHits ?? [];
+    if (race.hits.length === 0 && trafficHits.length === 0) return [];
     const { player } = race;
     const carOf = new Map(race.participants.map((participant) => [participant.id, participant]));
     const distanceTo = (car) => Math.hypot(car.x - player.x, car.z - player.z);
-    const placed = race.hits.map((hit) => ({ ...hit, car: carOf.get(hit.id) }));
+    const placed = [
+      ...race.hits.map((hit) => ({ ...hit, car: carOf.get(hit.id) })),
+      ...trafficHits.map((hit) => ({ ...hit, car: { x: hit.x, z: hit.z, isPlayer: false } })),
+    ];
     const explosions = placed
       .filter((hit) => hit.destroyed)
       .map((hit) => ({ type: SoundCue.EXPLOSION, distance: distanceTo(hit.car) }));

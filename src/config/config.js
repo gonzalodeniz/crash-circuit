@@ -909,7 +909,8 @@ export const CONFIG = deepFreeze({
     // Cámara de seguimiento (RF-009): detrás y por encima del coche, mirando hacia delante.
     chaseCamera: { distance: 9, height: 4, lookAhead: 6, lookHeight: 1 },
     // Estilo arcade soleado y costero (E9, RF-074; `render/arcadeWorld.js` y `render/worldLayout.js`): paleta, cielo,
-    // sol, luz, costa y vegetación, los mismos en los cuatro circuitos y las cuatro rutas. Todo se genera con código
+    // sol, luz, costa y vegetación, los mismos en los cuatro circuitos y las cuatro rutas, y el paisaje propio de cada
+    // tramo de las rutas (`landscapes`, `render/routeLandscape.js`). Todo se genera con código
     // (sin imágenes ni modelos de terceros, RNF-11) y es solo decoración: no cambia trazados, colisiones ni dificultad.
     // No son «propuesta» de producto; se calibran mirando el juego.
     style: {
@@ -995,6 +996,55 @@ export const CONFIG = deepFreeze({
           leaves: 8, leafLength: 3.6, leafWidth: 0.9, leafLift: 0.5, leafDroop: 1.4,
         },
         bush: { radius: 1.6, height: 1.2 },
+      },
+      // Paisaje de las rutas de contrarreloj por tramos (E9, RF-077; `render/routeLandscape.js`). Cada ruta tiene su
+      // propia sucesión de paisajes, uno por tramo, en `routes` (si hubiera más tramos que paisajes, la lista vuelve a
+      // empezar), y dos tramos seguidos nunca comparten decoración ni color del suelo (tampoco el último y el primero
+      // de la lista). El cambio es gradual y en el checkpoint: en los `transition` metros de carretera centrados en
+      // cada checkpoint el suelo funde los colores de los dos paisajes y la decoración los mezcla. El paisaje se
+      // genera una vez al empezar la ruta y no cambia durante la partida, así que nada aparece ni desaparece delante
+      // de la cámara. Los circuitos no tienen paisajes: solo el estilo general (`palette` y `vegetation`). Todo se
+      // genera con código (RNF-11) y es solo decoración, sin colisiones, colocada con las reglas de `vegetation` (no
+      // pisa ni tapa la calzada). No son «propuesta» de producto; se calibran mirando el juego.
+      landscapes: {
+        transition: 80,
+        // Cada paisaje: forma de su decoración (`decoration`: `palm` y `bush`, de `vegetation`; las demás, de
+        // `shapes`), parte de las celdas de `vegetation.spacing` que tienen una pieza (`density`), colores del suelo
+        // (`ground`, la tierra firme, y `sand`, la playa) y de cada parte de la decoración (`colors`: `trunk` y
+        // `crown` en palmeras y pinos, `crown` en arbustos y cipreses, `walls` y `roof` en las casas, `rock` en las
+        // peñas). El fondo de la orilla (`palette.seabed`) y el mar son los mismos en todos.
+        themes: {
+          // Playa de palmeras.
+          palmBeach: { decoration: 'palm', density: 0.55, ground: 0x4cc23f, sand: 0xf6d77e, colors: { trunk: 0xa86a32, crown: 0x1fbf4f } },
+          // Dunas doradas con matas secas.
+          dunes: { decoration: 'bush', density: 0.45, ground: 0xeec35e, sand: 0xfae6a0, colors: { crown: 0x8fa83a } },
+          // Pueblo costero: casas blancas de tejado azul sobre suelo de barro cocido.
+          coastalVillage: { decoration: 'house', density: 0.3, ground: 0xe8836b, sand: 0xf6d77e, colors: { walls: 0xf8f4ec, roof: 0x2f7fd0 } },
+          // Pinar.
+          pineForest: { decoration: 'pine', density: 0.6, ground: 0x268a3a, sand: 0xf2cf72, colors: { trunk: 0x7a4a26, crown: 0x145c2e } },
+          // Acantilado: tierra roja con peñas.
+          cliffs: { decoration: 'crag', density: 0.35, ground: 0xc4572d, sand: 0xe0b070, colors: { rock: 0xb07a4f } },
+          // Pradera con cipreses.
+          meadow: { decoration: 'cypress', density: 0.4, ground: 0xa6d93b, sand: 0xf6d77e, colors: { crown: 0x2f7a32 } },
+          // Campo de lavanda.
+          lavender: { decoration: 'bush', density: 0.6, ground: 0x7d9b2f, sand: 0xf2cf72, colors: { crown: 0x9b6fd6 } },
+        },
+        // Paisajes de cada ruta (por id de `timeTrial.routes`), del primer tramo al último.
+        routes: {
+          bahia: ['palmBeach', 'coastalVillage', 'dunes', 'palmBeach', 'meadow'],
+          pinar: ['pineForest', 'meadow', 'pineForest', 'lavender', 'coastalVillage'],
+          acantilado: ['cliffs', 'palmBeach', 'cliffs', 'pineForest', 'dunes'],
+          cumbre: ['pineForest', 'cliffs', 'lavender', 'cliffs', 'meadow'],
+        },
+        // Formas de la decoración que no está en `vegetation`, en metros. Pino: tronco y copa en cono. Ciprés: huso
+        // alto y estrecho. Casa: paredes de `width` × `depth` × `height` y tejado a cuatro aguas que sobresale
+        // `roofOverhang`, siempre de cara a la carretera (`faceRoad`). Peña: poliedro de `radius` y `height`.
+        shapes: {
+          pine: { trunkHeight: 3, trunkRadius: 0.32, crownRadius: 2.6, crownHeight: 6.5, segments: 7 },
+          cypress: { radius: 1.1, height: 8, segments: 6 },
+          house: { width: 7, depth: 6, height: 4, roofHeight: 2.6, roofOverhang: 0.6, faceRoad: true },
+          crag: { radius: 3.2, height: 5 },
+        },
       },
     },
     // Suelo de la vista previa de la selección (cuadrado de `size` metros, del color `style.palette.grass`). En la

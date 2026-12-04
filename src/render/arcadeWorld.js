@@ -1,13 +1,18 @@
 // Mundo arcade soleado y costero (E9, RF-074): cielo degradado con sol, terreno con hierba, playa y orilla, mar y
-// vegetación (palmeras y arbustos). Todo se genera con código a partir de `render.style` (sin imágenes, modelos ni
-// tipografías de terceros, RNF-11) y solo usa clases de Three.js que no necesitan WebGL, así que se prueba en Node.
-// Dónde va cada cosa lo decide `worldLayout.js`; aquí solo se dibuja. Quien lo crea libera sus `disposables`.
+// decoración (palmeras y arbustos en los circuitos y, en las rutas, la del paisaje de cada tramo, RF-077: palmeras,
+// arbustos, pinos, cipreses, casas o peñas). Todo se genera con código a partir de `render.style` (sin imágenes,
+// modelos ni tipografías de terceros, RNF-11) y solo usa clases de Three.js que no necesitan WebGL, así que se prueba
+// en Node. Dónde va cada cosa lo deciden `worldLayout.js` y `routeLandscape.js`; aquí solo se dibuja. Quien lo crea
+// libera sus `disposables`.
 import {
   BackSide,
   BufferAttribute,
+  BoxGeometry,
   BufferGeometry,
   Color,
+  ConeGeometry,
   CylinderGeometry,
+  DodecahedronGeometry,
   DoubleSide,
   Euler,
   Group,
@@ -22,6 +27,7 @@ import {
   SphereGeometry,
   Vector3,
 } from 'three';
+import { createLandscapeField, routeLandscapeIds } from './routeLandscape.js';
 import {
   buildTerrainGrid, placeVegetation, skyBlend, skyDirection, terrainHeight, terrainZone,
 } from './worldLayout.js';
@@ -87,7 +93,8 @@ export function createSky(style) {
 }
 
 /**
- * Terreno, mar y vegetación de un circuito o una ruta.
+ * Terreno, mar y decoración de un circuito o una ruta. En una ruta, el suelo y la decoración de cada tramo son los
+ * de su paisaje (`style.landscapes`, RF-077), fundidos alrededor de cada checkpoint.
  * @param {object} track trazado (`buildTrack` o `buildRoute`)
  * @param {object} scenery escenario (`buildScenery`)
  * @param {object} render sección `render` de CONFIG (`style`, `layers`, `chaseCamera`)
@@ -104,24 +111,44 @@ export function createWorld(track, scenery, render) {
   };
 
   const grid = buildTerrainGrid(track, scenery, style.coast);
-  group.add(terrainMesh(grid, style, layers.ground, keep));
+  group.add(terrainMesh(grid, groundColors(track, style), style, layers.ground, keep));
   group.add(seaMesh(grid, style, keep));
-  for (const mesh of vegetationMeshes(placeVegetation(track, scenery, style, render.chaseCamera), style, layers.ground, keep)) {
-    group.add(mesh);
-  }
+  const pieces = placeVegetation(track, scenery, style, render.chaseCamera);
+  for (const mesh of decorationMeshes(pieces, decorationKinds(track, style), style, layers.ground, keep)) group.add(mesh);
   return { group, disposables };
 }
 
-// Terreno: una malla con una fila de vértices cada `cellSize` metros, a la altura y del color de su zona (hierba,
-// arena o fondo de la orilla); los colores se funden entre vértices.
-function terrainMesh(grid, style, groundLevel, keep) {
-  const { columns, rows, cellSize, minX, minZ, shore } = grid;
-  const { coast, palette } = style;
-  const zoneColors = {
-    grass: new Color(palette.grass),
-    sand: new Color(palette.sand),
-    seabed: new Color(palette.seabed),
+/**
+ * Colores del suelo de un vértice del terreno según la distancia por la carretera de su punto más cercano (`along`):
+ * en un circuito, siempre los de la paleta; en una ruta, la tierra firme (`grass`) y la playa (`sand`) del paisaje de
+ * su tramo, fundidas en las transiciones. El fondo de la orilla es siempre el de la paleta.
+ * @returns {(along: number) => {grass: Color, sand: Color, seabed: Color}}
+ */
+function groundColors(track, style) {
+  const { palette, landscapes } = style;
+  const seabed = new Color(palette.seabed);
+  const fixed = { grass: new Color(palette.grass), sand: new Color(palette.sand), seabed };
+  const ids = routeLandscapeIds(track, landscapes);
+  if (!ids) return () => fixed;
+  const themes = new Map(ids.map((id) => {
+    const { ground, sand } = landscapes.themes[id];
+    return [id, { grass: new Color(ground), sand: new Color(sand), seabed }];
+  }));
+  const field = createLandscapeField(track, landscapes);
+  return (along) => {
+    const { from, to, blend } = field(along);
+    if (blend === 0) return themes.get(from);
+    const a = themes.get(from);
+    const b = themes.get(to);
+    return { grass: a.grass.clone().lerp(b.grass, blend), sand: a.sand.clone().lerp(b.sand, blend), seabed };
   };
+}
+
+// Terreno: una malla con una fila de vértices cada `cellSize` metros, a la altura y del color de su zona (hierba,
+// arena o fondo de la orilla) con los colores de `colorsAt`; los colores se funden entre vértices.
+function terrainMesh(grid, colorsAt, style, groundLevel, keep) {
+  const { columns, rows, cellSize, minX, minZ, shore, along } = grid;
+  const { coast } = style;
   const positions = new Float32Array(columns * rows * 3);
   const colors = new Float32Array(columns * rows * 3);
   for (let row = 0; row < rows; row++) {
@@ -129,7 +156,7 @@ function terrainMesh(grid, style, groundLevel, keep) {
       const index = row * columns + column;
       const distance = shore[index];
       positions.set([minX + column * cellSize, terrainHeight(distance, coast, groundLevel), minZ + row * cellSize], index * 3);
-      const color = zoneColors[terrainZone(distance, coast, groundLevel)];
+      const color = colorsAt(along ? along[index] : 0)[terrainZone(distance, coast, groundLevel)];
       colors.set([color.r, color.g, color.b], index * 3);
     }
   }
@@ -191,39 +218,119 @@ function palmLeavesGeometry(palm) {
   return geometry;
 }
 
-// Palmeras (tronco y copa) y arbustos en tres mallas instanciadas: tres llamadas de dibujo con cualquier cantidad.
-function vegetationMeshes(plants, style, groundLevel, keep) {
-  const { vegetation, palette } = style;
-  const { palm, bush } = vegetation;
-  const trunkGeometry = keep(new CylinderGeometry(palm.trunkRadiusTop, palm.trunkRadiusBottom, palm.trunkHeight, palm.trunkSegments, 1, true));
-  trunkGeometry.translate(0, palm.trunkHeight / 2, 0);
-  const leavesGeometry = keep(palmLeavesGeometry(palm));
-  const bushGeometry = keep(new IcosahedronGeometry(1, 0));
-  bushGeometry.scale(bush.radius, bush.height / 2, bush.radius);
-  bushGeometry.translate(0, bush.height * 0.4, 0);
+/**
+ * Clases de decoración que se dibujan en un circuito o una ruta: palmeras y arbustos en los circuitos y, en una ruta,
+ * las de sus paisajes, en el orden en que aparecen. Cada clase tiene sus mallas aunque no llegue a tener piezas, así
+ * que las llamadas de dibujo de una ruta son siempre las mismas.
+ */
+export function decorationKinds(track, style) {
+  const ids = routeLandscapeIds(track, style.landscapes);
+  if (!ids) return ['palm', 'bush'];
+  return [...new Set(ids.map((id) => style.landscapes.themes[id].decoration))];
+}
 
-  const palms = plants.filter((plant) => plant.kind === 'palm');
-  const bushes = plants.filter((plant) => plant.kind === 'bush');
-  const instanced = (name, geometry, material, list, lean) => {
-    const mesh = new InstancedMesh(geometry, keep(material), list.length);
-    keep(mesh);
-    mesh.name = name;
-    const matrix = new Matrix4();
-    const rotation = new Quaternion();
-    const euler = new Euler(0, 0, 0, 'YXZ');
-    const position = new Vector3();
-    const scale = new Vector3();
-    list.forEach((plant, i) => {
-      rotation.setFromEuler(euler.set(lean, plant.turn, 0, 'YXZ'));
-      position.set(plant.x, groundLevel, plant.z);
-      scale.set(plant.scale, plant.scale, plant.scale);
-      mesh.setMatrixAt(i, matrix.compose(position, rotation, scale));
-    });
-    return mesh;
-  };
-  return [
-    instanced('palm-trunks', trunkGeometry, new MeshStandardMaterial({ color: palette.palmTrunk, flatShading: true }), palms, palm.lean),
-    instanced('palm-leaves', leavesGeometry, new MeshStandardMaterial({ color: palette.palmLeaves, flatShading: true, side: DoubleSide }), palms, palm.lean),
-    instanced('bushes', bushGeometry, new MeshStandardMaterial({ color: palette.bush, flatShading: true }), bushes, 0),
-  ];
+/**
+ * Partes de cada clase de decoración: el nombre de su malla instanciada, la parte de los colores del paisaje que
+ * usa (`colors` de `landscapes.themes`), su geometría (sin escalar, con la base en el suelo) y si se inclina como
+ * el tronco de las palmeras. En los circuitos, los colores son los de la paleta (`circuitColor`).
+ */
+const DECORATION_PARTS = {
+  palm: [
+    { mesh: 'palm-trunks', part: 'trunk', circuitColor: 'palmTrunk', leans: true, geometry: (style) => {
+      const { palm } = style.vegetation;
+      return new CylinderGeometry(palm.trunkRadiusTop, palm.trunkRadiusBottom, palm.trunkHeight, palm.trunkSegments, 1, true)
+        .translate(0, palm.trunkHeight / 2, 0);
+    } },
+    { mesh: 'palm-leaves', part: 'crown', circuitColor: 'palmLeaves', leans: true, doubleSided: true,
+      geometry: (style) => palmLeavesGeometry(style.vegetation.palm) },
+  ],
+  bush: [
+    { mesh: 'bushes', part: 'crown', circuitColor: 'bush', geometry: (style) => {
+      const { bush } = style.vegetation;
+      return new IcosahedronGeometry(1, 0).scale(bush.radius, bush.height / 2, bush.radius).translate(0, bush.height * 0.4, 0);
+    } },
+  ],
+  pine: [
+    { mesh: 'pine-trunks', part: 'trunk', geometry: (style) => {
+      const { pine } = style.landscapes.shapes;
+      return new CylinderGeometry(pine.trunkRadius * 0.7, pine.trunkRadius, pine.trunkHeight, pine.segments, 1, true)
+        .translate(0, pine.trunkHeight / 2, 0);
+    } },
+    { mesh: 'pine-crowns', part: 'crown', geometry: (style) => {
+      const { pine } = style.landscapes.shapes;
+      // La copa empieza un poco por debajo de lo alto del tronco, para que no se vea el hueco.
+      return new ConeGeometry(pine.crownRadius, pine.crownHeight, pine.segments)
+        .translate(0, pine.trunkHeight * 0.8 + pine.crownHeight / 2, 0);
+    } },
+  ],
+  cypress: [
+    { mesh: 'cypresses', part: 'crown', geometry: (style) => {
+      const { cypress } = style.landscapes.shapes;
+      return new ConeGeometry(cypress.radius, cypress.height, cypress.segments).translate(0, cypress.height / 2, 0);
+    } },
+  ],
+  house: [
+    { mesh: 'house-walls', part: 'walls', geometry: (style) => {
+      const { house } = style.landscapes.shapes;
+      return new BoxGeometry(house.width, house.height, house.depth).translate(0, house.height / 2, 0);
+    } },
+    { mesh: 'house-roofs', part: 'roof', geometry: (style) => {
+      const { house } = style.landscapes.shapes;
+      // Pirámide de base cuadrada de lado 1 (un cono de cuatro lados girado), estirada hasta cubrir las paredes.
+      return new ConeGeometry(Math.SQRT1_2, 1, 4)
+        .rotateY(Math.PI / 4)
+        .scale(house.width + 2 * house.roofOverhang, house.roofHeight, house.depth + 2 * house.roofOverhang)
+        .translate(0, house.height + house.roofHeight / 2, 0);
+    } },
+  ],
+  crag: [
+    { mesh: 'crags', part: 'rock', geometry: (style) => {
+      const { crag } = style.landscapes.shapes;
+      // Medio hundida en el suelo, como si asomara de la tierra.
+      return new DodecahedronGeometry(1).scale(crag.radius, crag.height / 2, crag.radius * 0.85).translate(0, crag.height * 0.3, 0);
+    } },
+  ],
+};
+
+/** Nombres de las mallas instanciadas de cada clase de decoración. */
+export const DECORATION_MESHES = Object.fromEntries(
+  Object.entries(DECORATION_PARTS).map(([kind, parts]) => [kind, parts.map(({ mesh }) => mesh)]),
+);
+
+/** Parte de los colores del paisaje (`landscapes.themes[].colors`) que usa cada malla de decoración. */
+export const DECORATION_COLOR_PARTS = Object.fromEntries(
+  Object.values(DECORATION_PARTS).flat().map(({ mesh, part }) => [mesh, part]),
+);
+
+// Decoración en mallas instanciadas, una por parte de cada clase (`kinds`): siempre las mismas llamadas de dibujo, con
+// cualquier cantidad de piezas. El color de cada pieza va en su instancia: el de su paisaje en una ruta o el de la
+// paleta en un circuito.
+function decorationMeshes(pieces, kinds, style, groundLevel, keep) {
+  const { vegetation, palette, landscapes } = style;
+  const matrix = new Matrix4();
+  const rotation = new Quaternion();
+  const euler = new Euler(0, 0, 0, 'YXZ');
+  const position = new Vector3();
+  const scale = new Vector3();
+  const color = new Color();
+  const meshes = [];
+  for (const kind of kinds) {
+    const list = pieces.filter((piece) => piece.kind === kind);
+    for (const { mesh: name, part, circuitColor, leans, doubleSided, geometry } of DECORATION_PARTS[kind]) {
+      const material = new MeshStandardMaterial({ flatShading: true, ...(doubleSided ? { side: DoubleSide } : {}) });
+      const mesh = new InstancedMesh(keep(geometry(style)), keep(material), list.length);
+      keep(mesh);
+      mesh.name = name;
+      const lean = leans ? vegetation.palm.lean : 0;
+      list.forEach((piece, i) => {
+        rotation.setFromEuler(euler.set(lean, piece.turn, 0, 'YXZ'));
+        position.set(piece.x, groundLevel, piece.z);
+        scale.set(piece.scale, piece.scale, piece.scale);
+        mesh.setMatrixAt(i, matrix.compose(position, rotation, scale));
+        mesh.setColorAt(i, color.set(piece.landscape ? landscapes.themes[piece.landscape].colors[part] : palette[circuitColor]));
+      });
+      meshes.push(mesh);
+    }
+  }
+  return meshes;
 }

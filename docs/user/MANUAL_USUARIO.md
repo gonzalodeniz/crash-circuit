@@ -110,7 +110,7 @@ En modo Circuito puedes jugar cualquiera de las 64 combinaciones de 4 coches, 4 
 
 ## Modo Contrarreloj
 
-El modo Contrarreloj está en desarrollo. Ya tiene reloj, final, marcadores en pantalla, minimapa, tráfico con el que se puede chocar, puntos y resultados. Falta el nuevo estilo visual.
+El modo Contrarreloj está en desarrollo. Ya tiene reloj, final, marcadores en pantalla, minimapa, tráfico con el que se puede chocar, puntos y resultados. Ya tiene el nuevo paisaje soleado y costero (ver «Paisaje»), pero faltan otras partes del estilo visual.
 
 - Corres solo: no hay rivales ni posiciones. Por la carretera circulan otros coches, pero no compiten contigo (ver «Tráfico»).
 - Cada ruta es abierta: la salida y la meta están en sitios distintos. No se dan vueltas.
@@ -182,7 +182,7 @@ En las cuatro rutas circulan otros coches por la carretera: turismos y furgoneta
 - Siempre dejan un hueco por el que puedes pasar: nunca cierran toda la carretera.
 - Cuanto más difícil es la ruta, más tráfico hay. Bahía tiene poco y Cumbre, bastante más.
 - Ya hay coches en la carretera al empezar, aunque los primeros metros tras la salida están libres. Durante la cuenta atrás no se mueven.
-- Los coches nuevos aparecen a lo lejos o fuera de la pantalla, nunca de golpe delante de ti. En las rutas, el fondo de la carretera se pierde en una neblina del color del cielo, y los coches salen poco a poco de ella.
+- Los coches nuevos aparecen a lo lejos o fuera de la pantalla, nunca de golpe delante de ti. En las rutas, el fondo de la carretera se pierde en una neblina del mismo color que el horizonte, y los coches salen poco a poco de ella.
 - El tráfico no es un rival: no tiene nombre ni posición, y no sale en los marcadores, en el minimapa ni en los resultados.
 - En pausa el tráfico se queda quieto y al reanudar sigue donde estaba (ver «Pausa»).
 - Al reiniciar o repetir la ruta, el tráfico vuelve a empezar.
@@ -384,6 +384,22 @@ Para volver a la pista, gira y sigue. Si te quedas atascado de frente, suelta la
 - Los golpes dejan daños en el coche (ver «Golpes y daños»), y uno fuerte lo destruye (ver «Coche destruido»). Solo restan puntos si el golpe destruye tu coche (ver «Puntos»). Los golpes se oyen (ver «Sonido»).
 
 La forma de los obstáculos, su posición y la fuerza del rebote son iniciales y pueden cambiar tras probar el juego.
+
+## Paisaje
+
+Los cuatro circuitos y las cuatro rutas tienen un aspecto arcade, soleado y costero, con colores vivos:
+
+- Un cielo azul, más intenso arriba y más claro en el horizonte, con un sol bajo y brillante. Lo ves cuando vas en su dirección.
+- Hierba alrededor de la carretera, una playa y una orilla que baja hasta el mar. El mar llega hasta el horizonte.
+- Palmeras y arbustos.
+
+En los circuitos, la playa, el mar y la vegetación están por fuera del muro exterior. En las rutas, el mar se ve a los lados de la carretera y la neblina lejana tiene el mismo color que el horizonte, así que se funde con él (ver «Tráfico»).
+
+- El paisaje es solo decoración. Las palmeras y los arbustos no son sólidos: no puedes chocar con ellos y no tapan la carretera.
+- Los trazados, el muro, los obstáculos y la dificultad son los mismos de siempre.
+- Si en una ruta te alejas mucho de la carretera, verás tu coche sobre la orilla o el mar. Es solo lo que se ve: no cambia nada de la partida.
+
+El estilo visual aún no está terminado: llegarán un paisaje que cambia por tramos en las rutas, más sensación de velocidad y menús con estética retro. Los colores y la posición del sol pueden cambiar.
 
 ## Choques entre coches
 
@@ -751,6 +767,8 @@ El juego no guarda nada: si recargas la página, vuelves al menú y no queda nin
 
 Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto, la clasificación de los diez con sus puntos y el desglose de los tuyos, y la carrera se puede pausar, reiniciar o abandonar, desde los resultados puedes repetirla o elegir otra, y suenan la cuenta atrás, la salida, el motor y los derrapes de tu coche, los choques y las explosiones.
 
-El modo Contrarreloj ya tiene reloj, tiempo extra en cada punto de control, final al cruzar la meta o al acabarse el tiempo, y en pantalla el tiempo que te queda, el tramo, el tiempo total, la velocidad y el minimapa de la ruta, y tráfico que hay que esquivar y con el que se puede chocar. Le faltan todavía los puntos y los resultados completos. También falta el nuevo estilo visual soleado. Llegarán en próximas actualizaciones de la entrega E9.
+El modo Contrarreloj ya tiene reloj, tiempo extra en cada punto de control, final al cruzar la meta o al acabarse el tiempo, y en pantalla el tiempo que te queda, el tramo, el tiempo total, la velocidad y el minimapa de la ruta, tráfico que hay que esquivar y con el que se puede chocar, puntos y resultados completos, y se puede pausar, reiniciar y abandonar.
+
+Los circuitos y las rutas ya tienen el paisaje soleado y costero (ver «Paisaje»). Del nuevo estilo visual faltan todavía el paisaje que cambia por tramos en las rutas, más sensación de velocidad y los menús con estética retro. Llegarán en próximas actualizaciones de la entrega E9.
 
 Para abrir el juego, mira el [README](../../README.md).

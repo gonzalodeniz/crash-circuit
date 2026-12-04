@@ -908,6 +908,28 @@ export const CONFIG = deepFreeze({
     camera: { fov: 60, near: 0.1, far: 1000, position: [0, 8, 14], lookAt: [0, 0, 0] },
     // Cámara de seguimiento (RF-009): detrás y por encima del coche, mirando hacia delante.
     chaseCamera: { distance: 9, height: 4, lookAhead: 6, lookHeight: 1 },
+    // Sensación de velocidad (E9, RF-075; `render/speedFeel.js` y `render/roadMarks.js`), en los dos modos. Es solo
+    // cámara y dibujo: no cambia la física, la velocidad máxima ni el rendimiento de los coches (RN-07), ni nada de
+    // la partida, y la lógica no la conoce (RNF-05). Las velocidades son fracciones de `carPerformance.maxSpeed`, la
+    // misma para los cuatro coches. No son «propuesta» de producto; se calibran jugando.
+    speedFeel: {
+      // Campo de visión vertical (grados) de la cámara de seguimiento: `min` parado y hasta `fromSpeed`; desde ahí se
+      // abre con una curva suave hasta `max` en `toSpeed`. La cámara se acerca a ese valor con el tiempo de respuesta
+      // `response` (segundos; exponencial, igual a cualquier FPS), así que nunca salta. `max` no debe pasar de lo que
+      // cubre la zona oculta del tráfico (`timeTrial.traffic.hidden.angle`; lo comprueba `tests/traffic.test.js`).
+      fov: { min: 60, max: 66, fromSpeed: 0.2, toSpeed: 1, response: 0.35 },
+      // Vibración ligera de la cámara a alta velocidad: desde `fromSpeed` crece hasta `side` metros de lado y `up` en
+      // vertical a la velocidad máxima, como suma de dos ondas de `frequencies` Hz. Solo se mueve la cámara, no el
+      // punto de mira ni el HUD. Con amplitudes 0 no hay vibración. Avanza con el tiempo de la partida: se congela
+      // en la pausa.
+      shake: { fromSpeed: 0.7, side: 0.05, up: 0.035, frequencies: [7.3, 11.9] },
+      // Marcas repetidas en la calzada, en circuitos y rutas, que pasan rápido bajo la cámara. Son planas (pintura),
+      // así que no se pueden atravesar ni tapan la carretera, y no tienen colisión. Bordillo: bloques de `length`
+      // metros del color `color`, alternos con el borde blanco (`road.borderExtra` de ancho), a los dos lados.
+      // Línea central discontinua: trazos de `length` metros, con `gap` metros entre ellos y `width` de ancho.
+      kerb: { length: 3, color: 0xd8342c },
+      centerDash: { length: 4, gap: 8, width: 0.3, color: 0xf2f2f2 },
+    },
     // Estilo arcade soleado y costero (E9, RF-074; `render/arcadeWorld.js` y `render/worldLayout.js`): paleta, cielo,
     // sol, luz, costa y vegetación, los mismos en los cuatro circuitos y las cuatro rutas, y el paisaje propio de cada
     // tramo de las rutas (`landscapes`, `render/routeLandscape.js`). Todo se genera con código
@@ -1052,7 +1074,9 @@ export const CONFIG = deepFreeze({
     ground: { size: 1200 },
     // Alturas (metros sobre el plano y = 0) de las capas del suelo, de menor a mayor. La
     // separación entre ellas evita que parpadeen al solaparse (z-fighting).
-    layers: { ground: -0.1, border: 0, road: 0.05, finishLine: 0.1 },
+    // `kerb` (bordillo, sobre el borde) y `roadMarks` (línea central, sobre la calzada) son las marcas de la sensación
+    // de velocidad (`speedFeel`).
+    layers: { ground: -0.1, border: 0, kerb: 0.025, road: 0.05, roadMarks: 0.075, finishLine: 0.1 },
     road: {
       color: 0x3a3a3f,
       borderColor: 0xf2f2f2,

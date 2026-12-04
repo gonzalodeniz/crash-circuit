@@ -28,6 +28,7 @@ import { ResultsScreen } from './ui/resultsScreen.js';
 import { SummaryScreen } from './ui/summaryScreen.js';
 import { createTrackSelectionScreen } from './ui/trackSelectionScreen.js';
 import { SceneRenderer } from './render/sceneRenderer.js';
+import { createSpeedFeel } from './render/speedFeel.js';
 import { createPerfMode } from './dev/perfMode.js';
 
 /**
@@ -59,6 +60,8 @@ export function startGame(webglRenderer) {
   // Debe crearse antes que los demás oyentes: crea y descarta la carrera y encadena los estados (RNF-05).
   const session = new RaceSession(stateMachine, CONFIG, perf ? { random: perf.random } : {});
   let lastTime = null;
+  // Campo de visión y vibración de la cámara según la velocidad (RF-075): solo dibujo, la partida no lo conoce.
+  const speedFeel = createSpeedFeel(CONFIG.render.speedFeel, CONFIG.carPerformance.maxSpeed);
   // Sonido: la lógica dice qué se oye (`soundCues`) y `audio` lo reproduce (RF-059, RNF-05).
   const soundCues = new RaceSoundCues(CONFIG);
   const audio = new GameAudio(CONFIG.audio);
@@ -182,6 +185,7 @@ export function startGame(webglRenderer) {
       sceneRenderer.disposePreview();
       resultsScreen.hide();
       sceneRenderer.buildRace(session.race);
+      speedFeel.reset(); // la cámara empieza como con el coche parado
       // El minimapa, en los dos modos: el circuito con los diez o la ruta con sus puertas y el jugador (RF-071).
       minimapLayout = buildMinimapLayout(session.race, CONFIG.ui.minimap);
       minimap.setLayout(minimapLayout);
@@ -236,7 +240,9 @@ export function startGame(webglRenderer) {
       if (minimapLayout) minimap.update(minimapMarkers(race, minimapLayout.transform));
       for (const participant of race.participants) sceneRenderer.updateCar(participant);
       if (race.traffic) sceneRenderer.updateTraffic(race.traffic); // el tráfico de una ruta (RF-068)
-      sceneRenderer.setCamera(computeChaseCamera(race.player, CONFIG.render.chaseCamera));
+      // En la pausa la cámara no avanza: ni se abre ni vibra.
+      const cameraDt = stateMachine.state === GameState.PAUSA ? 0 : dt;
+      sceneRenderer.setCamera(speedFeel.frame(computeChaseCamera(race.player, CONFIG.render.chaseCamera), race.player, cameraDt));
     } else if (stateMachine.state === GameState.SELECCION) {
       sceneRenderer.spinCarPreview(dt);
     }

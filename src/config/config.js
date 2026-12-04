@@ -64,9 +64,9 @@ export const CONFIG = deepFreeze({
     // la carrera; el resto queda para dibujar y para el sonido. Con 60 FPS y 0,25, unos 4,2 ms. Es el
     // presupuesto que comprueba `tests/performance.test.js` (`logicStepBudgetMs` de `dev/perfScenario.js`).
     logicBudgetShare: 0.25,
-    // Escenario de medición (solo en desarrollo: `npm run dev` y `?medicion` en la dirección, o `?medicion=contrarreloj`
-    // para la variante de la contrarreloj, `timeTrial`; el build publicado
-    // no lo incluye). Carrera en el circuito de dificultad `difficulty` con los diez participantes, el jugador
+    // Escenario de medición (solo en desarrollo: `npm run dev` y `?medicion` en la dirección, o
+    // `?medicion=contrarreloj` para la variante de la contrarreloj, `timeTrial`; el build publicado no lo incluye).
+    // Carrera en el circuito de dificultad `difficulty` con los diez participantes, el jugador
     // conducido por un piloto automático y, cada `crashInterval` s de carrera desde `firstCrashAt`, los
     // `simultaneousCrashes` coches más cercanos al jugador (él incluido) destruidos a la vez. `seed` fija el
     // azar de los rivales y del piloto. `crash` es cómo se provoca cada destrucción: una roca de `rockRadius`

@@ -2,8 +2,8 @@
 // `performance.scenario.urlParam` de CONFIG) en la dirección, el juego arranca directamente el escenario de
 // medición (`perfScenario.js`) y muestra un panel con los FPS, el tiempo por fotograma, el coste de la lógica y
 // las llamadas de dibujo. Con `?medicion=contrarreloj` el escenario es el de la contrarreloj (#164), y el panel
-// suma los coches de tráfico y sus restos. `game.js` solo lo crea si `import.meta.env.DEV`; en el build publicado Vite deja fuera
-// toda la carpeta `dev/`, así que el jugador nunca ve el panel. No decide nada de la competición.
+// suma los coches de tráfico y sus restos. `game.js` solo lo crea si `import.meta.env.DEV`; en el build publicado
+// Vite deja fuera toda la carpeta `dev/`, así que el jugador nunca ve el panel. No decide nada de la competición.
 import { createSeededRandom } from '../logic/random.js';
 import { ParticipantStatus } from '../logic/race.js';
 import { createFrameMeter } from './frameMeter.js';

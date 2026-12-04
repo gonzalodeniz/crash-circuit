@@ -18,7 +18,7 @@ _Pendiente: no hay linter configurado._
 
 ## Test
 
-- `npm test`: ejecuta las pruebas automáticas de `tests/` con el ejecutor integrado de Node, sin navegador. Verificado (1072 pruebas, unos 170 s con dos núcleos; la matriz de las 64 combinaciones, `tests/combinationMatrixCar*.test.js`, ocupa unos 60 s, y la de las 16 de contrarreloj, `tests/timeTrialMatrix.test.js`, unos 2 s). Una parte suelta: `node --test tests/combinationMatrixCar1.test.js` o `node --test tests/timeTrialMatrix.test.js`. Verificado.
+- `npm test`: ejecuta las pruebas automáticas de `tests/` con el ejecutor integrado de Node, sin navegador. Verificado (1075 pruebas, unos 175 s con dos núcleos; la matriz de las 64 combinaciones, `tests/combinationMatrixCar*.test.js`, ocupa unos 60 s, y la de las 16 de contrarreloj, `tests/timeTrialMatrix.test.js`, unos 2 s). Una parte suelta: `node --test tests/combinationMatrixCar1.test.js` o `node --test tests/timeTrialMatrix.test.js`. Verificado.
 - `node --test tests/performance.test.js`: solo las pruebas de rendimiento (RNF-03, y RNF-10 con el escenario de la contrarreloj), unos 5 s; informan (`#` en la salida) del coste medido de un paso de la lógica frente al presupuesto y de las llamadas de dibujo del escenario. Incluye un build en memoria de Vite, que no escribe `dist/`. Verificado.
 
 ## Ejecución local

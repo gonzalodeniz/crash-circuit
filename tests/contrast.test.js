@@ -87,26 +87,37 @@ const cssColor = (name) => {
 
 // --- Parejas de texto y fondo -----------------------------------------------------------------------------
 
-// Cada texto del HUD, la pausa, los resultados y el menú con el fondo sobre el que se lee. `large`: solo los
-// textos grandes de WCAG (24 px, o 18,66 px en negrita) admiten 3:1.
+// Cada texto del HUD, la pausa, los resultados, el menú, la selección y el aviso sin WebGL con el fondo sobre
+// el que se lee. `large`: solo los textos grandes de WCAG (24 px, o 18,66 px en negrita) admiten 3:1.
 const TEXT_PAIRS = [
-  { what: 'HUD: datos y señal de salida', text: '--text', background: '--hud-bg' },
+  { what: 'HUD: datos', text: '--text', background: '--panel-bg' },
+  { what: 'HUD: señal de salida', text: '--title-text', background: '--panel-bg', large: true },
   { what: 'HUD: tiempo restante con el aviso de poco tiempo', text: '--hud-warning-text', background: '--hud-warning-bg' },
-  { what: 'menú principal: título', text: '--text', background: '--menu-overlay', large: true },
-  { what: 'pausa: título', text: '--text', background: '--pause-overlay', large: true },
+  { what: 'menú principal: título', text: '--title-text', background: '--menu-overlay', large: true },
+  { what: 'pausa: título', text: '--title-text', background: '--pause-overlay', large: true },
   { what: 'resultados: textos y clasificación', text: '--text', background: '--results-overlay' },
-  { what: 'resultados: aviso de victoria', text: '--results-banner', background: '--results-overlay' },
+  { what: 'resultados: título y aviso de victoria', text: '--title-text', background: '--results-overlay' },
   { what: 'resultados: «estimado» y «provisional»', text: '--results-estimated', background: '--results-overlay' },
   { what: 'resultados: fila del jugador', text: '--results-player-text', background: '--results-player-bg' },
-  { what: 'botones', text: '--button-text', background: '--button-bg' },
+  { what: 'selección: títulos', text: '--title-text', background: '--panel-bg' },
+  { what: 'selección: opciones y resumen', text: '--text', background: '--panel-bg' },
+  { what: 'botones y opción elegida de la selección', text: '--button-text', background: '--button-bg' },
   { what: 'botones con el ratón encima o con el foco', text: '--button-active-text', background: '--button-active-bg' },
+  { what: 'aviso sin WebGL: textos', text: '--text', background: '--notice-bg' },
+  { what: 'aviso sin WebGL: título', text: '--title-text', background: '--notice-bg' },
 ];
 
 // Colores de :root que no son ni texto ni fondo de un texto, con el motivo.
 const NOT_TEXT = {
-  '--text-shadow': 'sombra que rodea el texto; solo lo refuerza',
-  '--button-border': 'borde y contorno de foco de los botones, que tienen además su fondo',
+  '--page-bg': 'fondo de la página detrás del lienzo, que la escena o el aviso tapan enteros',
+  '--shadow': 'sombra dura de textos y marcos; solo los refuerza',
+  '--title-shadow': 'primera sombra de los rótulos; solo los refuerza',
+  '--frame': 'marco de paneles, botones y minimapa; el texto se lee sobre el fondo de cada uno',
+  '--highlight': 'contorno de foco, borde de la opción con el ratón encima y marco del aviso de poco tiempo',
 };
+
+// Propiedades de :root que no son colores (tipografías y medidas de los marcos).
+const NOT_COLOR = ['--font-display', '--font-body', '--font-digits', '--frame-width', '--frame-radius', '--frame-offset'];
 
 test('el cálculo del contraste da los valores de referencia de WCAG', () => {
   const ratio = (a, b) => contrastRatio(parseColor(a), parseColor(b));
@@ -140,17 +151,21 @@ test('cada texto del HUD, la pausa y los resultados tiene el contraste mínimo c
 test('cada color de styles.css tiene su pareja de contraste o un motivo para no tenerla', () => {
   const paired = new Set(TEXT_PAIRS.flatMap(({ text, background }) => [text, background]));
   for (const name of PROPERTIES.keys()) {
+    if (NOT_COLOR.includes(name)) continue;
+    parseColor(PROPERTIES.get(name)); // falla si no es un color reconocido
     assert.ok(paired.has(name) || name in NOT_TEXT, `${name} no está en ninguna pareja de contraste`);
   }
-  for (const name of Object.keys(NOT_TEXT)) assert.ok(PROPERTIES.has(name), `${name} ya no existe en styles.css`);
+  for (const name of [...Object.keys(NOT_TEXT), ...NOT_COLOR]) assert.ok(PROPERTIES.has(name), `${name} ya no existe en styles.css`);
 });
 
-test('el HUD, la pausa, los resultados y los botones toman sus colores de :root, no de valores sueltos', () => {
-  const scoped = cssRules(STYLES).filter(({ selector }) => /\.(hud|minimap|pause|results|menu)(\b|__)|__button\b/.test(selector));
-  assert.ok(scoped.length > 20, 'se revisan las reglas de esas pantallas');
-  for (const { selector, declarations } of scoped) {
+test('todas las pantallas toman sus colores de :root, no de valores sueltos (RF-076)', () => {
+  const rules = cssRules(STYLES).filter(({ selector }) => selector !== ':root');
+  for (const screen of ['hud', 'minimap', 'pause', 'results', 'menu', 'selection', 'webgl-notice']) {
+    assert.ok(rules.some(({ selector }) => selector.includes(`.${screen}`)), `se revisan las reglas de .${screen}`);
+  }
+  for (const { selector, declarations } of rules) {
     for (const [property, value] of declarations) {
-      if (!/^(color|background|background-color|border(-[a-z]+)?|outline|text-shadow)$/.test(property)) continue;
+      if (!/^(color|background|background-color|border(-[a-z]+)*|outline|text-shadow|box-shadow)$/.test(property)) continue;
       const literal = value.match(/#[0-9a-f]{3,8}\b|rgba?\(|\b(white|black|red|yellow|blue|green|orange|gray|grey)\b/i);
       assert.equal(literal, null, `${selector} { ${property}: ${value} } usa un color suelto; debe usar var(--…)`);
     }

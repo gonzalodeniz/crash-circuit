@@ -27,10 +27,12 @@ import {
 } from 'three';
 import { isOpenTrack, rightOf } from '../logic/track.js';
 import { ParticipantStatus } from '../logic/race.js';
+import { createSky, createWorld } from './arcadeWorld.js';
 import { createCarMesh } from './carMesh.js';
 import { createDamageVisuals } from './damageVisuals.js';
 import { createDestructionEffects } from './destructionEffects.js';
 import { createTrafficMeshes, trafficLook } from './trafficMeshes.js';
+import { skyDirection } from './worldLayout.js';
 
 export class SceneRenderer {
   #config;
@@ -46,11 +48,13 @@ export class SceneRenderer {
   #destructionEffects = null;
   #traffic = null; // mallas del tráfico de una ruta (`trafficMeshes.js`), o `null` en un circuito
   #trafficWreckIds = new Set(); // restos de tráfico con efecto de destrucción anotado (`traffic-<id>`)
+  #raceSky = null; // cielo de la carrera (`arcadeWorld.js`), que acompaña a la cámara
   // Vista previa de la selección: plataforma fija y coche giratorio, con recursos aparte (RNF-04).
   #previewGroup = null;
   #previewDisposables = [];
   #previewCar = null;
   #previewCarDisposables = [];
+  #previewSky = null;
   #viewport;
   #removeResizeListener;
 
@@ -72,16 +76,19 @@ export class SceneRenderer {
     this.#renderer.setPixelRatio(Math.min(viewport.pixelRatio(), renderConfig.maxPixelRatio));
 
     this.#scene = new Scene();
-    this.#scene.background = new Color(renderConfig.backgroundColor);
+    // Fuera de la carrera y de la vista previa (menú) solo se ve el fondo, del color del horizonte.
+    this.#scene.background = new Color(renderConfig.style.palette.skyHorizon);
 
     const cam = renderConfig.camera;
     this.#camera = new PerspectiveCamera(cam.fov, 1, cam.near, cam.far);
     this.#camera.position.set(...cam.position);
     this.#camera.lookAt(...cam.lookAt);
 
-    const { light } = renderConfig;
+    // La luz del sol llega desde el mismo rumbo que el sol visible (`style.sun`), pero más alta.
+    const { light, sun: sunLook } = renderConfig.style;
     const sun = new DirectionalLight(light.sunColor, light.sunIntensity);
-    sun.position.set(...light.sunPosition);
+    const toSun = skyDirection(sunLook.azimuth, light.elevation);
+    sun.position.set(toSun.x * light.distance, toSun.y * light.distance, toSun.z * light.distance);
     this.#scene.add(sun);
     this.#scene.add(new AmbientLight(light.ambientColor, light.ambientIntensity));
 
@@ -100,26 +107,26 @@ export class SceneRenderer {
   }
 
   /**
-   * Crea la escena de la carrera: suelo, calzada, meta, límites, obstáculos, un coche por participante,
-   * con su daño visual, y la reserva de los efectos de destrucción. En una ruta de contrarreloj (abierta) la
-   * calzada no se cierra, los checkpoints y la meta tienen un arco visible (RF-063), hay niebla a lo lejos
-   * (`render.routeFog`) y se dibuja el tráfico (RF-068).
-   * Si ya había una, la libera antes.
+   * Crea la escena de la carrera: el mundo arcade (cielo con sol, terreno con playa, mar y vegetación; RF-074),
+   * calzada, meta, límites, obstáculos, un coche por participante, con su daño visual, y la reserva de los efectos de
+   * destrucción. En una ruta de contrarreloj (abierta) la calzada no se cierra, los checkpoints y la meta tienen un
+   * arco visible (RF-063), hay niebla a lo lejos (`render.routeFog`, del color del horizonte) y se dibuja el tráfico
+   * (RF-068). Si ya había una, la libera antes.
    * @param {{track: object, scenery: object, participants: object[], car: {length: number, width: number},
    *   traffic?: object}} race estado de la carrera (lógica)
    */
   buildRace(race) {
     this.disposeRace();
-    const { ground, road, layers } = this.#config;
+    const { road, layers, style } = this.#config;
     this.#raceGroup = new Group();
 
-    const groundSize = this.#groundSize(race.scenery.bounds);
-    const groundGeometry = this.#disposable(new PlaneGeometry(groundSize, groundSize));
-    const groundMaterial = this.#disposable(new MeshStandardMaterial({ color: ground.color }));
-    const groundMesh = new Mesh(groundGeometry, groundMaterial);
-    groundMesh.rotation.x = -Math.PI / 2;
-    groundMesh.position.y = layers.ground;
-    this.#raceGroup.add(groundMesh);
+    this.#raceSky = createSky(style);
+    this.#raceDisposables.push(...this.#raceSky.disposables);
+    this.#raceGroup.add(this.#raceSky.mesh);
+    this.#raceSky.follow(this.#camera.position.toArray());
+    const world = createWorld(race.track, race.scenery, this.#config);
+    this.#raceDisposables.push(...world.disposables);
+    this.#raceGroup.add(world.group);
 
     // Borde blanco (más ancho y ligeramente más bajo) y calzada encima.
     this.#addRibbon(race.track, race.track.width + road.borderExtra * 2, layers.border, road.borderColor);
@@ -128,7 +135,7 @@ export class SceneRenderer {
     if (isOpenTrack(race.track)) {
       this.#addRouteGates(race.track, finishTexture);
       const { near, far } = this.#config.routeFog;
-      this.#scene.fog = new Fog(this.#config.backgroundColor, near, far);
+      this.#scene.fog = new Fog(style.palette.skyHorizon, near, far);
     }
     this.#addScenery(race.scenery);
     if (race.traffic) this.#addTraffic(race);
@@ -136,14 +143,6 @@ export class SceneRenderer {
     this.#addDestructionEffects(race.car);
     for (const participant of race.participants) this.#addCar(participant, race);
     this.#scene.add(this.#raceGroup);
-  }
-
-  // Lado del suelo, centrado en el origen: `ground.size` o, si el límite exterior queda más lejos (una ruta larga),
-  // lo bastante para cubrirlo con `ground.margin` metros de sobra.
-  #groundSize({ minX, maxX, minZ, maxZ }) {
-    const { size, margin } = this.#config.ground;
-    const reach = Math.max(Math.abs(minX), Math.abs(maxX), Math.abs(minZ), Math.abs(maxZ));
-    return Math.max(size, 2 * (reach + margin));
   }
 
   // Efectos de destrucción (RF-037), compartidos por todos los coches y liberados con la carrera.
@@ -410,10 +409,10 @@ export class SceneRenderer {
     const preview = this.#config.carPreview;
     if (!this.#previewGroup) {
       this.#previewGroup = new Group();
-      const { ground } = this.#config;
+      const { ground, style } = this.#config;
       const groundMesh = new Mesh(
         this.#previewResource(new PlaneGeometry(ground.size, ground.size)),
-        this.#previewResource(new MeshStandardMaterial({ color: ground.color })),
+        this.#previewResource(new MeshStandardMaterial({ color: style.palette.grass })),
       );
       groundMesh.rotation.x = -Math.PI / 2;
       groundMesh.position.y = this.#config.layers.ground;
@@ -422,7 +421,9 @@ export class SceneRenderer {
         this.#previewResource(new MeshStandardMaterial({ color: preview.platformColor })),
       );
       platform.position.y = -preview.platformHeight / 2; // la cara superior queda a y = 0
-      this.#previewGroup.add(groundMesh, platform);
+      this.#previewSky = createSky(style);
+      this.#previewDisposables.push(...this.#previewSky.disposables);
+      this.#previewGroup.add(this.#previewSky.mesh, groundMesh, platform);
       this.#scene.add(this.#previewGroup);
     }
     this.#disposePreviewCar();
@@ -457,12 +458,15 @@ export class SceneRenderer {
     for (const resource of this.#previewDisposables) resource.dispose();
     this.#previewDisposables = [];
     this.#previewGroup = null;
+    this.#previewSky = null;
   }
 
-  /** Coloca la cámara con la posición y el punto de mira calculados por la lógica. */
+  /** Coloca la cámara con la posición y el punto de mira calculados por la lógica; el cielo la acompaña. */
   setCamera({ position, target }) {
     this.#camera.position.set(...position);
     this.#camera.lookAt(...target);
+    this.#raceSky?.follow(position);
+    this.#previewSky?.follow(position);
   }
 
   /** Adapta el lienzo y la cámara al tamaño de la ventana. */
@@ -489,6 +493,7 @@ export class SceneRenderer {
     this.#destructionEffects = null;
     this.#traffic = null;
     this.#trafficWreckIds = new Set();
+    this.#raceSky = null;
     this.#scene.fog = null;
     this.#raceGroup = null;
   }

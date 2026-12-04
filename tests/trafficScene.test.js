@@ -119,7 +119,7 @@ test('las rutas tienen niebla para esconder la aparición del tráfico; los circ
   sceneRenderer.buildRace(timeTrial('bahia'));
   assert.ok(scene.fog, 'niebla en la ruta');
   assert.deepEqual([scene.fog.near, scene.fog.far], [CONFIG.render.routeFog.near, CONFIG.render.routeFog.far]);
-  assert.equal(scene.fog.color.getHex(), CONFIG.render.backgroundColor, 'del color del cielo');
+  assert.equal(scene.fog.color.getHex(), CONFIG.render.style.palette.skyHorizon, 'del color del horizonte del cielo (#160)');
   sceneRenderer.buildRace(circuitRace('llanura'));
   assert.equal(scene.fog, null, 'sin niebla en el circuito');
   assert.equal(trafficGroup(scene), undefined, 'sin tráfico en el circuito (RF-068)');

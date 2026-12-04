@@ -89,7 +89,8 @@ function speedText(speed, hudConfig) {
  * - `time`: tiempo total (tiempo activo desde la salida; quieto en la cuenta atrás y en la pausa, congelado al
  *   terminar).
  * - `checkpointBonus`: segundos sumados por el último checkpoint mientras dura su aviso, o `null`.
- * - `points`: 0 por ahora. La puntuación de la contrarreloj (RN-10) llega con su issue, que la conecta aquí.
+ * - `points`: la puntuación de la contrarreloj (`trial.score`, RN-10): durante la partida, los tramos completados
+ *   menos los accidentes; la bonificación por tiempo restante solo llega al completar la ruta.
  * @param {ReturnType<import('./timeTrial.js').createTimeTrial>} trial
  * @param {object} config CONFIG (secciones `race.countdown`, `timeTrial` y `ui.hud`)
  */
@@ -105,7 +106,7 @@ export function buildTimeTrialHudData(trial, config) {
     totalSections,
     time: timer.elapsed,
     speed: groundSpeed(player),
-    points: 0,
+    points: trial.score.points,
   };
 }
 

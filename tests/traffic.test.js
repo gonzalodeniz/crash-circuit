@@ -364,10 +364,10 @@ test('el tráfico no es participante: sin nombre, fuera del HUD, del minimapa y 
   assert.deepEqual(raceHudTexts(trial, CONFIG), hud);
   assert.deepEqual(minimapMarkers(trial, layout.transform), markers);
   trial.traffic.vehicles = vehicles;
-  // Los resultados tampoco: solo el estado, el tiempo y los tramos del jugador.
+  // Los resultados tampoco: solo el estado, el tiempo, los tramos, la distancia y los puntos del jugador.
   for (let i = 0; i < 60 * 200 && trial.timer.outcome === null; i++) stepTimeTrial(trial, { player: NONE }, DT, CONFIG);
   const results = buildTimeTrialResults(trial);
-  assert.deepEqual(Object.keys(results).sort(), ['outcome', 'sections', 'totalTime']);
+  assert.deepEqual(Object.keys(results).sort(), ['distance', 'outcome', 'score', 'sections', 'totalSections', 'totalTime']);
 });
 
 test('en modo Circuito no hay tráfico', () => {

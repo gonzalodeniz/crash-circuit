@@ -2,12 +2,14 @@
 // un renderizador falso, sin WebGL: el tráfico se dibuja donde dice la lógica con una reserva fija de mallas
 // instanciadas, las rutas tienen niebla (que esconde dónde aparece y se retira) y los circuitos no tienen ni lo
 // uno ni lo otro, y todo se libera al reiniciar, abandonar o cambiar de ruta o de modo, sin acumularse. Cómo se ve
-// de verdad se comprueba jugando.
+// de verdad se comprueba jugando. Los restos de un coche de tráfico destruido (#157, RF-069) se dibujan aplastados y
+// oscuros, con su efecto de destrucción, y dejan de dibujarse al retirarse.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Color, Quaternion, Vector3 } from 'three';
 import { CONFIG } from '../src/config/config.js';
 import { GameMode } from '../src/logic/gameMode.js';
+import { createWreck, stepWreck } from '../src/logic/destruction.js';
 import { createSeededRandom } from '../src/logic/random.js';
 import { createRaceFromSetup } from '../src/logic/raceSetup.js';
 import { stepTimeTrial } from '../src/logic/timeTrial.js';
@@ -157,4 +159,45 @@ test('al reiniciar o cambiar de ruta o de modo, el tráfico anterior se libera e
   assert.ok(allDisposed(previous));
   sceneRenderer.render();
   assert.deepEqual(log.memory.counts(), { geometries: 0, materials: 0, textures: 0, instancedMeshes: 0 });
+});
+
+test('los restos de un coche de tráfico destruido se dibujan aplastados y oscuros, con su efecto, y se retiran sin crear objetos (RF-069)', () => {
+  const { sceneRenderer, scene } = createHarness();
+  const trial = timeTrial('bahia');
+  sceneRenderer.buildRace(trial);
+  drive(trial, 1);
+  const { traffic } = trial;
+  // Un coche de tráfico destruido: pasa a los restos, con el temporizador de su efecto de destrucción.
+  const [destroyed] = traffic.vehicles.splice(0, 1);
+  traffic.wrecks.push({ ...destroyed, wreck: createWreck(CONFIG.destruction) });
+  traffic.wrecks[0].wreck = stepWreck(traffic.wrecks[0].wreck, 0.5);
+  sceneRenderer.updateTraffic(traffic);
+  const before = creationMark();
+  sceneRenderer.updateTraffic(traffic);
+  sceneRenderer.render();
+
+  const [bodies, , wheels] = trafficGroup(scene).children;
+  const total = traffic.vehicles.length + 1;
+  assert.deepEqual([bodies.count, wheels.count], [total, total * 4], 'los restos ocupan la reserva del tráfico');
+  const index = traffic.vehicles.length; // los restos van después de los coches que circulan
+  const height = (i) => new Vector3().fromArray(bodies.instanceMatrix.array, i * 16 + 4).length();
+  const { kind, color } = trafficLook(destroyed.look, CONFIG.render.traffic);
+  assert.ok(Math.abs(height(index) - kind.bodyHeight * CONFIG.render.damage.wreck.heightScale) < 1e-6, 'aplastado');
+  const position = instancePosition(bodies, index);
+  assert.ok(Math.abs(position.x - destroyed.x) < 0.01 && Math.abs(position.z - destroyed.z) < 0.01, 'donde ha chocado');
+  const tint = new Color().fromArray(bodies.instanceColor.array, index * 3);
+  const expected = new Color().setHex(color).lerp(new Color(CONFIG.render.damage.sootColor), CONFIG.render.damage.wreck.darkening);
+  assert.ok(Math.abs(tint.r - expected.r) + Math.abs(tint.g - expected.g) + Math.abs(tint.b - expected.b) < 1e-6, 'casi negro');
+  const effect = raceGroups(scene)[0].getObjectByName('destruction');
+  const fragments = effect.getObjectByName('fragments');
+  assert.ok(fragments.count > 0, 'con el efecto de destrucción (piezas, chispas y humo)');
+
+  // Al retirarse los restos, dejan de dibujarse y su efecto desaparece; nada de esto crea objetos.
+  traffic.wrecks = [];
+  sceneRenderer.updateTraffic(traffic);
+  sceneRenderer.render();
+  assert.equal(bodies.count, traffic.vehicles.length);
+  assert.equal(fragments.count, 0, 'sin efecto');
+  assert.deepEqual(createdBetween(before, creationMark()), { geometries: 0, materials: 0, textures: 0, objects: 0 });
+  sceneRenderer.disposeRace();
 });

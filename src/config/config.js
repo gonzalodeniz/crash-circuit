@@ -64,8 +64,9 @@ export const CONFIG = deepFreeze({
     // la carrera; el resto queda para dibujar y para el sonido. Con 60 FPS y 0,25, unos 4,2 ms. Es el
     // presupuesto que comprueba `tests/performance.test.js` (`logicStepBudgetMs` de `dev/perfScenario.js`).
     logicBudgetShare: 0.25,
-    // Escenario de medición (solo en desarrollo: `npm run dev` y `?medicion` en la dirección; el build publicado
-    // no lo incluye). Carrera en el circuito de dificultad `difficulty` con los diez participantes, el jugador
+    // Escenario de medición (solo en desarrollo: `npm run dev` y `?medicion` en la dirección, o
+    // `?medicion=contrarreloj` para la variante de la contrarreloj, `timeTrial`; el build publicado no lo incluye).
+    // Carrera en el circuito de dificultad `difficulty` con los diez participantes, el jugador
     // conducido por un piloto automático y, cada `crashInterval` s de carrera desde `firstCrashAt`, los
     // `simultaneousCrashes` coches más cercanos al jugador (él incluido) destruidos a la vez. `seed` fija el
     // azar de los rivales y del piloto. `crash` es cómo se provoca cada destrucción: una roca de `rockRadius`
@@ -83,6 +84,36 @@ export const CONFIG = deepFreeze({
       crash: { rockRadius: 1, rockGap: 0.1, extraSpeed: 10 },
       refreshInterval: 0.5,
       sampleWindow: 2,
+      // Variante de la contrarreloj (RNF-10, #164): con `?medicion=contrarreloj` (`urlValue`) el escenario es la
+      // ruta de dificultad `difficulty` (la de más tráfico), con su tráfico, el estilo arcade y los efectos, y el
+      // jugador conducido por un piloto de ruta (`pilot`). Solo está el jugador, así que cada destrucción es la
+      // suya: la primera a los `firstCrashAt` s y después cada `crashInterval` s, con la misma roca de `crash`.
+      // `pilot`: mira `lookahead` m por delante, va a `topSpeed` m/s (a `cornerSpeed` si el rumbo se desvía más de
+      // `tightCorner` rad), gira con zona muerta `deadZone` rad y frena si se pasa `brakeMargin` m/s. Elige el carril
+      // con el coche de tráfico más lejano entre `scanBehind` m por detrás y `scanAhead` m por delante (un coche
+      // ocupa un carril si está a menos de `laneTolerance` m de él), con `laneChangeCost` m de penalización por
+      // metro de cambio; si el más cercano de su carril está a menos de `followDistance` m, va `followMargin` m/s
+      // más despacio que él.
+      timeTrial: {
+        urlValue: 'contrarreloj',
+        difficulty: 'hard',
+        firstCrashAt: 5,
+        crashInterval: 20,
+        pilot: {
+          lookahead: 15,
+          topSpeed: 40,
+          cornerSpeed: 20,
+          tightCorner: 0.25,
+          deadZone: 0.03,
+          brakeMargin: 4,
+          scanAhead: 70,
+          scanBehind: 6,
+          laneTolerance: 3,
+          laneChangeCost: 0.5,
+          followDistance: 25,
+          followMargin: 2,
+        },
+      },
     },
   },
 
@@ -736,7 +767,7 @@ export const CONFIG = deepFreeze({
       // Un coche solo aparece o se retira fuera de la vista del jugador: a más de `depth` metros por delante de la
       // cámara (ocultos por la niebla de las rutas, `render.routeFog`) o a más de `angle` rad de su dirección (fuera
       // del campo de visión). `tests/traffic.test.js` comprueba que estos valores cubren la niebla y la cámara.
-      hidden: { depth: 480, angle: 1.22 },
+      hidden: { depth: 480, angle: 1.23 },
       maxVehicles: 24, // coches de tráfico como mucho a la vez, contando los restos de los destruidos (reserva fija del dibujo)
       // Choques (RF-069): los golpes leves y fuertes son los de `impact`, como en los circuitos. Un coche de tráfico
       // destruido queda como restos, que no son sólidos y se retiran cuando el jugador deja de verlos; el que lo

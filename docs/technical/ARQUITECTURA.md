@@ -184,6 +184,7 @@ Todos los valores que la visión del producto deja «pendientes de calibración�
 | Tiempo inicial por ruta de contrarreloj | `timeTrial.initialTime` | bahia: 75; pinar: 65; acantilado: 60; cumbre: 55 | Sí | Los segundos con los que arranca el reloj de cada ruta tras la cuenta atrás. Menos segundos, ruta más exigente (RN-11). |
 | Bonificación por checkpoint de contrarreloj | `timeTrial.checkpointBonus` | bahia: 30; pinar: 25; acantilado: 20; cumbre: 18 | Sí | Los segundos que suma el primer cruce válido de cada checkpoint de la ruta. Menos segundos, menos margen para errores. |
 | Tope del tiempo restante | `timeTrial.maxRemainingTime` | 99 | Sí | Los segundos que, como máximo, puede tener el reloj de la contrarreloj. Lo que una bonificación sume por encima se pierde. |
+| Aviso de poco tiempo | `timeTrial.lowTimeThreshold` | 10 | Sí | Por debajo de estos segundos restantes el tiempo del HUD de contrarreloj se pone en rojo y late. Más alto, el aviso llega antes. |
 | Nombres provisionales de las rutas | `timeTrial.routes` | Bahía, Pinar, Acantilado, Cumbre | No | Los nombres de las cuatro rutas de contrarreloj en la selección y el resumen. La dificultad sale del trazado (y, más adelante, de sus tiempos y su tráfico). |
 | Nombres provisionales de los circuitos | `tracks.circuits` | Llanura, Ribera, Sierra, Abismo | No | Los nombres de los cuatro circuitos en la selección y el resumen. La dificultad sale del trazado y de `ai.levels`. |
 

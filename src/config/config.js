@@ -446,6 +446,15 @@ export const CONFIG = deepFreeze({
       // Aviso de checkpoint válido en Contrarreloj (RF-065): se muestra en el sitio de la señal de salida durante
       // `duration` segundos de tiempo activo (la pausa no lo consume). `{bonus}` son los segundos sumados.
       checkpointNotice: { format: 'Checkpoint +{bonus} s', duration: 1.5 },
+      // HUD de la contrarreloj (RF-070, RF-063 parcial). El tiempo restante es el dato más destacado: se muestra
+      // truncado a `decimals` decimales (nunca enseña más tiempo del que queda) y cambia de aspecto por debajo de
+      // `timeTrial.lowTimeThreshold`. El tramo es «tramos completados + 1» sobre el total. El tiempo total es el
+      // tiempo activo desde la salida, en `mm:ss.cc`. Los puntos usan `pointsFormat`.
+      timeTrial: {
+        remaining: { format: 'Tiempo {seconds} s', decimals: 1, decimalSeparator: ',' },
+        sectionFormat: 'Tramo {section}/{total}',
+        totalTimeFormat: 'Total {time}',
+      },
     },
     // Minimapa (RF-049, RF-050, RNF-08): arriba a la derecha, con el circuito entero y los diez coches.
     // Valores iniciales (propuestas), pendientes de calibrar jugando; el pulido final es de E8.
@@ -469,6 +478,16 @@ export const CONFIG = deepFreeze({
       // Los dos llevan borde oscuro para destacar sobre la calzada, que es clara.
       rival: { color: '#4cc9f0', radius: 4, outlineColor: '#06121f', outlineWidth: 1 },
       player: { color: '#ffd400', radius: 7, outlineColor: '#06121f', outlineWidth: 2 },
+      // Contrarreloj (RF-071, RF-063 parcial): la ruta entera, abierta, con sus checkpoints y la meta, dibujados
+      // como rayas que cruzan la calzada y sobresalen `overhang` unidades por cada lado. Cada raya lleva debajo
+      // otra más ancha y oscura (`outlineColor`, `outlineWidth` unidades más por lado) para destacar sobre la
+      // calzada clara; la de la meta es más ancha y de otro color. Sus colores pasan `tests/contrast.test.js`.
+      routeLabel: 'Minimapa de la ruta', // texto accesible en contrarreloj
+      gates: {
+        overhang: 4,
+        checkpoint: { color: '#ffffff', width: 2, outlineColor: '#06121f', outlineWidth: 1 },
+        finish: { color: '#ff7b9c', width: 3.5, outlineColor: '#06121f', outlineWidth: 1 },
+      },
     },
   },
 
@@ -653,6 +672,9 @@ export const CONFIG = deepFreeze({
     initialTime: { bahia: 75, pinar: 65, acantilado: 60, cumbre: 55 },
     checkpointBonus: { bahia: 30, pinar: 25, acantilado: 20, cumbre: 18 },
     maxRemainingTime: 99,
+    // Propuesta (sección 4 de los requisitos): por debajo de estos segundos de tiempo restante el HUD avisa de que
+    // queda poco tiempo (RF-070). Sin aviso con el reloj justo en el umbral.
+    lowTimeThreshold: 10,
     // Valores comunes a todas las rutas: se combinan con cada entrada de `routes` (y con `tracks.common`, del que
     // se toman `obstacleTypes` y `minObstacleGap`).
     common: {

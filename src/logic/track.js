@@ -22,6 +22,14 @@ export function isOpenTrack(track) {
   return track.closed === false;
 }
 
+/**
+ * Número de tramos de una ruta de contrarreloj (RF-063): sus checkpoints la dividen, y la meta cierra el último.
+ * @param {{checkpoints: Array<object>}} route ruta de `buildRoute`
+ */
+export function routeSectionCount(route) {
+  return route.checkpoints.length + 1;
+}
+
 /** Número de tramos de la línea central: en un circuito, uno por punto (el último cierra); en una ruta, uno menos. */
 function segmentCount(track) {
   return isOpenTrack(track) ? track.points.length - 1 : track.points.length;

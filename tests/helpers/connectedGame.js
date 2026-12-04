@@ -102,15 +102,10 @@ export function openGame(container, { seed, onFrame = () => {} }) {
       assert.equal(raceGroups(scene).length, 1, 'una sola escena de carrera');
       resources = trackDisposals(resourcesOf(raceGroups(scene)[0]));
       assert.ok(resources.size > 0 && noneDisposed(resources));
-      // Como en game.js: el minimapa de la contrarreloj llega después y en ese modo no se muestra.
-      if (session.race.mode === GameMode.CIRCUITO) {
-        minimapLayout = buildMinimapLayout(session.race, CONFIG.ui.minimap);
-        minimap.setLayout(minimapLayout);
-        minimap.show();
-      } else {
-        minimapLayout = null;
-        minimap.hide();
-      }
+      // Como en game.js: el minimapa, en los dos modos.
+      minimapLayout = buildMinimapLayout(session.race, CONFIG.ui.minimap);
+      minimap.setLayout(minimapLayout);
+      minimap.show();
       keyboard.setEnabled(true);
       hud.show();
     } else {

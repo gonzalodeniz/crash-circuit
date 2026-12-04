@@ -30,16 +30,30 @@ export function fakeElement(tagName = 'div') {
     children: [],
     textContent: '',
     className: '',
+    attributes: {},
     style: { setProperty() {} },
+    parent: null,
     append(...nodes) {
+      for (const node of nodes) node.parent = this;
       this.children.push(...nodes);
     },
     replaceChildren(...nodes) {
+      for (const node of nodes) node.parent = this;
       this.children = nodes;
     },
-    setAttribute() {},
+    /** Guarda el atributo; `class` (la clase de los elementos SVG) se refleja en `className`, como en el navegador. */
+    setAttribute(name, value) {
+      this.attributes[name] = String(value);
+      if (name === 'class') this.className = String(value);
+    },
     focus() {},
-    remove() {},
+    /** Sale del árbol, como en el navegador (no hace nada si no estaba en él). */
+    remove() {
+      if (!this.parent) return;
+      const index = this.parent.children.indexOf(this);
+      if (index >= 0) this.parent.children.splice(index, 1);
+      this.parent = null;
+    },
   };
 }
 

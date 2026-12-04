@@ -7,7 +7,7 @@ import { CONFIG } from '../src/config/config.js';
 import { carModels } from '../src/logic/carModels.js';
 import { DEFAULT_GAME_MODE, GAME_MODES, GameMode, requireGameMode } from '../src/logic/gameMode.js';
 import { GameState, GameStateMachine } from '../src/logic/gameState.js';
-import { groundSpeed, raceHudTexts, timeTrialHudTexts } from '../src/logic/hudData.js';
+import { buildTimeTrialHudData, groundSpeed, raceHudTexts, timeTrialHudTexts } from '../src/logic/hudData.js';
 import { ParticipantStatus } from '../src/logic/race.js';
 import { ClockPhase } from '../src/logic/raceClock.js';
 import { RaceSession, SelectionStep } from '../src/logic/raceSession.js';
@@ -233,7 +233,7 @@ test('ambos modos usan los mismos estados del juego: parrilla, cuenta atrás «3
   assert.equal(machine.state, GameState.CUENTA_ATRAS);
   const signals = new Set();
   while (machine.state === GameState.CUENTA_ATRAS) {
-    signals.add(timeTrialHudTexts(trial, CONFIG.race.countdown, CONFIG.ui.hud).signal);
+    signals.add(raceHudTexts(trial, CONFIG).signal);
     session.step(DT, { player: GAS });
     if (machine.state === GameState.CUENTA_ATRAS) {
       assert.deepEqual({ x: trial.player.x, z: trial.player.z }, start, 'quieto hasta la salida');
@@ -241,7 +241,7 @@ test('ambos modos usan los mismos estados del juego: parrilla, cuenta atrás «3
     }
   }
   assert.deepEqual([...signals], ['3', '2', '1']);
-  assert.equal(timeTrialHudTexts(trial, CONFIG.race.countdown, CONFIG.ui.hud).signal, CONFIG.ui.hud.goLabel);
+  assert.equal(raceHudTexts(trial, CONFIG).signal, CONFIG.ui.hud.goLabel);
   assert.equal(trial.player.status, ParticipantStatus.EN_CARRERA);
   for (let i = 0; i < 30; i++) session.step(DT, { player: GAS });
   assert.ok(Math.hypot(trial.player.x - start.x, trial.player.z - start.z) > 1, 'tras la salida, avanza');
@@ -250,13 +250,13 @@ test('ambos modos usan los mismos estados del juego: parrilla, cuenta atrás «3
   for (const state of states) assert.ok(Object.values(GameState).includes(state));
 });
 
-test('el HUD de la contrarreloj muestra la señal de salida y la velocidad, sin posición, puntos ni vueltas', () => {
+test('el HUD de la contrarreloj muestra la señal de salida y la velocidad, sin posición, diferencia ni vueltas', () => {
   const trial = runningTrial();
   trial.player.speed = 20;
   const texts = raceHudTexts(trial, CONFIG);
-  assert.deepEqual(texts, timeTrialHudTexts(trial, CONFIG.race.countdown, CONFIG.ui.hud));
+  assert.deepEqual(texts, timeTrialHudTexts(buildTimeTrialHudData(trial, CONFIG), CONFIG.ui.hud));
   assert.equal(texts.speed, `${Math.round(groundSpeed(trial.player) * CONFIG.ui.hud.speed.factor)} ${CONFIG.ui.hud.speed.unit}`);
-  for (const key of ['position', 'points', 'gap', 'lap', 'time']) assert.equal(texts[key], '', key);
+  for (const key of ['position', 'gap', 'lap']) assert.equal(texts[key], '', key);
   // En Circuito sigue siendo el HUD de siempre.
   const race = createRaceFromSetup(CONFIG, defaultRaceSetup(CONFIG), createSeededRandom(1));
   assert.match(raceHudTexts(race, CONFIG).position, /\/10$/);

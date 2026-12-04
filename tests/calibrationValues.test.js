@@ -49,6 +49,7 @@ const REQUIRED_PATHS = [
   'timeTrial.initialTime', // tiempo inicial por ruta (E9, propuesta)
   'timeTrial.checkpointBonus', // bonificación por checkpoint por ruta (E9, propuesta)
   'timeTrial.maxRemainingTime', // tope del tiempo restante (E9, propuesta)
+  'timeTrial.lowTimeThreshold', // umbral del aviso de poco tiempo (E9, propuesta)
 ];
 
 function valueAt(path) {
@@ -82,6 +83,7 @@ test('la configuración mantiene las propuestas de la sección 4 de los requisit
   assert.deepEqual(CONFIG.timeTrial.initialTime, { bahia: 75, pinar: 65, acantilado: 60, cumbre: 55 });
   assert.deepEqual(CONFIG.timeTrial.checkpointBonus, { bahia: 30, pinar: 25, acantilado: 20, cumbre: 18 });
   assert.equal(CONFIG.timeTrial.maxRemainingTime, 99);
+  assert.equal(CONFIG.timeTrial.lowTimeThreshold, 10);
 });
 
 test('los rótulos provisionales son los de la configuración: nueve pilotos, cuatro coches y cuatro circuitos', () => {
@@ -145,6 +147,7 @@ const NAMED_PATHS = [
   'respawn.protectionDuration', 'performance.targetFps', 'performance.logicBudgetShare',
   'leaderGap.smoothingTime', 'estimation.smoothingTime', 'estimation.minPace', 'estimation.maxPace',
   'estimation.minRemainingTime', 'timeTrial.sectionCount', 'timeTrial.maxRemainingTime',
+  'timeTrial.lowTimeThreshold',
 ];
 
 /** Las formas que no pueden aparecer en el código del juego, con un nombre legible cada una. */

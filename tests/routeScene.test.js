@@ -20,8 +20,8 @@ for (const { id } of CONFIG.timeTrial.routes) {
     const { track } = trial;
     sceneRenderer.buildRace(trial);
     const [group] = raceGroups(scene);
-    // Suelo, borde, calzada, meta, puertas y escenario, el coche del jugador y los efectos de destrucción.
-    assert.equal(group.children.length, 6 + 1 + 1);
+    // Suelo, borde, calzada, meta, puertas y escenario, el tráfico, el coche del jugador y los efectos de destrucción.
+    assert.equal(group.children.length, 6 + 1 + 1 + 1);
 
     // La calzada y su borde no se cierran: un tramo menos que puntos, sin volver al principio.
     const ribbons = group.children.filter((child) => child.geometry?.index && child.geometry.attributes.position.count === track.points.length * 2);

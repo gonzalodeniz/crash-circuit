@@ -29,11 +29,19 @@ const COUNTDOWN_STEPS = Math.ceil((CONFIG.race.countdown.steps * CONFIG.race.cou
 
 function createSession() {
   const machine = new GameStateMachine();
-  const session = new RaceSession(machine, CONFIG, { random: createSeededRandom(7) });
+  // La fuente de azar (rivales y tráfico) se puede volver a sembrar para comparar con una partida recién creada.
+  let source = createSeededRandom(7);
+  const session = new RaceSession(machine, CONFIG, { random: () => source() });
   const states = [];
   machine.onChange((from, to) => states.push(to));
-  return { machine, session, states };
+  const reseed = (seed) => {
+    source = createSeededRandom(seed);
+  };
+  return { machine, session, states, reseed };
 }
+
+/** Una contrarreloj recién creada con la fuente de azar sembrada con `seed`, para compararla con la de la sesión. */
+const freshTrial = (setup, seed) => createRaceFromSetup(CONFIG, setup, createSeededRandom(seed));
 
 /** Recorre la selección de una contrarreloj: modo, coche, ruta y resumen. */
 function startTimeTrial({ machine, session }, { carModelId, routeId } = TRIAL) {
@@ -204,7 +212,7 @@ test('la partida usa exactamente la configuración confirmada: el coche y la rut
   assert.equal(trial.totalLaps, undefined, 'sin vueltas');
   assert.equal(trial.standings, undefined, 'sin clasificación');
   assert.deepEqual([trial.player.x, trial.player.z, trial.player.heading], [trial.track.start.x, trial.track.start.z, trial.track.start.heading]);
-  assert.deepStrictEqual(trial, createRaceFromSetup(CONFIG, TRIAL));
+  assert.deepStrictEqual(trial, freshTrial(TRIAL, 7));
 });
 
 test('las 16 combinaciones de coche y ruta se pueden iniciar, salir y avanzar por la ruta (RF-062)', () => {
@@ -392,8 +400,9 @@ test('se cambia de modo sin recargar y sin arrastrar nada de la partida anterior
   toGo(ctx);
   session.pause();
   session.abandon();
+  ctx.reseed(11);
   startTimeTrial(ctx, { carModelId: 'bruma', routeId: 'pinar' });
-  assert.deepStrictEqual(session.race, createRaceFromSetup(CONFIG, { mode: GameMode.CONTRARRELOJ, carModelId: 'bruma', routeId: 'pinar' }));
+  assert.deepStrictEqual(session.race, freshTrial({ mode: GameMode.CONTRARRELOJ, carModelId: 'bruma', routeId: 'pinar' }, 11));
 });
 
 test('reiniciar desde la pausa empieza la misma contrarreloj de nuevo, desde la salida', () => {
@@ -404,8 +413,9 @@ test('reiniciar desde la pausa empieza la misma contrarreloj de nuevo, desde la 
   for (let i = 0; i < 120; i++) session.step(DT, { player: GAS });
   const first = session.race;
   session.pause();
+  ctx.reseed(12);
   assert.equal(session.restart(), true);
   assert.equal(machine.state, GameState.PARRILLA);
   assert.notEqual(session.race, first);
-  assert.deepStrictEqual(session.race, createRaceFromSetup(CONFIG, TRIAL));
+  assert.deepStrictEqual(session.race, freshTrial(TRIAL, 12));
 });

@@ -233,6 +233,7 @@ export function startGame(webglRenderer) {
       hud.update(raceHudTexts(race, CONFIG));
       if (minimapLayout) minimap.update(minimapMarkers(race, minimapLayout.transform));
       for (const participant of race.participants) sceneRenderer.updateCar(participant);
+      if (race.traffic) sceneRenderer.updateTraffic(race.traffic); // el tráfico de una ruta (RF-068)
       sceneRenderer.setCamera(computeChaseCamera(race.player, CONFIG.render.chaseCamera));
     } else if (stateMachine.state === GameState.SELECCION) {
       sceneRenderer.spinCarPreview(dt);

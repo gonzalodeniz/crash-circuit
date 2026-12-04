@@ -147,6 +147,7 @@ export function openGame(container, { seed, onFrame = () => {} }) {
       hud.update(raceHudTexts(race, CONFIG));
       if (minimapLayout) minimap.update(minimapMarkers(race, minimapLayout.transform));
       for (const participant of race.participants) sceneRenderer.updateCar(participant);
+      if (race.traffic) sceneRenderer.updateTraffic(race.traffic);
       sceneRenderer.setCamera(computeChaseCamera(race.player, CONFIG.render.chaseCamera));
     } else if (machine.state === GameState.SELECCION) {
       sceneRenderer.spinCarPreview(DT);

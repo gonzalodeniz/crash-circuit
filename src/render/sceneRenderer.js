@@ -10,6 +10,7 @@ import {
   DirectionalLight,
   DodecahedronGeometry,
   Euler,
+  Fog,
   Group,
   InstancedMesh,
   Matrix4,
@@ -29,6 +30,7 @@ import { ParticipantStatus } from '../logic/race.js';
 import { createCarMesh } from './carMesh.js';
 import { createDamageVisuals } from './damageVisuals.js';
 import { createDestructionEffects } from './destructionEffects.js';
+import { createTrafficMeshes } from './trafficMeshes.js';
 
 export class SceneRenderer {
   #config;
@@ -42,6 +44,7 @@ export class SceneRenderer {
   #carMeshes = new Map();
   #carDamage = new Map();
   #destructionEffects = null;
+  #traffic = null; // mallas del tráfico de una ruta (`trafficMeshes.js`), o `null` en un circuito
   // Vista previa de la selección: plataforma fija y coche giratorio, con recursos aparte (RNF-04).
   #previewGroup = null;
   #previewDisposables = [];
@@ -98,10 +101,11 @@ export class SceneRenderer {
   /**
    * Crea la escena de la carrera: suelo, calzada, meta, límites, obstáculos, un coche por participante,
    * con su daño visual, y la reserva de los efectos de destrucción. En una ruta de contrarreloj (abierta) la
-   * calzada no se cierra y los checkpoints y la meta tienen un arco visible (RF-063).
+   * calzada no se cierra, los checkpoints y la meta tienen un arco visible (RF-063), hay niebla a lo lejos
+   * (`render.routeFog`) y se dibuja el tráfico (RF-068).
    * Si ya había una, la libera antes.
-   * @param {{track: object, scenery: object, participants: object[], car: {length: number, width: number}}} race
-   *   estado de la carrera (lógica)
+   * @param {{track: object, scenery: object, participants: object[], car: {length: number, width: number},
+   *   traffic?: object}} race estado de la carrera (lógica)
    */
   buildRace(race) {
     this.disposeRace();
@@ -120,8 +124,13 @@ export class SceneRenderer {
     this.#addRibbon(race.track, race.track.width + road.borderExtra * 2, layers.border, road.borderColor);
     this.#addRibbon(race.track, race.track.width, layers.road, road.color);
     const finishTexture = this.#addFinishLine(race.track);
-    if (isOpenTrack(race.track)) this.#addRouteGates(race.track, finishTexture);
+    if (isOpenTrack(race.track)) {
+      this.#addRouteGates(race.track, finishTexture);
+      const { near, far } = this.#config.routeFog;
+      this.#scene.fog = new Fog(this.#config.backgroundColor, near, far);
+    }
     this.#addScenery(race.scenery);
+    if (race.traffic) this.#addTraffic(race);
 
     this.#addDestructionEffects(race.car);
     for (const participant of race.participants) this.#addCar(participant, race);
@@ -145,6 +154,19 @@ export class SceneRenderer {
     });
     this.#raceDisposables.push(...this.#destructionEffects.disposables);
     this.#raceGroup.add(this.#destructionEffects.group);
+  }
+
+  // Tráfico de la ruta (RF-068): una reserva fija para `race.traffic.capacity` coches, liberada con la carrera.
+  #addTraffic(race) {
+    this.#traffic = createTrafficMeshes(race.car, this.#config, race.traffic.capacity);
+    this.#raceDisposables.push(...this.#traffic.disposables);
+    this.#raceGroup.add(this.#traffic.group);
+    this.updateTraffic(race.traffic);
+  }
+
+  /** Coloca los coches de tráfico donde los ha dejado la lógica (`race.traffic`). Sin tráfico no hace nada. */
+  updateTraffic(traffic) {
+    this.#traffic?.update(traffic.vehicles);
   }
 
   // Cinta plana siguiendo la línea central, con la anchura indicada y a la altura `y`. En un circuito se cierra
@@ -445,6 +467,8 @@ export class SceneRenderer {
     this.#carMeshes.clear();
     this.#carDamage.clear();
     this.#destructionEffects = null;
+    this.#traffic = null;
+    this.#scene.fog = null;
     this.#raceGroup = null;
   }
 

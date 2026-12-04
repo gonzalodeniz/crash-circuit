@@ -1,11 +1,16 @@
 // Pantalla de resultados (RF-054, RF-055, RF-056, RF-024, RF-027, RF-051). Solo interfaz: muestra los textos
 // que recibe (ganador, puesto y tiempo del jugador, desglose de sus puntos y clasificación de todos) y avisa
-// con `onRepeat`, `onNewRace` y `onMenu`; no decide nada de la competición.
+// con `onRepeat`, `onNewRace` y `onMenu`; no decide nada de la competición. En Contrarreloj (`showTimeTrial`,
+// RF-066, RF-067) muestra solo el estado final y el tiempo total, con los mismos botones.
 
 const LEGEND_LINES = 2; // «estimado» y «provisional»
 
 export class ResultsScreen {
   #root;
+  #texts;
+  #title;
+  #timeLabel;
+  #details;
   #banner;
   #winner;
   #position;
@@ -28,10 +33,12 @@ export class ResultsScreen {
     this.#root.id = 'results-screen';
     this.#root.className = 'results';
     this.#root.hidden = true;
+    this.#texts = resultsConfig;
 
     const title = document.createElement('h2');
     title.className = 'results__title';
     title.textContent = resultsConfig.title;
+    this.#title = title;
 
     // Aviso destacado: solo se ve si gana el jugador.
     this.#banner = document.createElement('div');
@@ -45,6 +52,7 @@ export class ResultsScreen {
     const timeLabel = document.createElement('div');
     timeLabel.className = 'results__label';
     timeLabel.textContent = resultsConfig.timeLabel;
+    this.#timeLabel = timeLabel;
 
     this.#time = document.createElement('div');
     this.#time.className = 'results__time';
@@ -78,6 +86,7 @@ export class ResultsScreen {
     const details = document.createElement('div');
     details.className = 'results__details';
     details.append(this.#createClassification(resultsConfig.classification), scoreSection);
+    this.#details = details;
 
     // Los <button> se activan con el ratón y con Intro/Espacio sin código extra; con Tab se pasa de uno a otro.
     const actions = document.createElement('div');
@@ -155,6 +164,10 @@ export class ResultsScreen {
    *   score: {rows: Array<{label: string, valueText: string}>, totalText: string}}} view
    */
   show(view) {
+    this.#setCircuitParts(true);
+    this.#title.textContent = this.#texts.title;
+    this.#timeLabel.textContent = this.#texts.timeLabel;
+    this.#banner.textContent = this.#texts.playerWinsMessage;
     this.#banner.hidden = !view.playerWon;
     this.#winner.value.textContent = `${view.winnerName} · ${view.winnerTime}`;
     this.#position.value.textContent = view.positionText;
@@ -178,6 +191,27 @@ export class ResultsScreen {
     );
     this.#root.hidden = false;
     this.#repeatButton.focus();
+  }
+
+  /**
+   * Muestra los resultados de una contrarreloj: el estado final destacado y el tiempo total, sin ganador, puesto,
+   * clasificación ni puntos (RF-066, RF-067). Da el foco a «Repetir».
+   * @param {{title: string, outcomeText: string, timeLabel: string, timeText: string}} view
+   */
+  showTimeTrial(view) {
+    this.#setCircuitParts(false);
+    this.#title.textContent = view.title;
+    this.#banner.textContent = view.outcomeText;
+    this.#banner.hidden = false;
+    this.#timeLabel.textContent = view.timeLabel;
+    this.#time.textContent = view.timeText;
+    this.#root.hidden = false;
+    this.#repeatButton.focus();
+  }
+
+  // Las líneas del ganador y del puesto, la clasificación y los puntos: solo en los resultados de un circuito.
+  #setCircuitParts(visible) {
+    for (const element of [this.#winner.line, this.#position.line, this.#details]) element.hidden = !visible;
   }
 
   hide() {

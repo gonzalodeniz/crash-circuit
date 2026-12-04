@@ -4,6 +4,7 @@ import { CONFIG } from './config/config.js';
 import { GameState, GameStateMachine } from './logic/gameState.js';
 import { raceHudTexts } from './logic/hudData.js';
 import { buildRaceResults, resultsTexts } from './logic/raceResults.js';
+import { buildTimeTrialResults, timeTrialResultsTexts } from './logic/timeTrialResults.js';
 import { RaceSession, SelectionStep } from './logic/raceSession.js';
 import { trackSummaries } from './logic/trackCatalog.js';
 import { routeSummaries } from './logic/routeCatalog.js';
@@ -198,7 +199,11 @@ export function startGame(webglRenderer) {
       hud.hide();
       minimap.hide();
       const { race } = session;
-      resultsScreen.show(resultsTexts(buildRaceResults(race), CONFIG.ui.results));
+      if (race.mode === GameMode.CONTRARRELOJ) {
+        resultsScreen.showTimeTrial(timeTrialResultsTexts(buildTimeTrialResults(race), CONFIG.ui.timeTrialResults));
+      } else {
+        resultsScreen.show(resultsTexts(buildRaceResults(race), CONFIG.ui.results));
+      }
     } else if (to === GameState.MENU || to === GameState.SELECCION) {
       // También al elegir otra carrera desde resultados (RF-058): se libera la escena de la anterior (RNF-04).
       keyboard.setEnabled(false);

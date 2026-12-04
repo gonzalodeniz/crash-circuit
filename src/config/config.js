@@ -94,6 +94,8 @@ export const CONFIG = deepFreeze({
     // de onda del oscilador y `fade`, lo que tarda en entrar y en salir (menos de la mitad de `duration`).
     countdown: { wave: 'square', frequency: 440, duration: 0.18, volume: 0.2, fade: 0.01 },
     go: { wave: 'square', frequency: 880, duration: 0.6, volume: 0.25, fade: 0.02 },
+    // Aviso de checkpoint válido en Contrarreloj (RF-065): un pitido agudo y corto, distinto de la cuenta atrás.
+    checkpoint: { wave: 'triangle', frequency: 1320, duration: 0.25, volume: 0.25, fade: 0.02 },
     // Motor del coche del jugador: cada rango va de parado (`idle`) a la velocidad máxima (`max`).
     engine: {
       wave: 'sawtooth',
@@ -414,6 +416,13 @@ export const CONFIG = deepFreeze({
         penaltyFormat: '-{points}',
       },
     },
+    // Resultados de la contrarreloj (RF-066, RF-067): el estado final y el tiempo total. Se muestran en la misma
+    // pantalla de resultados, con sus botones; la puntuación, la distancia y el desglose llegan después.
+    timeTrialResults: {
+      title: 'Contrarreloj terminada',
+      outcomeLabels: { ROUTE_COMPLETED: 'Ruta completada', TIME_UP: 'Tiempo agotado' },
+      timeLabel: 'Tiempo total',
+    },
     // Menú de pausa (RF-026).
     pause: {
       title: 'Pausa',
@@ -434,6 +443,9 @@ export const CONFIG = deepFreeze({
       speed: { unit: 'km/h', factor: 3.6, format: '{speed} {unit}' },
       // Diferencia con el líder (RF-048). Propuesta: en segundos con un decimal, con coma.
       gap: { format: 'Líder +{gap} s', decimals: 1, decimalSeparator: ',' },
+      // Aviso de checkpoint válido en Contrarreloj (RF-065): se muestra en el sitio de la señal de salida durante
+      // `duration` segundos de tiempo activo (la pausa no lo consume). `{bonus}` son los segundos sumados.
+      checkpointNotice: { format: 'Checkpoint +{bonus} s', duration: 1.5 },
     },
     // Minimapa (RF-049, RF-050, RNF-08): arriba a la derecha, con el circuito entero y los diez coches.
     // Valores iniciales (propuestas), pendientes de calibrar jugando; el pulido final es de E8.
@@ -634,6 +646,13 @@ export const CONFIG = deepFreeze({
     // Propuesta (sección 4 de los requisitos): tramos de cada ruta. La salida y la meta los limitan y entre ellos
     // hay `sectionCount - 1` checkpoints visibles, a igual distancia (RF-063).
     sectionCount: 5,
+    // Reloj de tiempo restante (RF-064…RF-067, RN-09, RN-11). Propuestas (sección 4 de los requisitos), por id de
+    // ruta: segundos con los que arranca el reloj tras la cuenta atrás (`initialTime`) y que suma el primer cruce
+    // válido de cada checkpoint (`checkpointBonus`; la meta no suma, termina la ruta). El tiempo restante nunca
+    // pasa de `maxRemainingTime` segundos: lo que sobra de una bonificación se pierde.
+    initialTime: { bahia: 75, pinar: 65, acantilado: 60, cumbre: 55 },
+    checkpointBonus: { bahia: 30, pinar: 25, acantilado: 20, cumbre: 18 },
+    maxRemainingTime: 99,
     // Valores comunes a todas las rutas: se combinan con cada entrada de `routes` (y con `tracks.common`, del que
     // se toman `obstacleTypes` y `minObstacleGap`).
     common: {

@@ -332,21 +332,23 @@ test('un coche destruido en la ruta reaparece sobre ella a los 3 s, sin avanzar 
   assert.ok(distance <= track.width / 2, 'sobre la calzada');
 });
 
-test('cruzar la meta no termina la partida todavía: se sigue en carrera y se puede abandonar (supuesto de la issue)', () => {
+test('cruzar la meta tras todos los checkpoints termina la partida una sola vez y abre los resultados (RF-067)', () => {
   const ctx = createSession();
   startTimeTrial(ctx, { carModelId: 'rayo', routeId: 'cumbre' });
-  const { machine, session } = ctx;
+  const { machine, session, states } = ctx;
   toGo(ctx);
   const trial = session.race;
   // Se lleva el coche por la ruta, puerta a puerta, hasta pasar la meta.
-  for (let d = trial.track.start.distance; d <= trial.track.finish.distance + 20; d += 1) {
+  let finishedSteps = 0;
+  for (let d = trial.track.start.distance; d <= trial.track.finish.distance + 20 && !trial.player.finished; d += 1) {
     placePlayer(trial, d, { speed: 1 });
-    const result = session.step(DT, { player: NONE });
-    assert.equal(result.playerFinished, false);
+    if (session.step(DT, { player: NONE }).playerFinished) finishedSteps += 1;
   }
   assert.equal(trial.player.progress.checkpointIndex, trial.track.checkpoints.length + 1, 'meta cruzada');
-  assert.equal(machine.state, GameState.EN_CARRERA);
-  assert.equal(trial.player.finished, false);
+  assert.equal(finishedSteps, 1);
+  assert.equal(machine.state, GameState.RESULTADOS);
+  assert.equal(states.filter((state) => state === GameState.RESULTADOS).length, 1);
+  assert.equal(trial.player.finished, true);
 });
 
 test('desde la pausa se puede abandonar la contrarreloj y volver al menú sin estado; la pausa congela la partida (RF-026)', () => {

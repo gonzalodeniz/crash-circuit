@@ -31,6 +31,7 @@ import { createSky, createWorld } from './arcadeWorld.js';
 import { createCarMesh } from './carMesh.js';
 import { createDamageVisuals } from './damageVisuals.js';
 import { createDestructionEffects } from './destructionEffects.js';
+import { createRoadMarks } from './roadMarks.js';
 import { createTrafficMeshes, trafficLook } from './trafficMeshes.js';
 import { skyDirection } from './worldLayout.js';
 
@@ -131,6 +132,10 @@ export class SceneRenderer {
     // Borde blanco (más ancho y ligeramente más bajo) y calzada encima.
     this.#addRibbon(race.track, race.track.width + road.borderExtra * 2, layers.border, road.borderColor);
     this.#addRibbon(race.track, race.track.width, layers.road, road.color);
+    // Bordillo y línea central, que pasan rápido bajo la cámara (RF-075).
+    const marks = createRoadMarks(race.track, this.#config);
+    this.#raceDisposables.push(...marks.disposables);
+    this.#raceGroup.add(marks.group);
     const finishTexture = this.#addFinishLine(race.track);
     if (isOpenTrack(race.track)) {
       this.#addRouteGates(race.track, finishTexture);
@@ -461,10 +466,17 @@ export class SceneRenderer {
     this.#previewSky = null;
   }
 
-  /** Coloca la cámara con la posición y el punto de mira calculados por la lógica; el cielo la acompaña. */
-  setCamera({ position, target }) {
+  /**
+   * Coloca la cámara con la posición y el punto de mira calculados por la lógica y, si se indica, el campo de visión
+   * (grados; en la carrera lo abre la velocidad, RF-075; si no, el de `render.camera`). El cielo la acompaña.
+   */
+  setCamera({ position, target, fov = this.#config.camera.fov }) {
     this.#camera.position.set(...position);
     this.#camera.lookAt(...target);
+    if (this.#camera.fov !== fov) {
+      this.#camera.fov = fov;
+      this.#camera.updateProjectionMatrix();
+    }
     this.#raceSky?.follow(position);
     this.#previewSky?.follow(position);
   }

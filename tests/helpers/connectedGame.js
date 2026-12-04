@@ -16,6 +16,7 @@ import { buildTimeTrialResults, timeTrialResultsTexts } from '../../src/logic/ti
 import { RaceSession, SelectionStep } from '../../src/logic/raceSession.js';
 import { createRaceFromSetup } from '../../src/logic/raceSetup.js';
 import { RaceSoundCues } from '../../src/logic/raceSoundCues.js';
+import { createSpeedFeel } from '../../src/render/speedFeel.js';
 import { createSeededRandom } from '../../src/logic/random.js';
 import { KeyboardInput } from '../../src/ui/keyboardInput.js';
 import { MainMenu } from '../../src/ui/mainMenu.js';
@@ -50,6 +51,7 @@ export function openGame(container, { seed, onFrame = () => {} }) {
   const cues = new RaceSoundCues(CONFIG);
   const harness = createHarness();
   const { sceneRenderer, scene } = harness;
+  const speedFeel = createSpeedFeel(CONFIG.render.speedFeel, CONFIG.carPerformance.maxSpeed);
   const keyboard = new KeyboardInput(CONFIG.controls, { onPause: () => session.togglePause() });
   const hud = new RaceHud(container);
   const minimap = new RaceMinimap(container, CONFIG.ui.minimap);
@@ -99,6 +101,7 @@ export function openGame(container, { seed, onFrame = () => {} }) {
     if (to === GameState.PARRILLA) {
       sceneRenderer.disposePreview();
       sceneRenderer.buildRace(session.race);
+      speedFeel.reset();
       assert.equal(raceGroups(scene).length, 1, 'una sola escena de carrera');
       resources = trackDisposals(resourcesOf(raceGroups(scene)[0]));
       assert.ok(resources.size > 0 && noneDisposed(resources));
@@ -148,7 +151,8 @@ export function openGame(container, { seed, onFrame = () => {} }) {
       if (minimapLayout) minimap.update(minimapMarkers(race, minimapLayout.transform));
       for (const participant of race.participants) sceneRenderer.updateCar(participant);
       if (race.traffic) sceneRenderer.updateTraffic(race.traffic);
-      sceneRenderer.setCamera(computeChaseCamera(race.player, CONFIG.render.chaseCamera));
+      const cameraDt = machine.state === GameState.PAUSA ? 0 : DT;
+      sceneRenderer.setCamera(speedFeel.frame(computeChaseCamera(race.player, CONFIG.render.chaseCamera), race.player, cameraDt));
     } else if (machine.state === GameState.SELECCION) {
       sceneRenderer.spinCarPreview(DT);
     }
@@ -260,6 +264,8 @@ export function openGame(container, { seed, onFrame = () => {} }) {
     session,
     context,
     scene,
+    camera: () => harness.log.camera,
+    speedFeel,
     click,
     pressPause,
     step,

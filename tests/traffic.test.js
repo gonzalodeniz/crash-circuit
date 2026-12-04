@@ -125,8 +125,10 @@ test('la zona oculta cubre la niebla de las rutas y el campo de visión de la c�
   // horizontal ya no se ve nada.
   const pitch = Math.atan2(chaseCamera.height - chaseCamera.lookHeight, chaseCamera.distance + chaseCamera.lookAhead);
   assert.ok(TRAFFIC.hidden.depth >= routeFog.far / Math.cos(pitch));
-  // Ángulo horizontal más abierto que ve la cámara sobre el suelo, en la esquina inferior de la pantalla más ancha.
-  const halfVertical = (camera.fov * Math.PI) / 360;
+  // Ángulo horizontal más abierto que ve la cámara sobre el suelo, en la esquina inferior de la pantalla más ancha,
+  // con el campo de visión más abierto: el de la velocidad máxima (RF-075, #162).
+  const widestFov = Math.max(camera.fov, CONFIG.render.speedFeel.fov.max);
+  const halfVertical = (widestFov * Math.PI) / 360;
   const halfHorizontal = Math.tan(halfVertical) * WIDEST_ASPECT;
   const forward = Math.cos(pitch) - Math.tan(halfVertical) * Math.sin(pitch);
   assert.ok(TRAFFIC.hidden.angle >= Math.atan2(halfHorizontal, forward));

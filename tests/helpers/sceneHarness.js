@@ -61,8 +61,9 @@ export function createHarness({ renderConfig = CONFIG.render } = {}) {
   const renderer = {
     setPixelRatio() {},
     setSize() {},
-    render(renderedScene) {
+    render(renderedScene, camera) {
       scene = renderedScene;
+      log.camera = camera; // la cámara del último dibujo (posición, punto de mira y campo de visión)
       memory.upload(renderedScene);
     },
     dispose() { log.renderDisposed++; },

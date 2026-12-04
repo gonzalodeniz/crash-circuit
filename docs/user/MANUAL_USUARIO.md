@@ -110,7 +110,7 @@ En modo Circuito puedes jugar cualquiera de las 64 combinaciones de 4 coches, 4 
 
 ## Modo Contrarreloj
 
-El modo Contrarreloj está en desarrollo. Ya tiene reloj y final, pero todavía no hay tráfico ni puntos, y el tiempo que te queda aún no se ve en pantalla.
+El modo Contrarreloj está en desarrollo. Ya tiene reloj, final, marcadores en pantalla y minimapa, pero todavía no hay tráfico ni puntos.
 
 - Corres solo: no hay rivales ni posiciones.
 - Cada ruta es abierta: la salida y la meta están en sitios distintos. No se dan vueltas.
@@ -118,7 +118,7 @@ El modo Contrarreloj está en desarrollo. Ya tiene reloj y final, pero todavía 
 - Antes de salir hay la misma cuenta atrás 3, 2, 1 que en los circuitos (ver «Salida y cronómetro»). Durante la cuenta atrás el coche no se mueve.
 - Se conduce igual que en los circuitos (ver «Controles»). Salirte de la calzada te frena (ver «Salirse de la calzada»), y el muro exterior y los obstáculos son sólidos (ver «Muro y obstáculos»). Un golpe fuerte destruye tu coche, que reaparece en la carretera a los 3 segundos (ver «Coche destruido»).
 - Tienes que llegar a la meta antes de que se acabe el tiempo (ver «Reloj de la contrarreloj»).
-- En pantalla ves la cuenta atrás, la velocidad y un aviso cada vez que ganas tiempo en un punto de control. No hay minimapa.
+- En pantalla ves el tiempo que te queda, el tramo en el que vas, el tiempo total, tus puntos, la velocidad y un minimapa de la ruta (ver «Información en pantalla en contrarreloj»).
 - Puedes pausar con Esc o P (ver «Pausa»). «Reiniciar» te devuelve a la salida con una nueva cuenta atrás y el reloj lleno de nuevo, y «Abandonar» te lleva al menú.
 
 ### Reloj de la contrarreloj
@@ -141,7 +141,37 @@ Cuando termina la cuenta atrás, empiezas con un tiempo que depende de la ruta. 
 - Nunca puedes tener más de 99 segundos. Si el tiempo extra te haría pasar de ahí, lo que sobra se pierde.
 - La meta no da tiempo extra: termina la ruta.
 
-Por ahora el tiempo que te queda no se ve en pantalla mientras conduces. Llegará en una próxima actualización. Los tiempos de cada ruta, el tiempo extra y el máximo de 99 segundos son valores iniciales y pueden cambiar tras probar el juego.
+El tiempo que te queda se ve arriba en el centro mientras conduces (ver «Información en pantalla en contrarreloj»). Los tiempos de cada ruta, el tiempo extra y el máximo de 99 segundos son valores iniciales y pueden cambiar tras probar el juego.
+
+### Información en pantalla en contrarreloj
+
+Desde la cuenta atrás ves estos datos:
+
+| Dato | Dónde | Ejemplo |
+|---|---|---|
+| El tiempo que te queda (ver «Reloj de la contrarreloj») | Arriba en el centro, en grande | Tiempo 75,0 s |
+| Tus puntos | Arriba a la izquierda | Puntos 0 (provisional) |
+| El tramo en el que vas y el total de tramos | Debajo de los puntos | Tramo 1/5 |
+| El tiempo total desde la salida (ver «Fin de la contrarreloj») | Debajo del tramo | Total 00:12.34 |
+| La velocidad de tu coche | Abajo a la derecha | 120 km/h |
+
+- El tiempo que te queda es el dato más grande de la pantalla. Se muestra con una décima y nunca enseña más tiempo del que tienes de verdad.
+- Cuando quedan menos de 10 segundos, el tiempo se pone en rojo y late para avisarte. Si tu ordenador tiene activada la opción de reducir el movimiento, solo cambia el color.
+- El tramo empieza en «Tramo 1/5» y sube uno cada vez que un punto de control te da tiempo extra. Al cruzar el último punto de control pasa a «Tramo 5/5». Volver a cruzar un punto de control, cruzarlo marcha atrás o saltártelo no lo hace subir.
+- El tiempo total no cuenta la pausa, pero sí el tiempo con el coche destruido.
+- Por ahora los puntos marcan siempre 0: la puntuación de la contrarreloj llegará en una próxima actualización.
+- No hay posición, diferencia con el líder ni vueltas, porque corres solo.
+- El aviso «Checkpoint +30 s» sigue saliendo arriba, donde sale la cuenta atrás.
+
+**Minimapa de la ruta:** arriba a la derecha ves la ruta entera, de la salida a la meta, sin cortes.
+
+- Cada punto de control es una raya blanca que cruza la carretera.
+- La meta es una raya rosa, más gruesa.
+- Tu coche es el punto amarillo con borde oscuro. No hay más coches en el mapa.
+- El mapa no distingue los puntos de control que ya has cruzado de los que te faltan.
+- Por lo demás funciona como el de los circuitos (ver «Minimapa»).
+
+El aviso de los 10 segundos, los textos y los colores son valores iniciales y pueden cambiar tras probar el juego.
 
 ### Fin de la contrarreloj
 
@@ -394,7 +424,7 @@ Los tiempos de espera y de protección, la forma de elegir el sitio (incluida la
 
 ## Información en pantalla
 
-Durante la carrera, incluida la cuenta atrás, ves seis datos y el mapa del circuito (ver «Minimapa»):
+Durante la carrera, incluida la cuenta atrás, ves seis datos y el mapa del circuito (ver «Minimapa»). En Contrarreloj los datos son otros (ver «Información en pantalla en contrarreloj»).
 
 | Dato | Dónde | Ejemplo |
 |---|---|---|
@@ -495,6 +525,8 @@ Arriba a la derecha hay un mapa pequeño que flota sobre la escena. Muestra el c
 - No se dibujan la línea de meta, el muro ni los obstáculos.
 - Se ve desde la parrilla, durante la cuenta atrás y la carrera. Desaparece al salir los resultados.
 - Cambia de tamaño según la ventana. Se ha comprobado en 1280×720, 1366×768, 1440×900, 1920×1080, 2560×1440 y 2560×1080: siempre queda arriba a la derecha, con el circuito entero y sin tapar los datos. En ventanas más pequeñas que 1280×720 no está garantizado.
+
+En Contrarreloj el minimapa muestra la ruta, sus puntos de control y la meta, y solo tu coche (ver «Información en pantalla en contrarreloj»).
 
 El tamaño, los colores y la orientación pueden cambiar tras probar el juego.
 
@@ -639,6 +671,6 @@ El juego no guarda nada: si recargas la página, vuelves al menú y no queda nin
 
 Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto, la clasificación de los diez con sus puntos y el desglose de los tuyos, y la carrera se puede pausar, reiniciar o abandonar, desde los resultados puedes repetirla o elegir otra, y suenan la cuenta atrás, la salida, el motor y los derrapes de tu coche, los choques y las explosiones.
 
-El modo Contrarreloj ya tiene reloj, tiempo extra en cada punto de control y final al cruzar la meta o al acabarse el tiempo. Le faltan todavía ver en pantalla el tiempo que te queda y los tramos, el tráfico, el minimapa, los puntos y los resultados completos. También falta el nuevo estilo visual soleado. Llegarán en próximas actualizaciones de la entrega E9.
+El modo Contrarreloj ya tiene reloj, tiempo extra en cada punto de control, final al cruzar la meta o al acabarse el tiempo, y en pantalla el tiempo que te queda, el tramo, el tiempo total, la velocidad y el minimapa de la ruta. Le faltan todavía el tráfico, los puntos y los resultados completos. También falta el nuevo estilo visual soleado. Llegarán en próximas actualizaciones de la entrega E9.
 
 Para abrir el juego, mira el [README](../../README.md).

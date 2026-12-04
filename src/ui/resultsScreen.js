@@ -209,7 +209,7 @@ export class ResultsScreen {
     this.#repeatButton.focus();
   }
 
-  // Ganador, puesto, clasificación y puntos: solo en los resultados de un circuito.
+  // Las líneas del ganador y del puesto, la clasificación y los puntos: solo en los resultados de un circuito.
   #setCircuitParts(visible) {
     for (const element of [this.#winner.line, this.#position.line, this.#details]) element.hidden = !visible;
   }

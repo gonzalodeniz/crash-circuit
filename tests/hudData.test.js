@@ -47,6 +47,10 @@ test('antes de la salida: posición de parrilla, vuelta 1, tiempo cero y velocid
     time: '00:00.00',
     speed: `0 ${HUD.speed.unit}`,
     gap: HUD.gap.format.replace('{gap}', `0${HUD.gap.decimalSeparator}0`),
+    // Los datos de la contrarreloj no se ven en Circuito.
+    remaining: '',
+    lowTime: false,
+    section: '',
   });
 });
 

@@ -91,6 +91,7 @@ const cssColor = (name) => {
 // textos grandes de WCAG (24 px, o 18,66 px en negrita) admiten 3:1.
 const TEXT_PAIRS = [
   { what: 'HUD: datos y señal de salida', text: '--text', background: '--hud-bg' },
+  { what: 'HUD: tiempo restante con el aviso de poco tiempo', text: '--hud-warning-text', background: '--hud-warning-bg' },
   { what: 'menú principal: título', text: '--text', background: '--menu-overlay', large: true },
   { what: 'pausa: título', text: '--text', background: '--pause-overlay', large: true },
   { what: 'resultados: textos y clasificación', text: '--text', background: '--results-overlay' },
@@ -184,4 +185,23 @@ test('el minimapa distingue calzada y marcadores de su fondo y los marcadores de
   // El borde ocupa una parte visible del marcador: al menos una unidad del dibujo, y el del jugador destaca.
   assert.ok(rival.outlineWidth >= 1 && player.outlineWidth >= 1);
   assert.ok(player.radius > rival.radius && player.color !== rival.color);
+});
+
+test('en contrarreloj, los checkpoints y la meta del minimapa se distinguen del fondo y de la calzada (RNF-08, RF-071)', () => {
+  const { background, road, player, gates } = CONFIG.ui.minimap;
+  for (const kind of ['checkpoint', 'finish']) {
+    const { color, outlineColor, outlineWidth, width } = gates[kind];
+    for (const [what, foreground, back] of [
+      ['raya sobre el fondo', color, background],
+      ['borde de la raya sobre la calzada', outlineColor, road.color],
+    ]) {
+      const ratio = worstContrast(foreground, back);
+      assert.ok(ratio >= MIN_GRAPHIC, `minimapa, ${kind}, ${what}: ${ratio.toFixed(2)}:1, mínimo ${MIN_GRAPHIC}:1`);
+    }
+    assert.ok(outlineWidth >= 1 && width >= 1, `${kind}: raya y borde visibles`);
+    assert.notEqual(color, player.color, `${kind}: no se confunde con el jugador`);
+  }
+  // La meta se distingue de los checkpoints por color y grosor.
+  assert.notEqual(gates.finish.color, gates.checkpoint.color);
+  assert.ok(gates.finish.width > gates.checkpoint.width);
 });

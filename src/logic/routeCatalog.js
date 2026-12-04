@@ -1,6 +1,6 @@
 // Catálogo de rutas del modo Contrarreloj (RF-062, RF-063, RN-11). Lógica pura: no importa Three.js ni el DOM
 // (RNF-05). Las rutas solo difieren en el trazado y su entorno: la dificultad nunca sale del coche (RN-07, RN-11).
-import { buildRoute } from './track.js';
+import { buildRoute, routeSectionCount } from './track.js';
 
 /**
  * Rutas del catálogo, en el orden en que se muestran, con los valores comunes ya aplicados: los tipos de
@@ -38,7 +38,7 @@ export function routeSummary(config, id) {
     difficulty: definition.difficulty,
     width: definition.width,
     length: route.finish.distance - route.start.distance,
-    sections: route.checkpoints.length + 1,
+    sections: routeSectionCount(route),
   };
 }
 

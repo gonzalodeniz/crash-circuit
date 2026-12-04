@@ -182,15 +182,10 @@ export function startGame(webglRenderer) {
       sceneRenderer.disposePreview();
       resultsScreen.hide();
       sceneRenderer.buildRace(session.race);
-      // El minimapa de la contrarreloj (RF-071) llega después: en ese modo no se muestra.
-      if (session.race.mode === GameMode.CIRCUITO) {
-        minimapLayout = buildMinimapLayout(session.race, CONFIG.ui.minimap);
-        minimap.setLayout(minimapLayout);
-        minimap.show();
-      } else {
-        minimapLayout = null;
-        minimap.hide();
-      }
+      // El minimapa, en los dos modos: el circuito con los diez o la ruta con sus puertas y el jugador (RF-071).
+      minimapLayout = buildMinimapLayout(session.race, CONFIG.ui.minimap);
+      minimap.setLayout(minimapLayout);
+      minimap.show();
       lastTime = null;
       keyboard.setEnabled(true); // las flechas conducen y no actúan sobre el navegador (RF-010)
       hud.show();

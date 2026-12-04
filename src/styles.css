@@ -7,6 +7,8 @@
   --text: #fff;
   --text-shadow: rgba(0, 0, 0, 0.8);
   --hud-bg: rgba(0, 0, 0, 0.6); /* fondo de cada dato del HUD y de la señal de salida */
+  --hud-warning-text: #fff; /* tiempo restante con el aviso de poco tiempo (contrarreloj) */
+  --hud-warning-bg: #c1121f;
   --menu-overlay: rgba(0, 0, 0, 0.55);
   --pause-overlay: rgba(0, 0, 0, 0.55);
   --results-overlay: rgba(0, 0, 0, 0.75);
@@ -118,7 +120,7 @@ body {
 }
 
 /* HUD de la carrera: cuenta atrás, posición, puntos, diferencia con el líder, vuelta, cronómetro y
-   velocidad */
+   velocidad; en contrarreloj, tiempo restante, tramo y tiempo total */
 .hud {
   position: fixed;
   inset: 0;
@@ -169,6 +171,7 @@ body {
 .hud__position,
 .hud__points,
 .hud__gap,
+.hud__section,
 .hud__lap,
 .hud__timer,
 .hud__speed {
@@ -195,6 +198,49 @@ body {
   font-size: clamp(2rem, 5vmin, 3.8rem);
   font-weight: bold;
   font-variant-numeric: tabular-nums;
+}
+
+/* Tiempo restante de la contrarreloj (RF-070): el dato más destacado, arriba en el centro, entre el panel y el
+   minimapa, y más grande que la velocidad. En Circuito no tiene texto y no se ve. */
+.hud__remaining {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.2rem 1rem;
+  font-size: clamp(2.6rem, 7vmin, 5.2rem);
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: var(--hud-bg);
+  border-radius: 0.4rem;
+}
+
+.hud__remaining:empty {
+  display: none;
+}
+
+/* Aviso de poco tiempo: fondo rojo opaco y un latido, para notarlo sin apartar la vista de la carretera. */
+.hud__remaining--low {
+  color: var(--hud-warning-text);
+  background: var(--hud-warning-bg);
+  animation: hud-low-time 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes hud-low-time {
+  from {
+    transform: translateX(-50%) scale(1);
+  }
+  to {
+    transform: translateX(-50%) scale(1.12);
+  }
+}
+
+/* Quien pide menos movimiento ve el aviso solo por el color. */
+@media (prefers-reduced-motion: reduce) {
+  .hud__remaining--low {
+    animation: none;
+  }
 }
 
 /* Minimapa: flota sobre la escena en la esquina superior derecha; tamaño, posición y colores vienen de la

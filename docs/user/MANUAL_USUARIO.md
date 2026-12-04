@@ -162,6 +162,7 @@ Desde la cuenta atrás ves estos datos:
 - Los puntos empiezan en «Puntos 0». Suben con cada tramo completado y bajan cada vez que tu coche queda destruido. Llevan «(provisional)» porque la bonificación por el tiempo que te sobra solo se suma al final (ver «Puntos en contrarreloj»).
 - No hay posición, diferencia con el líder ni vueltas, porque corres solo.
 - El aviso «Checkpoint +30 s» sale arriba, justo debajo del tiempo que te queda, en el mismo sitio que la cuenta atrás. Queda en la parte alta de la pantalla, así que no tapa tu coche ni la carretera de delante, ni tampoco el tiempo que te queda, tus datos o el minimapa. Su tamaño se ajusta a la ventana para que se vea entero.
+- Todos estos datos y el minimapa cambian de tamaño con la ventana, igual que en modo Circuito (ver «Tamaño de los datos en pantalla»).
 
 **Minimapa de la ruta:** arriba a la derecha ves la ruta entera, de la salida a la meta, sin cortes.
 
@@ -454,7 +455,7 @@ En los dos modos, todas las pantallas tienen el mismo aspecto arcade retro: el m
 
 - **Títulos:** letra gruesa, inclinada y en mayúsculas, amarilla, con una sombra roja y otra oscura.
 - **Botones:** rojos con marco amarillo. El botón seleccionado, o con el ratón encima, se vuelve naranja con texto oscuro. En la selección, la opción elegida también es roja con marco amarillo.
-- **Datos en pantalla:** cada dato va en una placa de color índigo oscuro con una franja amarilla a la izquierda. Los números usan una letra en la que todas las cifras ocupan lo mismo, como en un marcador, así que no bailan al cambiar.
+- **Datos en pantalla:** cada dato va en una placa de color índigo oscuro con una franja amarilla a la izquierda. Los números usan una letra en la que todas las cifras ocupan lo mismo, como en un marcador, así que no bailan al cambiar. Las placas y el minimapa cambian de tamaño con la ventana (ver «Tamaño de los datos en pantalla»).
 - **Marcos:** la velocidad, el minimapa, el tiempo que te queda en Contrarreloj, la cuenta atrás, la clasificación y el resumen llevan un marco amarillo.
 - **Cuenta atrás y aviso de punto de control:** salen arriba, en el centro, en la parte alta de la pantalla, para no tapar tu coche ni la carretera (ver «Salida y cronómetro» y «Reloj de la contrarreloj»).
 
@@ -670,6 +671,20 @@ No se muestra la diferencia con los demás pilotos.
 
 La disposición, la unidad, el formato y el aspecto de estos datos, y la forma de calcular y suavizar la diferencia con el líder, pueden cambiar tras probar el juego.
 
+### Tamaño de los datos en pantalla
+
+En los dos modos, todos los datos en pantalla y el minimapa cambian de tamaño con la ventana, todos a la vez y en la misma proporción. Esto incluye la cuenta atrás y el aviso «Checkpoint +N s».
+
+- Si haces la ventana más pequeña, también durante la partida, los datos se hacen más pequeños. Si la haces más grande, crecen.
+- Desde una ventana de 720×405 los datos no se montan unos sobre otros ni sobre el minimapa, aunque marquen cifras largas (por ejemplo, «Pos 10/10», «Vuelta 10/10» o puntos negativos). Vale para pantallas panorámicas, 16:10, 4:3 y 5:4.
+- En ventanas más pequeñas que 720×405, los datos dejan de encoger y pueden montarse unos sobre otros.
+- En una pantalla muy ancha (por ejemplo, 2560×1080), los datos miden lo mismo que en una de 1920×1080: no crecen más de la cuenta.
+- En pantallas 4:3 y 5:4 (por ejemplo, 1280×1024 o 1024×768) los datos y el minimapa se ven algo más pequeños que en una panorámica del mismo alto.
+- El tamaño de letra que elijas en tu navegador y el zoom (Ctrl +) no agrandan los datos en pantalla. Sí afectan a los menús, la pausa y los resultados.
+- Lo que muestran no cambia: los mismos datos, textos y colores.
+
+Los tamaños pueden cambiar tras probar el juego.
+
 ## Minimapa
 
 Arriba a la derecha hay un mapa pequeño que flota sobre la escena. Muestra el circuito entero y dónde está cada uno de los diez coches.
@@ -682,7 +697,7 @@ Arriba a la derecha hay un mapa pequeño que flota sobre la escena. Muestra el c
 - Cuando varios coches van muy juntos, por ejemplo en la parrilla, los puntos se tapan entre sí y puede que no distingas los diez.
 - No se dibujan la línea de meta, el muro ni los obstáculos.
 - Se ve desde la parrilla, durante la cuenta atrás y la carrera. Desaparece al salir los resultados.
-- Cambia de tamaño según la ventana. Se ha comprobado en 1280×720, 1366×768, 1440×900, 1920×1080, 2560×1440 y 2560×1080: siempre queda arriba a la derecha, con el circuito entero y sin tapar los datos. En ventanas más pequeñas que 1280×720 no está garantizado.
+- Cambia de tamaño con la ventana, en la misma proporción que los datos en pantalla (ver «Tamaño de los datos en pantalla»). Siempre queda arriba a la derecha, con el circuito entero. Desde una ventana de 720×405 no tapa los datos ni ellos lo tapan a él; en ventanas más pequeñas no está garantizado.
 
 En Contrarreloj el minimapa muestra la ruta, sus puntos de control y la meta, y solo tu coche (ver «Información en pantalla en contrarreloj»).
 
@@ -769,7 +784,8 @@ Si la ventana es baja y no cabe todo, puedes desplazar la pantalla. Con los tama
 - Los textos de los datos de carrera, la pausa, los resultados y los botones tienen fondo oscuro y buen contraste, también cuando detrás hay zonas claras de la escena.
 - La cuenta atrás y «¡YA!» llevan su propio fondo oscuro, con marco amarillo. Si pausas durante «¡YA!», la señal se oculta mientras dura la pausa y vuelve al reanudar, si le quedaba tiempo.
 - El botón seleccionado, o con el ratón encima, es naranja con texto oscuro.
-- En pantallas de más de 1080 píxeles de alto (por ejemplo, 2560×1440), la letra crece para no quedar pequeña. En ventanas más bajas no cambia.
+- En los menús, la pausa y los resultados, la letra crece en pantallas de más de 1080 píxeles de alto (por ejemplo, 2560×1440) para no quedar pequeña. En ventanas más bajas no cambia.
+- Los datos que ves mientras conduces y el minimapa siguen otra regla: crecen y encogen con la ventana (ver «Tamaño de los datos en pantalla»).
 - Los colores y tamaños son iniciales y pueden cambiar tras probar el juego.
 
 ### Clasificación de los diez

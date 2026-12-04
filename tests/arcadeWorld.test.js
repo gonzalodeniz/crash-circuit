@@ -286,7 +286,7 @@ test('la vegetación no tapa la calzada a la cámara de seguimiento', () => {
 });
 
 test('el estilo sale de la configuración: el código del mundo no lleva colores ni texturas propias (RNF-11)', () => {
-  for (const file of ['arcadeWorld.js', 'worldLayout.js', 'routeLandscape.js', 'sceneRenderer.js']) {
+  for (const file of ['arcadeWorld.js', 'worldLayout.js', 'routeLandscape.js', 'roadMarks.js', 'speedFeel.js', 'sceneRenderer.js']) {
     const source = readFileSync(new URL(`../src/render/${file}`, import.meta.url), 'utf8');
     assert.doesNotMatch(source, /0x[0-9a-f]{3,8}\b/i, `${file} no lleva colores escritos`);
     assert.doesNotMatch(source, /TextureLoader|ImageLoader|GLTFLoader|\.(png|jpe?g|gif|webp|glb|gltf)\b/i, `${file} no carga ficheros`);

@@ -767,7 +767,7 @@ export const CONFIG = deepFreeze({
       // Un coche solo aparece o se retira fuera de la vista del jugador: a más de `depth` metros por delante de la
       // cámara (ocultos por la niebla de las rutas, `render.routeFog`) o a más de `angle` rad de su dirección (fuera
       // del campo de visión). `tests/traffic.test.js` comprueba que estos valores cubren la niebla y la cámara.
-      hidden: { depth: 480, angle: 1.22 },
+      hidden: { depth: 480, angle: 1.23 },
       maxVehicles: 24, // coches de tráfico como mucho a la vez, contando los restos de los destruidos (reserva fija del dibujo)
       // Choques (RF-069): los golpes leves y fuertes son los de `impact`, como en los circuitos. Un coche de tráfico
       // destruido queda como restos, que no son sólidos y se retiran cuando el jugador deja de verlos; el que lo

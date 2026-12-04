@@ -127,11 +127,17 @@ test('la zona oculta cubre la niebla de las rutas y el campo de visión de la c�
   assert.ok(TRAFFIC.hidden.depth >= routeFog.far / Math.cos(pitch));
   // Ángulo horizontal más abierto que ve la cámara sobre el suelo, en la esquina inferior de la pantalla más ancha,
   // con el campo de visión más abierto: el de la velocidad máxima (RF-075, #162).
-  const widestFov = Math.max(camera.fov, CONFIG.render.speedFeel.fov.max);
+  const { fov, shake } = CONFIG.render.speedFeel;
+  const widestFov = Math.max(camera.fov, fov.max);
   const halfVertical = (widestFov * Math.PI) / 360;
   const halfHorizontal = Math.tan(halfVertical) * WIDEST_ASPECT;
-  const forward = Math.cos(pitch) - Math.tan(halfVertical) * Math.sin(pitch);
-  assert.ok(TRAFFIC.hidden.angle >= Math.atan2(halfHorizontal, forward));
+  // A esa velocidad la cámara también vibra (#164): se desplaza como mucho `shake.side` de lado y `shake.up` en
+  // vertical sin mover el punto de mira, así que gira hacia un lado y se inclina un poco más. Se cuenta el peor caso.
+  const reach = chaseCamera.distance + chaseCamera.lookAhead; // distancia horizontal de la cámara al punto de mira
+  const shakeYaw = Math.atan2(shake.side, reach);
+  const shakenPitch = pitch + Math.atan2(shake.up, reach);
+  const forward = Math.cos(shakenPitch) - Math.tan(halfVertical) * Math.sin(shakenPitch);
+  assert.ok(TRAFFIC.hidden.angle >= Math.atan2(halfHorizontal, forward) + shakeYaw);
   assert.ok(TRAFFIC.hidden.angle < Math.PI, 'lo que está detrás queda oculto');
 });
 

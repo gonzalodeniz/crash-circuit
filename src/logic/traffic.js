@@ -3,8 +3,15 @@
 // El tráfico no es participante: no tiene nombre, no compite y no entra en el HUD, el minimapa, la clasificación
 // ni los resultados; vive en `trial.traffic`, fuera de `trial.participants`. Cada coche avanza por la ruta en el
 // mismo sentido que el jugador, por un carril de la calzada, a una velocidad de crucero al azar dentro de unos
-// límites, y de vez en cuando cambia de carril (variaciones acotadas de velocidad y carril, RF-068). En esta issue
-// no choca con nadie: las colisiones con el tráfico llegan después (RF-069).
+// límites, y de vez en cuando cambia de carril (variaciones acotadas de velocidad y carril, RF-068).
+//
+// Choques (RF-069, RN-12): el tráfico es sólido y choca con el coche del jugador con las reglas de los circuitos
+// (`carContacts.js`, `impact.js`). La contrarreloj mueve primero el tráfico (`moveTraffic`), resuelve los contactos
+// junto con el coche del jugador y aplica el resultado (`settleTraffic`): un golpe leve lo frena o lo desplaza, y
+// después vuelve poco a poco a su carril y a su crucero; un golpe fuerte lo destruye. Un coche destruido deja de
+// circular y queda como restos (`traffic.wrecks`) que no son sólidos, no se mueven y no cuentan para la densidad:
+// otro lo sustituye fuera de la vista y nunca junto al accidente (`wreckClearance`), y los restos se retiran en
+// cuanto el jugador deja de verlos. Golpear o destruir tráfico no da ni quita puntos (RN-10).
 //
 // Reglas:
 // - Nunca bloquea por completo la calzada (RN-12): los coches que van «a la par» (a menos de `passSpan` metros
@@ -18,8 +25,11 @@
 //
 // El azar es el de la partida, guardado como número en `traffic.seed`: la misma semilla repite el mismo tráfico.
 import { computeChaseCamera } from './chaseCamera.js';
+import { createWreck, stepWreck } from './destruction.js';
+import { ImpactSeverity, classifyImpact } from './impact.js';
+import { NEAREST_SEARCH_SPAN } from './progress.js';
 import { nextSeeded } from './random.js';
-import { forwardOf, pointAtDistance, rightOf } from './track.js';
+import { forwardOf, nearestOnCenterline, pointAtDistance, rightOf } from './track.js';
 
 /**
  * Desplazamiento lateral (m, positivo a la derecha) del centro de cada carril de una calzada: tantos carriles de
@@ -181,8 +191,9 @@ export function createTraffic(route, config, randomSource = Math.random) {
   const traffic = {
     density, // coches por kilómetro (RN-11)
     lanes: Object.freeze(trafficLanes(route.width, cfg.laneWidth)),
-    capacity: cfg.maxVehicles, // como mucho, a la vez
+    capacity: cfg.maxVehicles, // como mucho, a la vez, entre coches y restos (reserva fija del dibujo)
     vehicles: [],
+    wrecks: [], // restos de los coches destruidos (`{id, look, x, z, heading, along, wreck}`), hasta retirarlos
     nextId: 1,
     seed: Math.floor(randomSource() * 4294967296) >>> 0,
   };
@@ -206,6 +217,18 @@ export function createTraffic(route, config, randomSource = Math.random) {
   return traffic;
 }
 
+// Acerca el coche de lado al centro de su carril, `reach` metros como mucho.
+function returnToLane(vehicle, goal, reach, lateralSpeed) {
+  const direction = Math.sign(goal - vehicle.offset);
+  if (Math.abs(goal - vehicle.offset) <= reach) {
+    vehicle.offset = goal;
+    vehicle.lateralSpeed = 0;
+  } else {
+    vehicle.offset += direction * reach;
+    vehicle.lateralSpeed = direction * lateralSpeed;
+  }
+}
+
 /**
  * Cambios de carril: quien está cambiando se desplaza hacia el nuevo y, al llegar, elige otro crucero y cuándo
  * volverá a cambiar; a quien le toca, empieza si cabe y, si no, lo reintenta poco después.
@@ -225,6 +248,11 @@ function steerVehicles(traffic, dt, cfg) {
         vehicle.offset += direction * reach;
         vehicle.lateralSpeed = direction * laneChange.lateralSpeed;
       }
+      continue;
+    }
+    // Un golpe lo ha sacado del centro de su carril: vuelve a él sin cambiar de crucero.
+    if (vehicle.offset !== traffic.lanes[vehicle.lane]) {
+      returnToLane(vehicle, traffic.lanes[vehicle.lane], laneChange.lateralSpeed * dt, laneChange.lateralSpeed);
       continue;
     }
     vehicle.laneChangeIn -= dt;
@@ -257,7 +285,9 @@ function moveVehicles(traffic, dt, cfg, end) {
       if ((laneMask(leader) & mask) !== 0) to = Math.min(to, leader.along - cfg.minHeadway);
     }
     to = Math.max(to, from);
-    if (to > from && !passableAt(traffic, vehicle, to, cfg)) {
+    // Solo un golpe puede dejar coches a la par cerrando la calzada; entonces no se retiene a nadie, para que se
+    // separen.
+    if (to > from && !passableAt(traffic, vehicle, to, cfg) && passableAt(traffic, vehicle, from, cfg)) {
       // El sitio más adelantado que no cierra la calzada: justo detrás de alguno de los que ya han avanzado.
       const options = moved
         .map((leader) => leader.along - cfg.passSpan)
@@ -287,16 +317,30 @@ function retireVehicles(traffic, viewer, along, limits, config) {
   return retired;
 }
 
+/** Retira los restos de los coches destruidos que el jugador ya no ve (RN-12): nunca desaparecen a la vista. */
+function clearWrecks(traffic, viewer, limits, config) {
+  const cleared = [];
+  traffic.wrecks = traffic.wrecks.filter((wreck) => {
+    const hidden = isHiddenFrom(viewer, wreck, limits.radius, config);
+    if (hidden) cleared.push(wreck);
+    return !hidden;
+  });
+  return cleared;
+}
+
 /**
  * Repone los coches que faltan en la zona del jugador para la densidad de la ruta (sin pasar de esa cuenta entre
  * las dos partes): por delante si allí faltan y, si no, por detrás, en sitios al azar de esa parte; solo donde no
- * los ve, donde caben y sin cerrar la calzada. Prueba como mucho `spawnAttempts` sitios por paso.
+ * los ve, donde caben, sin cerrar la calzada y lejos de los restos de un accidente (`wreckClearance`): el coche
+ * destruido no vuelve en el sitio del accidente. Prueba como mucho `spawnAttempts` sitios por paso. Los restos no
+ * cuentan para la densidad, pero sí ocupan la reserva del dibujo.
  */
 function replenish(traffic, track, viewer, along, limits, config) {
   const cfg = config.timeTrial.traffic;
   const targets = trafficTargets(traffic.density, cfg.zone);
   const added = [];
-  for (let attempt = 0; attempt < cfg.spawnAttempts && traffic.vehicles.length < traffic.capacity; attempt++) {
+  const room = () => traffic.vehicles.length + traffic.wrecks.length < traffic.capacity;
+  for (let attempt = 0; attempt < cfg.spawnAttempts && room(); attempt++) {
     const ahead = traffic.vehicles.filter((v) => v.along >= along && v.along <= along + cfg.zone.ahead).length;
     const behind = traffic.vehicles.filter((v) => v.along < along && v.along >= along - cfg.zone.behind).length;
     if (ahead + behind >= targets.ahead + targets.behind) break;
@@ -305,6 +349,7 @@ function replenish(traffic, track, viewer, along, limits, config) {
       : along - random(traffic) * cfg.zone.behind;
     const vehicle = createVehicle(traffic, spot, cfg);
     if (spot < limits.start || spot > limits.end) continue;
+    if (traffic.wrecks.some((wreck) => Math.abs(wreck.along - spot) < cfg.wreckClearance)) continue;
     placeVehicle(vehicle, track, cfg);
     if (isHiddenFrom(viewer, vehicle, limits.radius, config) && fits(traffic, vehicle, null, cfg)) {
       addVehicle(traffic, vehicle);
@@ -314,27 +359,130 @@ function replenish(traffic, track, viewer, along, limits, config) {
   return added;
 }
 
+// Límites de la ruta para el tráfico y radio de un coche entero.
+function trafficLimits(track, config) {
+  const { car } = config.race;
+  return {
+    start: car.length,
+    end: track.length - config.timeTrial.traffic.endMargin,
+    radius: Math.hypot(car.length, car.width) / 2,
+  };
+}
+
 /**
- * Avanza el tráfico `dt` segundos de tiempo activo; lo modifica en el sitio. Con `dt` cero (cuenta atrás) no hace
- * nada, y en la pausa no se llama.
+ * Estado de un coche de tráfico para los choques (`carContacts.js`), con la forma del de un participante: no
+ * desliza ni está protegido.
+ */
+function contactState({ x, z, heading, speed }) {
+  return { x, z, heading, speed, slideX: 0, slideZ: 0, impactSpeed: 0, protection: null };
+}
+
+/**
+ * Primera mitad de un paso del tráfico: el efecto de los restos, cambios de carril, avance por la ruta y colocación
+ * sobre ella. Modifica el tráfico en el sitio. Con `dt` cero (cuenta atrás) no hace nada, y en la pausa no se llama.
+ * @param {ReturnType<typeof createTraffic>} traffic
+ * @param {object} track ruta
+ * @param {number} dt segundos de tiempo activo
+ * @param {object} config CONFIG
+ * @returns {Array<{vehicle: object, previous: object, next: object}>} por cada coche, su estado para los choques
+ *   antes y después de moverse (véase `resolveCarContacts`); `settleTraffic` aplica cómo terminan
+ */
+export function moveTraffic(traffic, track, dt, config) {
+  if (!(dt > 0)) return [];
+  const cfg = config.timeTrial.traffic;
+  // Como el bloqueo de un participante: los restos de un coche destruido en este paso empiezan a contar en el siguiente.
+  for (const wreck of traffic.wrecks) wreck.wreck = stepWreck(wreck.wreck, dt);
+  const previous = traffic.vehicles.map(contactState);
+  steerVehicles(traffic, dt, cfg);
+  moveVehicles(traffic, dt, cfg, trafficLimits(track, config).end);
+  for (const vehicle of traffic.vehicles) placeVehicle(vehicle, track, cfg);
+  return traffic.vehicles.map((vehicle, index) => ({ vehicle, previous: previous[index], next: contactState(vehicle) }));
+}
+
+/**
+ * Deja a un coche golpeado donde lo ha dejado el choque y lo vuelve a situar en la ruta: distancia por la ruta,
+ * desplazamiento lateral (si no es el de su carril, vuelve a él poco a poco) y velocidad hacia delante por la ruta
+ * (sin marcha atrás; luego recupera su crucero con `acceleration`).
+ */
+function relocate(vehicle, track, state) {
+  const { along } = nearestOnCenterline(track, state.x, state.z, { along: vehicle.along, span: NEAREST_SEARCH_SPAN });
+  const center = pointAtDistance(track, along);
+  const right = rightOf(center.heading);
+  const forward = forwardOf(center.heading);
+  const facing = forwardOf(state.heading);
+  const velocityX = facing.x * state.speed + state.slideX;
+  const velocityZ = facing.z * state.speed + state.slideZ;
+  Object.assign(vehicle, {
+    x: state.x,
+    z: state.z,
+    heading: state.heading,
+    along,
+    offset: (state.x - center.x) * right.x + (state.z - center.z) * right.z,
+    speed: Math.max(0, velocityX * forward.x + velocityZ * forward.z),
+  });
+}
+
+/**
+ * Segunda mitad del paso: aplica a cada coche de tráfico cómo ha terminado tras los choques del paso (RF-069,
+ * RN-12), con la misma regla que a los participantes (`impact.js`): sin golpe sigue igual; con un golpe leve se
+ * queda donde lo ha dejado el choque y con la velocidad que le queda; con uno fuerte se destruye y pasa a
+ * `traffic.wrecks`, parado donde ha chocado, con el bloqueo de `destruction` para su efecto de destrucción.
+ * @param {ReturnType<typeof createTraffic>} traffic
+ * @param {object} track ruta
+ * @param {ReturnType<typeof moveTraffic>} moves los movimientos del paso
+ * @param {object[]} states estado final de cada coche tras los choques, en el mismo orden
+ * @param {object} config CONFIG (`impact` y `destruction`)
+ * @returns {Array<{id: string, speed: number, severity: string, destroyed: boolean, x: number, z: number}>} los
+ *   golpes que ha recibido el tráfico (para el sonido); no dan ni quitan puntos (RN-10)
+ */
+export function settleTraffic(traffic, track, moves, states, config) {
+  const hits = [];
+  const destroyed = new Set();
+  moves.forEach(({ vehicle, next }, index) => {
+    const state = states[index];
+    if (state === next) return;
+    const severity = classifyImpact(state.impactSpeed, config.impact);
+    relocate(vehicle, track, state);
+    if (severity === null) return;
+    const strong = severity === ImpactSeverity.STRONG;
+    hits.push(Object.freeze({ id: `traffic-${vehicle.id}`, speed: state.impactSpeed, severity, destroyed: strong, x: state.x, z: state.z }));
+    if (strong) destroyed.add(vehicle);
+  });
+  if (destroyed.size === 0) return hits;
+  traffic.vehicles = traffic.vehicles.filter((vehicle) => !destroyed.has(vehicle));
+  for (const { id, look, x, z, heading, along } of destroyed) {
+    traffic.wrecks.push({ id, look, x, z, heading, along, wreck: createWreck(config.destruction) });
+  }
+  return hits;
+}
+
+/**
+ * Última parte del paso, con el jugador ya en su sitio: retira los coches y los restos que tocan (fuera de su
+ * vista) y repone los que faltan.
+ * @returns {{added: object[], retired: object[], cleared: object[]}} los coches que aparecen, los que se retiran y
+ *   los restos que se retiran en este paso, donde estaban al hacerlo (los usan las pruebas)
+ */
+export function refreshTraffic(traffic, track, viewer, dt, config) {
+  if (!(dt > 0)) return { added: [], retired: [], cleared: [] };
+  const limits = trafficLimits(track, config);
+  const along = viewer.progress.lapPosition;
+  const retired = retireVehicles(traffic, viewer, along, limits, config);
+  const cleared = clearWrecks(traffic, viewer, limits, config);
+  const added = replenish(traffic, track, viewer, along, limits, config);
+  return { added, retired, cleared };
+}
+
+/**
+ * Avanza el tráfico `dt` segundos de tiempo activo sin nada con lo que chocar (`moveTraffic` y `refreshTraffic`);
+ * lo modifica en el sitio. Con `dt` cero (cuenta atrás) no hace nada, y en la pausa no se llama.
  * @param {ReturnType<typeof createTraffic>} traffic
  * @param {object} track ruta
  * @param {{x: number, z: number, heading: number, progress: {lapPosition: number}}} viewer coche del jugador
  * @param {number} dt segundos
  * @param {object} config CONFIG
- * @returns {{added: object[], retired: object[]}} los coches que aparecen y los que se retiran en este paso, donde
- *   estaban al hacerlo (los usan las pruebas)
+ * @returns {ReturnType<typeof refreshTraffic>}
  */
 export function stepTraffic(traffic, track, viewer, dt, config) {
-  if (!(dt > 0)) return { added: [], retired: [] };
-  const cfg = config.timeTrial.traffic;
-  const { car } = config.race;
-  const limits = { start: car.length, end: track.length - cfg.endMargin, radius: Math.hypot(car.length, car.width) / 2 };
-  steerVehicles(traffic, dt, cfg);
-  moveVehicles(traffic, dt, cfg, limits.end);
-  for (const vehicle of traffic.vehicles) placeVehicle(vehicle, track, cfg);
-  const along = viewer.progress.lapPosition;
-  const retired = retireVehicles(traffic, viewer, along, limits, config);
-  const added = replenish(traffic, track, viewer, along, limits, config);
-  return { added, retired };
+  moveTraffic(traffic, track, dt, config);
+  return refreshTraffic(traffic, track, viewer, dt, config);
 }

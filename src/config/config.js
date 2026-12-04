@@ -703,7 +703,11 @@ export const CONFIG = deepFreeze({
       // cámara (ocultos por la niebla de las rutas, `render.routeFog`) o a más de `angle` rad de su dirección (fuera
       // del campo de visión). `tests/traffic.test.js` comprueba que estos valores cubren la niebla y la cámara.
       hidden: { depth: 480, angle: 1.22 },
-      maxVehicles: 24, // coches de tráfico como mucho a la vez (reserva fija del dibujo)
+      maxVehicles: 24, // coches de tráfico como mucho a la vez, contando los restos de los destruidos (reserva fija del dibujo)
+      // Choques (RF-069): los golpes leves y fuertes son los de `impact`, como en los circuitos. Un coche de tráfico
+      // destruido queda como restos, que no son sólidos y se retiran cuando el jugador deja de verlos; el que lo
+      // sustituye aparece fuera de su vista y nunca a menos de estos metros por la ruta de unos restos.
+      wreckClearance: 80,
       spawnAttempts: 4, // sitios que se prueban en cada paso para reponer un coche
       headingSpan: 3, // metros por delante y por detrás con los que se calcula el rumbo de un coche (curvas suaves)
     },

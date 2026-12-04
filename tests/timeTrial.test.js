@@ -78,6 +78,9 @@ function runningTrial(setup = TRIAL) {
   const trial = createTimeTrial(CONFIG, setup.carModelId, setup.routeId);
   for (let i = 0; i < COUNTDOWN_STEPS; i++) stepTimeTrial(trial, { player: NONE }, DT, CONFIG);
   assert.equal(trial.clock.phase, ClockPhase.RUNNING);
+  // Sin tráfico: desde #157 es sólido y estorbaría lo que se prueba aquí (sus choques, en `trafficCollisions.test.js`).
+  trial.traffic.vehicles = [];
+  trial.traffic.density = 0;
   return trial;
 }
 

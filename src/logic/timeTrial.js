@@ -11,7 +11,10 @@
 // cada checkpoint válido; la partida termina al cruzar la meta («Ruta completada») o al llegar a cero («Tiempo
 // agotado»).
 // Por la ruta circula tráfico neutral (`traffic.js`, RF-068, RN-12): no es participante, así que va en
-// `trial.traffic` y no en `participants`, y avanza con el mismo tiempo activo que el coche del jugador.
+// `trial.traffic` y no en `participants`, y avanza con el mismo tiempo activo que el coche del jugador. Es sólido
+// (RF-069): sus movimientos entran en los mismos contactos que el coche del jugador, con las mismas reglas de golpes
+// leves y fuertes, y la reaparición lo esquiva. Sus golpes quedan en `trial.trafficHits` (para el sonido) y no dan
+// ni quitan puntos (RN-10); la destrucción del jugador sí cuenta como accidente grave.
 import { buildRoute } from './track.js';
 import { requireRouteDefinition } from './routeCatalog.js';
 import { requireCarModel } from './carModels.js';
@@ -24,7 +27,7 @@ import { createScore } from './scoring.js';
 import { GameMode } from './gameMode.js';
 import { ParticipantStatus, advanceClock, stepParticipants } from './race.js';
 import { createTimeTrialClock, routeTimes, stepTimeTrialClock } from './timeTrialClock.js';
-import { createTraffic, stepTraffic } from './traffic.js';
+import { createTraffic, moveTraffic, refreshTraffic, settleTraffic } from './traffic.js';
 
 /**
  * Crea la partida con el coche del jugador en la salida de la ruta, parado y mirando hacia la meta.
@@ -68,6 +71,7 @@ export function createTimeTrial(config, carModelId, routeId, random = Math.rando
     drivers: {}, // sin rivales IA
     recoveries: {},
     hits: [], // golpes del último paso, para el sonido (RF-059)
+    trafficHits: [], // golpes que ha recibido el tráfico en el último paso, también para el sonido
     clock: createRaceClock(), // cuenta atrás «3, 2, 1» y tiempo desde la salida
     // Tiempo restante, tramos, tiempo total y cómo termina (RF-064…RF-067, RN-09, RN-11).
     timer: createTimeTrialClock(routeTimes(config.timeTrial, definition.id), config.timeTrial.maxRemainingTime),
@@ -103,8 +107,10 @@ function finishTrial(trial) {
 
 /**
  * Avanza la partida `dt` segundos de simulación; modifica `trial` en el sitio. Antes de la salida el coche no se
- * mueve (RF-020); en la pausa no se llama, así que nada avanza. El reloj de tiempo restante baja con el tiempo
- * activo del paso, también con el jugador destruido (RN-09), y suma la bonificación de cada checkpoint válido.
+ * mueve (RF-020); en la pausa no se llama, así que nada avanza. El tráfico se mueve antes que el coche del
+ * jugador y los dos chocan en los mismos contactos (RF-069); después se retira y se repone el tráfico con el jugador
+ * ya en su sitio. El reloj de tiempo restante baja con el tiempo activo del paso, también con el jugador destruido
+ * (RN-09), y suma la bonificación de cada checkpoint válido.
  * @param {ReturnType<typeof createTimeTrial>} trial
  * @param {Record<string, {accelerate: boolean, brake: boolean, left: boolean, right: boolean}>} inputs entradas
  *   por id de participante (solo el jugador)
@@ -118,9 +124,19 @@ export function stepTimeTrial(trial, inputs, dt, config) {
   const step = Math.min(Math.max(dt, 0), config.carPerformance.maxStep);
   trial.hits = [];
   trial.gates = { checkpoints: 0, finish: false };
+  trial.trafficHits = [];
   const { started, drivingTime } = advanceClock(trial, step, config);
-  stepParticipants(trial, inputs, drivingTime, config, updateRouteProgress);
-  stepTraffic(trial.traffic, trial.track, trial.player, drivingTime, config);
+  const { traffic, track } = trial;
+  const moves = moveTraffic(traffic, track, drivingTime, config);
+  const neutral = {
+    moves,
+    settle: (states) => {
+      trial.trafficHits = settleTraffic(traffic, track, moves, states, config);
+    },
+    cars: () => [...traffic.vehicles, ...traffic.wrecks],
+  };
+  stepParticipants(trial, inputs, drivingTime, config, { progressUpdate: updateRouteProgress, neutral });
+  refreshTraffic(traffic, track, trial.player, drivingTime, config);
   if (trial.player.finished) return { started, finished: [] };
   trial.timer = stepTimeTrialClock(trial.timer, drivingTime, trial.gates);
   if (trial.timer.outcome === null) return { started, finished: [] };

@@ -518,10 +518,12 @@ export const CONFIG = deepFreeze({
       // unidades libres por lado (no menos que el radio y el borde del marcador del jugador).
       size: 200,
       padding: 10,
-      // Pantalla: lado del cuadrado, que sigue a la ventana, y separación de la esquina (valores CSS).
-      screenSize: 'clamp(10rem, 32vmin, 22rem)',
-      top: '1rem',
-      right: '1.5rem',
+      // Pantalla: lado del cuadrado y separación de la esquina (valores CSS). Siguen a la ventana con la misma escala
+      // que el HUD (`--hud-unit`, `--hud-edge` y `--hud-side` de `:root` en `styles.css`), para que encojan con él y
+      // no se le monten encima (#182).
+      screenSize: 'calc(32 * var(--hud-unit))',
+      top: 'var(--hud-edge)',
+      right: 'var(--hud-side)',
       // Colores (RNF-08): `tests/contrast.test.js` comprueba un contraste de 3:1 entre la calzada y el fondo,
       // entre cada marcador y el fondo y entre el borde de cada marcador y la calzada, con el fondo
       // semitransparente sobre la escena más clara y la más oscura.

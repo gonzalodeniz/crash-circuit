@@ -301,13 +301,13 @@ test('el tiempo restante es el dato más destacado del HUD y el aviso tiene su p
     assert.ok(bodies.length > 0, `styles.css tiene ${selector}`);
     return bodies.join('\n');
   };
-  // Tamaños con clamp(mínimo, preferido, máximo): el del tiempo restante es mayor que el de los demás datos. Un
-  // tamaño puede venir de una variable (el del tiempo restante se declara en `.hud`, porque lo usa también la señal).
-  const variables = (body) => body.replace(/var\((--[\w-]+)\)/g, (_, name) => css.match(new RegExp(`${name}: ([^;]+);`))[1]);
-  const sizes = (body) => variables(body).match(/font-size: clamp\(([\d.]+)rem, ([\d.]+)vmin, ([\d.]+)rem\)/).slice(1).map(Number);
-  const remaining = sizes(rule('.hud__remaining'));
-  for (const other of [sizes(rule('.hud__speed')), sizes(rule('.hud__panel'))]) {
-    remaining.forEach((value, i) => assert.ok(value > other[i], `${remaining} frente a ${other}`));
+  // Tamaños en múltiplos de la escala común del HUD (`--hud-unit`, #182), declarados como variables en `.hud`: el del
+  // tiempo restante es mayor que el de los demás datos.
+  const variables = (body) => body.replace(/var\((--hud-(?!unit)[\w-]+)\)/g, (_, name) => css.match(new RegExp(`${name}: ([^;]+);`))[1]);
+  const size = (body) => Number(variables(body).match(/font-size: calc\(([\d.]+) \* var\(--hud-unit\)\)/)[1]);
+  const remaining = size(rule('.hud__remaining'));
+  for (const other of [size(rule('.hud__speed')), size(rule('.hud__panel'))]) {
+    assert.ok(remaining > other, `${remaining} frente a ${other}`);
   }
   const low = rule('.hud__remaining--low');
   assert.match(low, /background: var\(--hud-warning-bg\)/);

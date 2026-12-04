@@ -110,16 +110,52 @@ En modo Circuito puedes jugar cualquiera de las 64 combinaciones de 4 coches, 4 
 
 ## Modo Contrarreloj
 
-El modo Contrarreloj está en desarrollo. Por ahora puedes recorrer las cuatro rutas, pero todavía no hay reloj, tráfico, puntos ni resultados.
+El modo Contrarreloj está en desarrollo. Ya tiene reloj y final, pero todavía no hay tráfico ni puntos, y el tiempo que te queda aún no se ve en pantalla.
 
 - Corres solo: no hay rivales ni posiciones.
 - Cada ruta es abierta: la salida y la meta están en sitios distintos. No se dan vueltas.
 - La ruta está dividida en 5 tramos por 4 puntos de control. Se ven en la carretera como arcos naranjas con una franja en el suelo. La meta es un arco con una pancarta y una franja a cuadros.
 - Antes de salir hay la misma cuenta atrás 3, 2, 1 que en los circuitos (ver «Salida y cronómetro»). Durante la cuenta atrás el coche no se mueve.
 - Se conduce igual que en los circuitos (ver «Controles»). Salirte de la calzada te frena (ver «Salirse de la calzada»), y el muro exterior y los obstáculos son sólidos (ver «Muro y obstáculos»). Un golpe fuerte destruye tu coche, que reaparece en la carretera a los 3 segundos (ver «Coche destruido»).
-- En pantalla solo ves la cuenta atrás y la velocidad. No hay minimapa.
-- Puedes pausar con Esc o P (ver «Pausa»). «Reiniciar» te devuelve a la salida con una nueva cuenta atrás, y «Abandonar» te lleva al menú.
-- **Por ahora, cruzar la meta no termina la partida.** Puedes seguir conduciendo. Para salir, pausa y pulsa «Abandonar».
+- Tienes que llegar a la meta antes de que se acabe el tiempo (ver «Reloj de la contrarreloj»).
+- En pantalla ves la cuenta atrás, la velocidad y un aviso cada vez que ganas tiempo en un punto de control. No hay minimapa.
+- Puedes pausar con Esc o P (ver «Pausa»). «Reiniciar» te devuelve a la salida con una nueva cuenta atrás y el reloj lleno de nuevo, y «Abandonar» te lleva al menú.
+
+### Reloj de la contrarreloj
+
+Cuando termina la cuenta atrás, empiezas con un tiempo que depende de la ruta. Ese tiempo baja mientras conduces. Cada punto de control que cruzas te da tiempo extra.
+
+| Ruta | Tiempo al salir | Tiempo extra por punto de control |
+|---|---|---|
+| Bahía | 75 s | +30 s |
+| Pinar | 65 s | +25 s |
+| Acantilado | 60 s | +20 s |
+| Cumbre | 55 s | +18 s |
+
+- Durante la cuenta atrás el reloj no baja.
+- El reloj sigue bajando mientras tu coche está destruido, así que cada accidente te cuesta tiempo.
+- En pausa el reloj se para. Al reanudar sigue donde estaba (ver «Pausa»).
+- Tienes que cruzar los puntos de control en orden. Cada uno da tiempo extra solo la primera vez que lo cruzas hacia delante.
+- Volver a cruzar un punto de control, cruzarlo marcha atrás o saltártelo no da tiempo.
+- Al ganar tiempo ves arriba, donde sale la cuenta atrás, un aviso como «Checkpoint +30 s» durante un segundo y medio, y oyes un pitido agudo (ver «Sonido»).
+- Nunca puedes tener más de 99 segundos. Si el tiempo extra te haría pasar de ahí, lo que sobra se pierde.
+- La meta no da tiempo extra: termina la ruta.
+
+Por ahora el tiempo que te queda no se ve en pantalla mientras conduces. Llegará en una próxima actualización. Los tiempos de cada ruta, el tiempo extra y el máximo de 99 segundos son valores iniciales y pueden cambiar tras probar el juego.
+
+### Fin de la contrarreloj
+
+La partida termina de una de estas dos formas:
+
+- **Ruta completada:** cruzas la meta después de pasar por los 4 puntos de control, en orden, y te queda tiempo. Si cruzas la meta sin haberlos pasado todos, no cuenta y sigues conduciendo.
+- **Tiempo agotado:** el reloj llega a cero antes de que llegues a la meta.
+
+En los dos casos tus flechas dejan de controlar el coche, que rueda un poco por inercia y se detiene. Entonces se abre la pantalla de resultados con el título «Contrarreloj terminada». Muestra:
+
+- El final de tu partida, destacado: «Ruta completada» o «Tiempo agotado».
+- **Tiempo total:** lo que has tardado desde la salida, en minutos, segundos y centésimas (00:12.34). No cuenta el tiempo en pausa, pero sí el que pasaste con el coche destruido. Si se agota el tiempo, es justo el momento en que el reloj llegó a cero.
+
+Por ahora no hay ganador, puesto, clasificación ni puntos en esta pantalla. Tiene los mismos tres botones que en los circuitos: «Repetir», «Elegir otra carrera» y «Menú» (ver «Fin de carrera y resultados»). «Repetir» te devuelve a la salida de la misma ruta, con el reloj lleno de nuevo.
 
 ## Parrilla y rivales
 
@@ -174,7 +210,7 @@ No puedes conducir hasta la señal de salida. Puedes chocar con el muro y los ob
 
 Durante la carrera, pulsa **Esc** o **P** para pararlo todo. Aparece el menú «Pausa» con tres botones, «Reanudar», «Reiniciar» y «Abandonar», y la carrera se sigue viendo detrás, oscurecida.
 
-- Se detienen los diez coches, el cronómetro, las esperas de los coches destruidos, la protección tras reaparecer, los efectos y los plazos de los puntos extra.
+- Se detienen los diez coches, el cronómetro, las esperas de los coches destruidos, la protección tras reaparecer, los efectos y los plazos de los puntos extra. En Contrarreloj también se para el reloj de tiempo restante (ver «Reloj de la contrarreloj»).
 - Las flechas no mueven tu coche mientras dura la pausa.
 - Para elegir una opción, haz clic en ella. Con el teclado, Tab pasa de un botón a otro e Intro o Espacio pulsa el seleccionado. «Reanudar» está seleccionado al abrirse el menú.
 - Para seguir, usa «Reanudar» o vuelve a pulsar Esc o P.
@@ -478,6 +514,7 @@ El juego tiene efectos de sonido y no tiene música. En el menú, en la selecci�
 
 - **Cuenta atrás:** un pitido con cada número: 3, 2 y 1.
 - **Salida:** un pitido más agudo y largo, a la vez que aparece «¡YA!».
+- **Punto de control en Contrarreloj:** un pitido agudo y corto cada vez que ganas tiempo extra (ver «Reloj de la contrarreloj»).
 - **Motor:** desde la señal de salida oyes el motor de tu coche, también cuando está parado. Su tono y su volumen suben al ir más rápido y bajan al frenar. Los motores de los rivales no se oyen.
 - **Derrape:** tu coche chirría al girar con fuerza a mucha velocidad (desde unos 100 km/h) o cuando un golpe lo desplaza con fuerza de costado. Suena mientras dura el derrape. Los derrapes de los rivales no se oyen.
 - **Golpes:** suenan los choques contra otros coches, el muro y los obstáculos. Cuanto más rápido es el impacto, más fuerte suena. El golpe fuerte suena además más grave y largo. Un contacto muy suave no suena.
@@ -602,6 +639,6 @@ El juego no guarda nada: si recargas la página, vuelves al menú y no queda nin
 
 Los rivales ya conducen solos y la pantalla de resultados indica el ganador, tu puesto, la clasificación de los diez con sus puntos y el desglose de los tuyos, y la carrera se puede pausar, reiniciar o abandonar, desde los resultados puedes repetirla o elegir otra, y suenan la cuenta atrás, la salida, el motor y los derrapes de tu coche, los choques y las explosiones.
 
-Al modo Contrarreloj le faltan todavía el reloj de tiempo restante y el tiempo extra en cada punto de control, el final al cruzar la meta o al acabarse el tiempo, el tráfico, el minimapa, los puntos y los resultados. También falta el nuevo estilo visual soleado. Llegarán en próximas actualizaciones de la entrega E9.
+El modo Contrarreloj ya tiene reloj, tiempo extra en cada punto de control y final al cruzar la meta o al acabarse el tiempo. Le faltan todavía ver en pantalla el tiempo que te queda y los tramos, el tráfico, el minimapa, los puntos y los resultados completos. También falta el nuevo estilo visual soleado. Llegarán en próximas actualizaciones de la entrega E9.
 
 Para abrir el juego, mira el [README](../../README.md).

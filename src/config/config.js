@@ -98,7 +98,7 @@ export const CONFIG = deepFreeze({
         urlValue: 'contrarreloj',
         difficulty: 'hard',
         firstCrashAt: 5,
-        crashInterval: 15,
+        crashInterval: 20,
         pilot: {
           lookahead: 15,
           topSpeed: 40,
